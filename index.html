@@ -285,7 +285,7 @@
       await sb.from(TABLE).delete().eq("user_id", uid);
     } catch (e) { alert("Couldn't delete everything. Check your connection and try again."); return; }
     try { await sb.auth.signOut(); } catch (e) {}
-    ["liftlog.items", "liftlog.draft", "liftlog.editing", "liftlog.settings"].forEach(lsDel); lsDel(GUEST);
+    ["liftlog.items", "liftlog.draft", "liftlog.editing", "liftlog.parked", "liftlog.settings"].forEach(lsDel); lsDel(GUEST);
     location.replace(here());
   }
 
@@ -1555,15 +1555,20 @@ const incStr = () => unit==="kg" ? "2.5 kg" : "5 lb";
 async function persist(it){
   if(DEMO_ONLY){ toast("View-only example: changes can't be saved"); throw {code:"readonly"}; }
   if(demo){ const i=items.findIndex(x=>x.id===it.id); if(i>=0) items[i]=it; else items.push(it); renderAll(); return; }
-  if(mode==="cloud"){ try{ await cloudCol.doc(it.id).set(it); }catch(err){ const L=ls.get("liftlog.items",[])||[]; const i=L.findIndex(x=>x.id===it.id); if(i>=0) L[i]=it; else L.push(it); ls.set("liftlog.items",L); toast("Couldn't reach your account. Saved on this device for now."); } }
+  if(mode==="cloud"){ try{ await cloudCol.doc(it.id).set(it); dropPending(it.id); }catch(err){ const L=ls.get("liftlog.items",[])||[]; const i=L.findIndex(x=>x.id===it.id); if(i>=0) L[i]=it; else L.push(it); ls.set("liftlog.items",L);
+      // keep it on screen too (it moves to your account the next time Jim can reach it)
+      const j=items.findIndex(x=>x.id===it.id); if(j>=0) items[j]=it; else items.push(it); renderAll(); toast("Couldn't reach your account. Saved on this device for now."); } }
   else { const i=items.findIndex(x=>x.id===it.id); if(i>=0) items[i]=it; else items.push(it); ls.set("liftlog.items",items); renderAll(); }
 }
 async function removeItem(id){
   if(DEMO_ONLY){ toast("View-only example: changes can't be saved"); return; }
   if(demo){ items=items.filter(x=>x.id!==id); renderAll(); return; }
-  if(mode==="cloud"){ await cloudCol.doc(id).delete(); }
+  if(mode==="cloud"){ const was=dropPending(id); try{ await cloudCol.doc(id).delete(); }catch(e){ if(!was) throw e; } if(was){ items=items.filter(x=>x.id!==id); renderAll(); } }
   else { items=items.filter(x=>x.id!==id); ls.set("liftlog.items",items); renderAll(); }
 }
+// items saved on this device while your account couldn't be reached (signed in, offline)
+const pendingLocal=()=>mode==="cloud"?(ls.get("liftlog.items",[])||[]):[];
+function dropPending(id){ const L=pendingLocal(); if(!L.some(x=>x.id===id)) return false; ls.set("liftlog.items",L.filter(x=>x.id!==id)); return true; }
 let meInfo=null;
 async function initAccount(){
   try{ if(!window.claude||!window.claude.use) return; const user=await window.claude.use("user"); if(!user) return;
@@ -1583,9 +1588,10 @@ async function initCloud(){
     // can this person save to their account here? (people outside the owner's organization can only read)
     const canWrite = await Promise.race([col.doc("_probe").set({type:"probe",t:Date.now()}).then(()=>true,()=>false), new Promise(r=>setTimeout(()=>r("timeout"),8000))]);
     if(canWrite===false){ cloudBlocked=true; setSync(false,"Saved on this device"); renderMeChip(); if(currentTab==="settings") renderSettings(); return; }
-    let first=true;
+    let first=true, seq=0, moving=false;
     const timer=setTimeout(()=>{ if(first) setSync(false,"Offline · saving here"); },10000);
     col.onSnapshot(async snap=>{
+      const my=++seq;
       const cloud=snap.docs.map(d=>d.data()).filter(d=>d && ["workout","template","exercise","settings","bw","photo"].includes(d.type));
       if(first && !snap.metadata.fromCache && autoDemo && demo && cloud.some(d=>d.type==="workout"||d.type==="template")){ cloudItems=cloud; mode="cloud"; cloudCol=col; setTimeout(()=>{ exitDemo(); toast("Welcome back! Showing your data"); },0); }
       if(first && !snap.metadata.fromCache){
@@ -1594,8 +1600,11 @@ async function initCloud(){
         const keep=[]; for(const w of local){ if(!have.has(w.id)){ try{ await col.doc(w.id).set(w); }catch(e){ keep.push(w); } } }
         if(local.length){ ls.set("liftlog.items",keep); ls.set("liftlog.workouts",[]); }
         if(keep.length){ toast("Some items couldn't move to your account yet. They're still saved on this device."); }
+        if(my!==seq) return; // moving items above already redrew with a newer snapshot
       }
-      if(mode==="cloud"){ cloudItems=cloud; if(!demo){ items=cloud; renderAll(); } }
+      else if(!snap.metadata.fromCache&&!moving){ const have=new Set(cloud.map(w=>w.id)), L=pendingLocal().filter(w=>!have.has(w.id));
+        if(L.length){ moving=true; const keep=[]; for(const w of L){ try{ await col.doc(w.id).set(w); }catch(e){ keep.push(w); } } ls.set("liftlog.items",keep); moving=false; if(my!==seq) return; } }
+      if(mode==="cloud"){ const have=new Set(cloud.map(w=>w.id)); const all=cloud.concat(pendingLocal().filter(w=>!have.has(w.id))); cloudItems=all; if(!demo){ items=all; renderAll(); } }
     }, ()=>{ clearTimeout(timer); setSync(false, mode==="cloud"?"Sync paused":"This device"); });
   }catch(e){}
 }
@@ -1721,6 +1730,10 @@ function volBars(counts, el, emptyMsg, doneNames){
 
 /* ================= LOG ================= */
 function newDraft(){ return {name:"",date:todayStr(),notes:"",exercises:[]}; }
+// does the workout on the Train tab have anything typed in it?
+const draftHasData=d=>!!d&&(!!(d.name||"").trim()||!!(d.notes||"").trim()||d.exercises.some(e=>(e.name||"").trim()||e.sets.some(s=>s.w!==""&&s.w!=null||s.r!==""&&s.r!=null)));
+// editing an old workout parks the one in progress; it comes back when you save or cancel the edit
+function restoreParked(){ if(demo) return false; const p=ls.get("liftlog.parked",null); ls.set("liftlog.parked",null); if(p&&draftHasData(p)){ draft=p; toast("Your workout in progress is back"); return true; } return false; }
 function loadDraft(){ draft=ls.get("liftlog.draft",null)||newDraft(); editingId=ls.get("liftlog.editing",null); }
 let dT; function saveDraftSoon(){ clearTimeout(dT); dT=setTimeout(()=>{ dT=null; if(demo) return; ls.set("liftlog.draft",draft); ls.set("liftlog.editing",editingId); },300); }
 const flushDraft=()=>{ if(dT){ clearTimeout(dT); dT=null; if(!demo){ ls.set("liftlog.draft",draft); ls.set("liftlog.editing",editingId); } } };
@@ -1829,8 +1842,10 @@ $("#browseEx").onclick=()=>{ libTarget="log"; showTab("library"); };
 $("#wName").oninput=e=>{draft.name=e.target.value;saveDraftSoon();};
 $("#wDate").oninput=e=>{draft.date=e.target.value||todayStr();saveDraftSoon();};
 $("#wNotes").oninput=e=>{draft.notes=e.target.value;saveDraftSoon();};
-$("#cancelEdit").onclick=()=>{ draft=newDraft(); editingId=null; saveDraftSoon(); renderLog(); };
-$("#clearDraft").onclick=()=>{ if(editingId){ $("#cancelEdit").click(); return; } draft=newDraft(); saveDraftSoon(); renderLog(); };
+$("#cancelEdit").onclick=()=>{ draft=newDraft(); editingId=null; restoreParked(); saveDraftSoon(); renderLog(); };
+$("#clearDraft").onclick=()=>{ if(editingId){ $("#cancelEdit").click(); return; }
+  const go=()=>{ draft=newDraft(); saveDraftSoon(); renderLog(); };
+  if(draftHasData(draft)) confirmBox("Clear this workout?","Everything you've entered for this workout will be removed.",go,"Clear"); else go(); };
 // the session as it should run today: your equipment here, and the time you have
 function tailorSession(t){ const q=tailorEquip(t.exercises); const r=rangeToday(); const f=tailorTime(q.exs,r.hi,t.superset,r.lo); return {exs:f.exs,swaps:q.swaps,dropped:q.dropped,timed:!!(r.lo||r.hi)&&f.changed,min:estMinutes({exercises:f.exs,superset:t.superset})}; }
 function startTemplate(id){
@@ -1855,9 +1870,9 @@ $("#saveW").onclick=async()=>{
     const bestPrev=Math.max(...hist.map(s=>s.best)); const now=Math.max(...ex.sets.map(s=>e1rm(s.w,s.r)));
     const repsPrev=Math.max(...hist.flatMap(s=>s.sets.filter(x=>!x.w).map(x=>x.r)),0); const repsNow=Math.max(...ex.sets.filter(x=>!x.w).map(x=>x.r),0);
     if(now>bestPrev+0.01 || (repsNow>repsPrev && repsPrev>0)) prs.push(ex.name); });
-  const w={type:"workout",id:editingId||uid(),date:draft.date||todayStr(),name:draft.name.trim()||"Workout",notes:draft.notes.trim(),loc,exercises,createdAt:prev?.createdAt||Date.now(),updatedAt:Date.now()};
+  const w={type:"workout",id:editingId||uid(),date:draft.date||todayStr(),name:draft.name.trim()||"Workout",notes:draft.notes.trim(),loc:prev&&prev.loc?prev.loc:loc,exercises,createdAt:prev?.createdAt||Date.now(),updatedAt:Date.now()};
   const btn=$("#saveW"); btn.disabled=true;
-  try{ await persist(w); draft=newDraft(); editingId=null; ls.set("liftlog.draft",null); ls.set("liftlog.editing",null); renderLog();
+  try{ await persist(w); const wasEdit=!!editingId; draft=newDraft(); editingId=null; ls.set("liftlog.draft",null); ls.set("liftlog.editing",null); if(wasEdit&&restoreParked()) saveDraftSoon(); renderLog();
     toast(prs.length?"New PR: "+prs.join(", ")+" 🎉":"Workout saved"); }
   catch(err){ toast(err&&err.code==="quota_exceeded"?"Storage is full – delete old workouts":"Couldn't save – try again"); }
   finally{ btn.disabled=false; }
@@ -1924,7 +1939,13 @@ function renderSplits(){
 }
 $("#splitGrid").addEventListener("click",async e=>{
   const b=e.target.closest("[data-split]"); if(!b) return;
-  const s=SPLITS.find(x=>x.id===b.dataset.split); b.disabled=true;
+  const s=SPLITS.find(x=>x.id===b.dataset.split);
+  // tapping twice (or coming back later) used to quietly add a second copy of every session
+  if(templates().some(t=>t.split===s.id&&t.loc===loc)){ confirmBox("Create these sessions again?",`You already have ${s.name} sessions for ${LOCS[loc].label}. Jim will add another copy of each one.`,()=>makeSplit(s,b),"Create again"); return; }
+  makeSplit(s,b);
+});
+async function makeSplit(s,b){
+  b.disabled=true;
   try{
     let order=Date.now();
     for(const d of s.days_){
@@ -1941,7 +1962,7 @@ $("#splitGrid").addEventListener("click",async e=>{
     setTimeout(()=>$("#tplList").scrollIntoView({behavior:"smooth",block:"start"}),100);
   }catch(err){ toast("Couldn't create sessions – try again"); }
   finally{ b.disabled=false; }
-});
+}
 function renderTemplates(){
   const t=templates(); const el=$("#tplList");
   if(!t.length){ el.innerHTML=`<div class="card empty"><b>No sessions yet</b>Create a split above or build your own.</div>`; return; }
@@ -2442,6 +2463,7 @@ $("#histList").addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.gowk){ setWeek(b.dataset.gowk); window.scrollTo(0,0); return; }
   if(b.dataset.edit){ const w=workouts().find(x=>x.id===b.dataset.edit); if(!w) return;
+    if(!editingId&&!demo&&draftHasData(draft)) ls.set("liftlog.parked",draft);
     draft={name:w.name,date:w.date,notes:w.notes||"",exercises:w.exercises.map(e=>({name:e.name,lo:e.lo,hi:e.hi,rir:e.rir,sets:e.sets.map(s=>({w:s.w,r:s.r}))}))};
     editingId=w.id; saveDraftSoon(); renderLog(); showTab("log"); }
   if(b.dataset.del){ confirmBox("Delete workout?","This can't be undone.",()=>removeItem(b.dataset.del)); }
@@ -3004,7 +3026,7 @@ function nextSession(){
   const wk=weekStart(todayStr()); const W=workouts().filter(w=>inWeek(w,wk));
   const base=n=>(n||"").split(" · ")[0].trim().toLowerCase();
   const doneOf=t=>W.filter(w=>base(w.name)===base(t.name)).length;
-  const total=tps.reduce((a,t)=>a+(t.freq||1),0); const done=Math.min(total,W.length);
+  const total=tps.reduce((a,t)=>a+(t.freq||1),0); const done=tps.reduce((a,t)=>a+Math.min(doneOf(t),t.freq||1),0); // only planned sessions count, so a repeat of one session doesn't mark the week done
   let next=tps.find(t=>doneOf(t)<(t.freq||1));
   if(!next){ const last=sortedW()[0]; const k=last?tps.findIndex(t=>base(t.name)===base(last.name)):-1; next=null; }
   return {tps,next,done,total};
@@ -3385,6 +3407,11 @@ Stop|Parar|Arrêter|Parar|रोकें|إيقاف|停止
 ⛶ Big timer|⛶ Temporizador grande|⛶ Grand minuteur|⛶ Cronômetro grande|⛶ बड़ा टाइमर|⛶ مؤقت كبير|⛶ 大计时器
 Cancel|Cancelar|Annuler|Cancelar|रद्द करें|إلغاء|取消
 Clear|Borrar|Effacer|Limpar|साफ़ करें|مسح|清空
+Create these sessions again?|¿Crear estas sesiones otra vez?|Recréer ces séances ?|Criar estas sessões de novo?|ये सेशन फिर से बनाएं?|إنشاء هذه الجلسات مرة أخرى؟|再次创建这些训练课？
+Create again|Crear otra vez|Recréer|Criar de novo|फिर से बनाएं|أنشئ مجددًا|再次创建
+Clear this workout?|¿Borrar este entrenamiento?|Effacer cette séance ?|Limpar este treino?|यह वर्कआउट साफ़ करें?|مسح هذا التمرين؟|清空这次训练？
+Everything you've entered for this workout will be removed.|Se borrará todo lo que has anotado en este entrenamiento.|Tout ce que tu as saisi pour cette séance sera effacé.|Tudo o que você registrou neste treino será apagado.|इस वर्कआउट में आपने जो कुछ भी लिखा है, वह हट जाएगा।|سيُحذف كل ما أدخلته في هذا التمرين.|你为这次训练填写的所有内容都会被删除。
+Your workout in progress is back|Tu entrenamiento en curso ha vuelto|Ta séance en cours est de retour|Seu treino em andamento voltou|आपका चल रहा वर्कआउट वापस आ गया|عاد تمرينك الجاري|你进行中的训练已恢复
 Save workout|Guardar entrenamiento|Enregistrer la séance|Salvar treino|वर्कआउट सेव करें|حفظ التمرين|保存训练
 Save changes|Guardar cambios|Enregistrer|Salvar alterações|बदलाव सेव करें|حفظ التغييرات|保存更改
 Set|Serie|Série|Série|सेट|المجموعة|组
@@ -3725,14 +3752,15 @@ function trCore(core){ const row=I18N[core]; if(row&&row[LIX[LANG]]) return row[
 // translate a whole string, keeping surrounding spaces (also used for typed strings like toasts)
 function trText(s){ if(LANG==="en"||!s) return s; const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/); if(!m[2]) return s; const t=trCore(m[2]); return t==null?s:m[1]+t+m[3]; }
 const I18N_SKIP="script,style,textarea,[data-noi18n]";
+const I18N_SKIP_ATTR="script,style,[data-noi18n]"; // textareas: translate the placeholder, never what people typed
 const I18N_TX=new WeakMap();
 function i18nText(n){ const p=n.parentElement; if(!p||p.closest(I18N_SKIP)) return; const cur=n.nodeValue; if(!cur||!cur.trim()) return; let o=I18N_TX.get(n); if(!o||cur!==o.tr) o={src:cur}; o.tr=trText(o.src); I18N_TX.set(n,o); if(cur!==o.tr) n.nodeValue=o.tr; }
 const I18N_ATTRS=["placeholder","aria-label","title"];
-function i18nAttrs(el){ if(el.closest(I18N_SKIP)) return; let s=null; for(const a of I18N_ATTRS){ if(!el.hasAttribute(a)) continue; s=s||el.__i18n||(el.__i18n={}); const cur=el.getAttribute(a); let o=s[a]; if(!o||cur!==o.tr) o=s[a]={src:cur}; o.tr=trText(o.src); if(cur!==o.tr) el.setAttribute(a,o.tr); } }
+function i18nAttrs(el){ if(el.closest(I18N_SKIP_ATTR)) return; let s=null; for(const a of I18N_ATTRS){ if(!el.hasAttribute(a)) continue; s=s||el.__i18n||(el.__i18n={}); const cur=el.getAttribute(a); let o=s[a]; if(!o||cur!==o.tr) o=s[a]={src:cur}; o.tr=trText(o.src); if(cur!==o.tr) el.setAttribute(a,o.tr); } }
 function i18nWalk(root){
-  if(!root) return; if(root.nodeType===3){ i18nText(root); return; } if(root.nodeType!==1||root.matches(I18N_SKIP)) return;
+  if(!root) return; if(root.nodeType===3){ i18nText(root); return; } if(root.nodeType!==1) return; if(root.matches(I18N_SKIP)){ if(root.tagName==="TEXTAREA") i18nAttrs(root); return; }
   i18nAttrs(root);
-  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&n.matches(I18N_SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>{ if(n.nodeType===1&&n.matches(I18N_SKIP)){ if(n.tagName==="TEXTAREA") i18nAttrs(n); return NodeFilter.FILTER_REJECT; } return NodeFilter.FILTER_ACCEPT; }});
   let n; while((n=w.nextNode())){ if(n.nodeType===3) i18nText(n); else i18nAttrs(n); }
 }
 const i18nObs=new MutationObserver(ms=>{ if(LANG==="en") return; for(const m of ms){ if(m.type==="childList") m.addedNodes.forEach(i18nWalk); else if(m.type==="characterData") i18nText(m.target); else if(m.target.nodeType===1) i18nAttrs(m.target); } });
