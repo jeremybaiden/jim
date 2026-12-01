@@ -283,6 +283,7 @@
       var files = await sb.storage.from(BUCKET).list(uid, { limit: 1000 });
       if (files.data && files.data.length) await sb.storage.from(BUCKET).remove(files.data.map(function (f) { return uid + "/" + f.name; }));
       await sb.from(TABLE).delete().eq("user_id", uid);
+      await sb.rpc("jim_social_delete").then(function () {}, function () {}); // friend code, shared summary and friend links
     } catch (e) { alert("Couldn't delete everything. Check your connection and try again."); return; }
     try { await sb.auth.signOut(); } catch (e) {}
     ["liftlog.items", "liftlog.draft", "liftlog.editing", "liftlog.parked", "liftlog.settings"].forEach(lsDel); lsDel(GUEST);
@@ -296,8 +297,20 @@
     var r = await sb.from("jim_feedback").insert(row);
     if (r.error && r.error.code !== "23505") throw r.error; // 23505 = already sent
   }
+  // friends: everything goes through database functions; friends only see the summary you share (never your workouts table)
+  async function rpc(fn, args) { await ready; if (!session) throw { code: "signed_out" }; var r = await sb.rpc(fn, args || {}); if (r.error) throw r.error; return r.data; }
+  var friends = {
+    signedIn: function () { return !!session; },
+    myId: function () { return session ? session.user.id : null; },
+    save: function (name, data) { return rpc("jim_social_save", { p_name: name, p_data: data }); },
+    add: function (code) { return rpc("jim_friend_add", { p_code: code }); },
+    respond: function (id, accept) { return rpc("jim_friend_respond", { p_user: id, p_accept: !!accept }); },
+    remove: function (id) { return rpc("jim_friend_remove", { p_user: id }); },
+    list: function () { return rpc("jim_friends_list"); },
+    stop: function () { return rpc("jim_social_delete"); }
+  };
   window.JIM_WEB = {
-    showSignIn: showSignIn, signOut: signOut, deleteData: deleteData, sendFeedback: sendFeedback,
+    showSignIn: showSignIn, signOut: signOut, deleteData: deleteData, sendFeedback: sendFeedback, friends: friends,
     provider: function () { return (session && session.user && session.user.app_metadata && session.user.app_metadata.provider) || ""; }
   };
   document.addEventListener("click", function (e) {
@@ -856,6 +869,28 @@ body:has(#bigTimer.on,.ph-view.on,.modal-bg.on,#jiBg,#a2Bg,#jwBg) .toast.on{tran
   html.touring .toast{bottom:calc(46vh + env(safe-area-inset-bottom))}
   .tour-hl{scroll-margin-top:calc(12px + env(safe-area-inset-top))}
 }
+/* friends */
+.fr-code{font-size:34px;font-weight:800;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums;padding:8px 0 2px;color:var(--accent)}
+.fr-av{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.fr-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fr-row:first-of-type{border-top:0}
+.fr-row small,.lb-n small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.fr-see{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5}.fr-see ul{margin:4px 0 8px;padding-left:18px;color:var(--text-2)}
+.lb{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lb li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surface-2)}
+.lb li.me{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.lb-p{width:26px;text-align:center;font-weight:800;color:var(--text-2);font-size:15px}
+.lb-n{flex:1;min-width:0}.lb-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-bar{display:block;height:5px;border-radius:9px;background:var(--line);margin-top:5px;overflow:hidden}.lb-bar>i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.lb-v{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.h2h-head,.h2h-r{display:grid;grid-template-columns:1fr minmax(0,1.3fr) 1fr;gap:8px;align-items:center;text-align:center}
+.h2h-head{font-weight:800;font-size:14px;color:var(--accent);margin-bottom:4px}
+.h2h-r{padding:7px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.h2h-r b{font-size:12.5px;color:var(--text-2);font-weight:700}
+.h2h-r.lift b{font-weight:600;color:var(--text);font-size:13px}.h2h-r span.win{font-weight:800;color:var(--good)}.h2h-r span.win::after{content:" ▲";font-size:10px}
+.h2h-weeks{display:flex;gap:10px;align-items:flex-end}.h2h-w{flex:1;text-align:center}.h2h-w small{font-size:11px;color:var(--muted)}
+.h2h-bars{height:70px;display:flex;gap:4px;align-items:flex-end;justify-content:center}.h2h-bars i{width:14px;min-height:2px;border-radius:4px 4px 0 0;background:var(--s2)}.h2h-bars i.me,.h2h-key i.me{background:var(--accent)}
+.h2h-key{display:flex;gap:14px;font-size:12.5px;color:var(--text-2);margin-top:6px}.h2h-key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--s2);margin-right:5px;vertical-align:-1px}
+.fr-refresh{padding:0;font-size:13px}
+.act{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.act:first-child{border-top:0}.act-m{font-size:12.5px;color:var(--text-2);margin-top:2px}
 /* session builder */
 .bld{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);margin:0 0 14px}
 .bld>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
@@ -865,7 +900,7 @@ body:has(#bigTimer.on,.ph-view.on,.modal-bg.on,#jiBg,#a2Bg,#jwBg) .toast.on{tran
 .bld-t{font-weight:800;font-size:15px;padding-right:24px}.bld-s{font-size:12.5px;color:var(--text-2);padding-right:24px}
 .bld-b{padding:0 14px 14px}.bld .setup-l:first-child{margin-top:2px}
 .bld .chip{background:var(--surface)}.bld .chip.on{background:var(--accent)}
-.bld .setup-l .hl{font-weight:500;color:var(--muted);margin-left:4px}
+.setup-l .hl{font-weight:500;color:var(--muted);margin-left:4px}
 .bslider input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
 .bs-ends{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--text-2)}
 .bld .seg{background:var(--surface)}.bld .seg button.on{background:var(--accent);color:var(--accent-ink)}
@@ -925,6 +960,7 @@ html:not(.touring) .wrap,html:not(.touring) body .wrap{padding-bottom:calc(var(-
     <h2>More</h2>
     <p class="sub">Everything else Jim can help with.</p>
     <div class="more-grid">
+      <button class="more-card" data-go="friends"><span class="mi">👥</span><b>Friends</b><span>Link up with friends, see each other's training and compete on a weekly leaderboard.</span></button>
       <button class="more-card" data-go="photos"><span class="mi">📸</span><b>Progress photos</b><span>Your own before-and-after photos, sorted by month. Compare any two side by side. Just for you.</span></button>
       <button class="more-card" data-go="bw"><span class="mi">⚖️</span><b>Body weight</b><span>Log your weight and see the trend, with a 7-day average that smooths out daily ups and downs.</span></button>
       <button class="more-card" data-go="library"><span class="mi">🏋️</span><b>Exercise library</b><span>349+ exercises from MuscleWiki.com with the exact muscles each one hits. Filter by muscle, equipment, type and level.</span></button>
@@ -1204,6 +1240,12 @@ html:not(.touring) .wrap,html:not(.touring) body .wrap{padding-bottom:calc(var(-
     </div>
     <div class="card" id="fbPast" style="display:none"><h3>Your feedback</h3><div id="fbList"></div></div>
     <div class="card" id="fbInbox" style="display:none"><h3>Feedback inbox</h3><p class="hint">Only you can see this: every message people have sent.</p><div id="fbInboxList"></div></div>
+  </section>
+  <section class="view" id="view-friends">
+    <button class="back-more" data-go="more">‹ More</button>
+    <h2>Friends</h2>
+    <p class="sub">Link up with friends, see each other's training and compete every week.</p>
+    <div id="frBody"></div>
   </section>
   <footer class="copy">© <span id="copyYear">2026</span> Jeremy Baiden. All rights reserved. Jim, its name, logo, design and content may not be copied or reused without permission. <br>Exercise information (names, muscles worked, subgroups, level and type) courtesy of <a href="https://musclewiki.com/" target="_blank" rel="noopener">MuscleWiki.com</a>, used with credit for non-profit use. Exercise demos and videos are on MuscleWiki.com. Jim is not affiliated with MuscleWiki.</footer>
 </div>
@@ -3089,6 +3131,7 @@ function renderHome(){
       <div class="card hc span2"><div class="eyebrow">This week</div><div class="stat-row"><div><b>${ns.total?ns.done+"/"+ns.total:W.filter(w=>inWeek(w,weekStart(todayStr()))).length}</b><span>sessions</span></div><div><b>${fmtVol(vol)}</b><span>${unit} lifted</span></div><div><b>${streak}</b><span>week streak</span></div></div>
       ${bwItems().length?`<p class="hint" style="margin:10px 0 0">Body weight: <b>${Math.round(toDisp(bwItems().slice(-1)[0].kg)*10)/10} ${unit}</b> <button class="linkbtn" data-go="bw" style="padding:0;margin-left:6px">Weight log →</button></p>`:""}
       ${last?`<p class="hint" style="margin:10px 0 0">Last workout: <b>${esc(last.name)}</b>, ${new Date(last.date+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})} · ${last.exercises.reduce((a,e)=>a+e.sets.length,0)} sets</p>`:""}</div>
+      ${friendsHomeHTML()}
     </div>`;
   try{ clEnhance(); }catch(e){}
 }
@@ -3256,9 +3299,197 @@ document.addEventListener("click",e=>{
   const a=e.target.closest("[data-clall]"); if(a){ const v=a.closest(".view"); v.querySelectorAll(".card[data-clk]").forEach(c=>{ if(a.dataset.clall==="hide") clSet.add(c.dataset.clk); else clSet.delete(c.dataset.clk); }); clSave(); clEnhance(); if(v.id==="view-progress"){ coachOpen=a.dataset.clall!=="hide"; ls.set("liftlog.coachOpen",coachOpen); applyCoach(); } if(a.dataset.clall==="show") setTimeout(()=>{ if(currentTab==="progress") renderProgress(); },0); }
 },true);
 
+/* ================= FRIENDS: link up, see each other's training, compete ================= */
+// What friends can see is only this summary (built here, on your device). Never notes, photos, body weight or the workouts table.
+const FR=()=>window.JIM_WEB&&window.JIM_WEB.friends;
+const socialOn=()=>!!settings.social&&!demo;
+let frList=null, frLoading=false, frErr="", frMetric=ls.get("jim.frMetric","workouts"), frH2H=ls.get("jim.frH2H",""), frCode=ls.get("jim.code","");
+const addDaysIso=(ds,n)=>{ const d=new Date(ds+"T12:00"); d.setDate(d.getDate()+n); return isoD(d); };
+function shareSummary(){
+  const asc=sortedW().slice().reverse(), since=addDaysIso(todayStr(),-62), best={}, cnt={}, days={}, lifts=S().shareLifts!==false;
+  const recent=[];
+  for(const w of asc){
+    let sets=0, vol=0, prs=0, mins=0, top=null;
+    for(const e of w.exercises){
+      if(isCardio(e.name)){ mins+=e.sets.reduce((a,s)=>a+(+s.r||0),0); continue; }
+      const ok=e.sets.filter(s=>(+s.r||0)>0); sets+=ok.length; vol+=ok.reduce((a,s)=>a+(+s.w||0)*(+s.r||0),0);
+      let b=null; for(const s of ok){ const v=e1rm(+s.w||0,+s.r||0); if(v>0&&(!b||v>b[0])) b=[v,+s.w,+s.r]; }
+      if(!b) continue; const k=e.name.trim(); cnt[k]=(cnt[k]||0)+1;
+      if(best[k]&&b[0]>best[k][0]+0.01) prs++;
+      if(!best[k]||b[0]>best[k][0]) best[k]=[b[0],b[1],b[2],w.date];
+      if(!top||b[0]>top[0]) top=[b[0],k,b[1],b[2]];
+    }
+    if(w.date>=since){ const d=days[w.date]||(days[w.date]=[0,0,0,0,0]); d[0]++; d[1]+=sets; d[2]+=Math.round(vol); d[3]+=prs; d[4]+=mins; }
+    recent.push({d:w.date,n:(w.name||"Workout").slice(0,40),s:sets,v:Math.round(vol),pr:prs,m:mins,...(lifts&&top?{t:[top[1].slice(0,60),Math.round(top[2]*10)/10,top[3]]}:{})});
+  }
+  const top12=Object.keys(best).sort((a,b)=>cnt[b]-cnt[a]).slice(0,12);
+  return {v:1, days, streak:weekStreak(asc.map(w=>w.date)), total:asc.length, recent:recent.slice(-8).reverse(),
+    best:lifts?Object.fromEntries(top12.map(k=>[k.slice(0,60),[Math.round(best[k][0]*10)/10,best[k][1],best[k][2],best[k][3]]])):{}};
+}
+// weeks in a row with at least one workout (this week counts once you've trained; it doesn't break the streak until it's over)
+function weekStreak(dates){ const has=new Set(dates.map(weekStart)); let wk=weekStart(todayStr()), n=0; if(!has.has(wk)) wk=addDaysIso(wk,-7); while(has.has(wk)&&n<520){ n++; wk=addDaysIso(wk,-7); } return n; }
+// totals for the week starting ws, from a days map {date:[workouts,sets,volume,prs,minutes]}
+function weekTotals(days,ws){ const t={workouts:0,sets:0,volume:0,prs:0,minutes:0}; for(let i=0;i<7;i++){ const d=(days||{})[addDaysIso(ws,i)]; if(!Array.isArray(d)) continue; t.workouts+=+d[0]||0; t.sets+=+d[1]||0; t.volume+=+d[2]||0; t.prs+=+d[3]||0; t.minutes+=+d[4]||0; } return t; }
+const frName=()=>((S().friendName||S().name||(meInfo&&meInfo.name)||"").trim()||"Jim user").slice(0,40);
+let frSyncT=null, frSyncing=false;
+function socialSyncSoon(){ clearTimeout(frSyncT); frSyncT=setTimeout(()=>socialSync(false),2500); }
+async function socialSync(force){
+  const F=FR(); if(!F||!socialOn()||mode!=="cloud"||!F.signedIn()||frSyncing) return;
+  const data=shareSummary(), name=frName(), sig=JSON.stringify([name,data]);
+  const last=ls.get("jim.socialSig",""), at=ls.get("jim.socialAt",0);
+  if(!force&&sig===last&&Date.now()-at<6*3600e3&&frCode) return;
+  frSyncing=true;
+  try{ const c=await F.save(name,{...data,at:Date.now()}); if(c){ frCode=c; ls.set("jim.code",c); } ls.set("jim.socialSig",sig); ls.set("jim.socialAt",Date.now()); }
+  catch(e){} finally{ frSyncing=false; }
+}
+async function loadFriends(){
+  const F=FR(); if(!F||!socialOn()||!F.signedIn()) return;
+  frLoading=true; frErr="";
+  try{ const L=await F.list(); frList=Array.isArray(L)?L:[]; ls.set("jim.frCache",frList); }
+  catch(e){ frErr="Couldn't load your friends. Check your connection."; if(!frList) frList=ls.get("jim.frCache",null); }
+  frLoading=false; if(currentTab==="friends") renderFriends(); if(currentTab==="home") renderHome();
+}
+function saveSocialSettings(patch){ settings=Object.assign({},settings,patch); ls.set("liftlog.settings",settings); persist({type:"settings",id:"settings",...settings,updatedAt:Date.now()}).catch(()=>{}); }
+// sample friends for Jemima's example
+function demoFriends(){
+  const ws=weekStart(todayStr()), mk=(seed,per)=>{ const days={}; for(let i=0;i<56;i++){ const d=addDaysIso(todayStr(),-i); if((i*seed+3)%per===0) days[d]=[1,14+(i*seed)%9,Math.round(3200+((i*seed*37)%2600)),(i%11===0)?1:0,(i%5===0)?15:0]; } return days; };
+  const F=(id,name,seed,per,streak,best,recent)=>({id,name,status:"accepted",incoming:false,updated:new Date(Date.now()-seed*3600e3).toISOString(),data:{v:1,days:mk(seed,per),streak,total:40+seed,best,recent}});
+  return [
+    F("d1","Alex",3,2,9,{"Barbell Bench Press":[96,85,4,ws],"Barbell Squat":[132,115,4,ws],"Barbell Deadlift":[168,150,4,ws]},[{d:todayStr(),n:"Push day",s:18,v:5200,pr:1,m:0,t:["Barbell Bench Press",85,4]},{d:addDaysIso(todayStr(),-2),n:"Legs",s:16,v:7400,pr:0,m:10,t:["Barbell Squat",115,4]}]),
+    F("d2","Priya",5,3,4,{"Barbell Squat":[101,90,4,ws],"Dumbbell Incline Bench Press":[39,32,6,ws],"Barbell Hip Thrust":[150,130,5,ws]},[{d:addDaysIso(todayStr(),-1),n:"Lower body · Glutes",s:17,v:6100,pr:2,m:15,t:["Barbell Hip Thrust",130,5]}]),
+    F("d3","Marcus",7,4,2,{"Barbell Bench Press":[78,70,4,ws],"Pull Ups":[0,0,12,ws]},[{d:addDaysIso(todayStr(),-3),n:"Upper body",s:15,v:4100,pr:0,m:0,t:["Barbell Bench Press",70,4]}]),
+    {id:"d4",name:"Sam",status:"pending",incoming:true}];
+}
+function myEntry(){ return {id:"me",name:frName(),me:true,status:"accepted",data:shareSummary()}; }
+const FR_METRICS=[["workouts","Workouts"],["sets","Sets"],["volume","Volume"],["prs","PRs"],["streak","Streak"]];
+function frValue(f,m,ws){ if(m==="streak") return +((f.data||{}).streak)||0; return weekTotals((f.data||{}).days,ws)[m]||0; }
+function frFmt(v,m){ if(m==="volume") return fmtW(v)+" "+unit; if(m==="streak") return v+(v===1?" week":" weeks"); return String(v); }
+const frInit=n=>esc(((n||"?").trim()[0]||"?").toUpperCase());
+function ago(iso){ if(!iso) return ""; const m=(Date.now()-new Date(iso).getTime())/60000; if(m<2) return "just now"; if(m<60) return Math.round(m)+" min ago"; if(m<48*60) return Math.round(m/60)+" h ago"; return Math.round(m/1440)+" days ago"; }
+function dayLabel(ds){ const t=todayStr(); if(ds===t) return "Today"; if(ds===addDaysIso(t,-1)) return "Yesterday"; return new Date(ds+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}); }
+function leaderboardHTML(all,m,ws,limit){
+  const rows=all.map(f=>({f,v:frValue(f,m,ws)})).sort((a,b)=>b.v-a.v||(a.f.me?-1:b.f.me?1:0)||a.f.name.localeCompare(b.f.name));
+  const max=Math.max(1,...rows.map(r=>r.v)); let place=0, prev=null;
+  rows.forEach((r,i)=>{ if(r.v!==prev){ place=i+1; prev=r.v; } r.place=place; });
+  const show=limit?rows.filter((r,i)=>i<limit||r.f.me):rows;
+  return `<ol class="lb">${show.map(r=>`<li class="${r.f.me?"me":""}">
+    <span class="lb-p">${r.v>0&&r.place<=3?["🥇","🥈","🥉"][r.place-1]:r.place}</span><span class="fr-av" aria-hidden="true">${frInit(r.f.name)}</span>
+    <span class="lb-n"><b ${r.f.me?"":"data-noi18n"}>${r.f.me?"You":esc(r.f.name)}</b>${!r.f.me&&r.f.updated?`<small>${ago(r.f.updated)}</small>`:""}<i class="lb-bar"><i style="width:${Math.round(r.v/max*100)}%"></i></i></span>
+    <span class="lb-v">${frFmt(r.v,m)}</span></li>`).join("")}</ol>`;
+}
+function h2hHTML(me,f,ws){
+  const a=weekTotals(me.data.days,ws), b=weekTotals((f.data||{}).days,ws);
+  const row=(lbl,x,y,m)=>`<div class="h2h-r"><span class="${x>y?"win":""}">${frFmt(x,m)}</span><b>${lbl}</b><span class="${y>x?"win":""}">${frFmt(y,m)}</span></div>`;
+  const wk=[3,2,1,0].map(k=>addDaysIso(ws,-7*k)), wa=wk.map(w=>weekTotals(me.data.days,w).workouts), wb=wk.map(w=>weekTotals((f.data||{}).days,w).workouts), mx=Math.max(1,...wa,...wb);
+  const mine=me.data.best||{}, theirs=(f.data||{}).best||{}, common=Object.keys(mine).filter(k=>theirs[k]&&+theirs[k][0]>0&&+mine[k][0]>0);
+  return `<div class="h2h-head"><span>You</span><span>${esc(f.name)}</span></div>
+    ${row("Workouts",a.workouts,b.workouts,"workouts")}${row("Sets",a.sets,b.sets,"sets")}${row("Volume",a.volume,b.volume,"volume")}${row("PRs",a.prs,b.prs,"prs")}${row("Streak",+me.data.streak||0,+(f.data||{}).streak||0,"streak")}
+    <div class="setup-l" style="margin-top:14px">Workouts, last 4 weeks</div>
+    <div class="h2h-weeks">${wk.map((w,i)=>`<div class="h2h-w"><div class="h2h-bars"><i class="me" style="height:${Math.round(wa[i]/mx*100)}%" title="You: ${wa[i]}"></i><i style="height:${Math.round(wb[i]/mx*100)}%" title="${esc(f.name)}: ${wb[i]}"></i></div><small>${new Date(w+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})}</small></div>`).join("")}</div>
+    <div class="h2h-key"><span><i class="me"></i>You</span><span><i></i>${esc(f.name)}</span></div>
+    <div class="setup-l" style="margin-top:14px">Lifts you both do <span class="hl">best estimated 1-rep max</span></div>
+    ${common.length?common.map(k=>{ const x=+mine[k][0], y=+theirs[k][0]; return `<div class="h2h-r lift"><span class="${x>y?"win":""}">${fmtW(x)}</span><b>${esc(k)}</b><span class="${y>x?"win":""}">${fmtW(y)}</span></div>`; }).join("")+`<p class="hint" style="margin:6px 0 0">${unit==="kg"?"In kg. Estimated from your best set (weight × reps).":"In lb. Estimated from your best set (weight × reps)."}</p>`
+      :`<p class="hint" style="margin:0">${Object.keys(theirs).length?"No lifts in common yet.":"They keep their lift weights private."}</p>`}`;
+}
+function activityHTML(fs){
+  const ev=[]; fs.forEach(f=>((f.data||{}).recent||[]).forEach(r=>{ if(r&&typeof r.d==="string") ev.push({f,r}); }));
+  ev.sort((a,b)=>b.r.d.localeCompare(a.r.d)); if(!ev.length) return `<p class="hint" style="margin:0">Nothing yet. Workouts your friends log show up here.</p>`;
+  return ev.slice(0,15).map(({f,r})=>`<div class="act"><span class="fr-av" aria-hidden="true">${frInit(f.name)}</span><div class="grow"><div><b data-noi18n>${esc(f.name)}</b> · <span data-noi18n>${esc(r.n||"Workout")}</span>${+r.pr>0?` <span class="badge star">🏆 ${+r.pr} PR${+r.pr>1?"s":""}</span>`:""}</div>
+    <div class="act-m"><span>${dayLabel(r.d)}</span> · <span>${+r.s||0} sets</span>${+r.v>0?` · <span>${fmtW(+r.v)} ${unit}</span>`:""}${+r.m>0?` · <span>${+r.m} min cardio</span>`:""}${Array.isArray(r.t)&&+r.t[1]>0?` · <span>Top lift:</span> <span data-noi18n>${esc(r.t[0])} ${fmtW(+r.t[1])}×${+r.t[2]||0}</span>`:""}</div></div></div>`).join("");
+}
+function renderFriends(){
+  const el=$("#frBody"); if(!el) return; const F=FR(), ws=weekStart(todayStr());
+  const wkLbl=`<p class="hint" style="margin:0 0 10px">${fmtWeek(ws)}</p>`;
+  if(!F&&!demo){ el.innerHTML=`<div class="card empty"><b>Friends work on the Jim website</b>Open jeremybaiden.github.io/jim, sign in, and add friends there.</div>`; return; }
+  if(!demo&&!F.signedIn()){ el.innerHTML=`<div class="card"><h3>Sign in to add friends</h3><p class="hint">Friends need an account so Jim can link you up. Your workouts stay private; friends only see a summary you choose to share.</p><button class="btn primary block" data-jimweb="signin">Sign in</button></div>`; return; }
+  if(!demo&&!socialOn()){
+    el.innerHTML=`<div class="card fr-on"><h3>Turn on friends</h3>
+      <p class="hint">Get a friend code, add friends, see each other's training and compete on a weekly leaderboard.</p>
+      <div class="fr-see"><b>Friends will see</b><ul><li>How many workouts, sets and how much volume you do each day</li><li>PRs, your streak and the names of your recent sessions</li><li>Your best lifts (you can hide these)</li></ul>
+      <b>Friends never see</b><ul><li>Your notes, photos or body weight</li></ul></div>
+      <div class="fld" style="margin-top:12px"><label for="frNameIn">Name friends see</label><input type="text" id="frNameIn" maxlength="40" value="${esc(frName())}"></div>
+      <label class="switch" style="margin-top:10px"><input type="checkbox" id="frLiftsIn" ${S().shareLifts!==false?"checked":""}> Show my lift weights to friends</label>
+      <button class="btn primary block" id="frTurnOn" style="margin-top:14px">Turn on friends</button></div>`; return; }
+  const list=demo?demoFriends():(frList||[]);
+  const acc=list.filter(f=>f.status==="accepted"), inc=list.filter(f=>f.status==="pending"&&f.incoming), out=list.filter(f=>f.status==="pending"&&!f.incoming);
+  const me=myEntry(), all=[me,...acc];
+  if(frH2H&&!acc.some(f=>f.id===frH2H)) frH2H=""; const h=acc.find(f=>f.id===frH2H)||acc[0];
+  const code=demo?"JEM1MA":frCode;
+  el.innerHTML=`${demo?`<div class="mw-banner">Example: Jemima's friends are made up, to show how it works.</div>`:""}
+  ${frErr?`<div class="mw-banner">${esc(frErr)}</div>`:""}
+  <div class="card"><h3>Your friend code</h3>
+    <div class="fr-code" data-noi18n>${code?esc(code):"······"}</div>
+    <p class="hint" style="text-align:center;margin:4px 0 12px">${code?"Friends type this code to add you, or send them your invite link.":"Getting your code…"}</p>
+    <div class="row" style="gap:8px"><button class="btn grow" id="frCopy" ${code?"":"disabled"}>Copy code</button><button class="btn primary grow" id="frShare" ${code?"":"disabled"}>Share invite link</button></div></div>
+  <div class="card"><h3>Add a friend</h3>
+    <div class="row" style="gap:8px"><input type="text" id="frAddIn" maxlength="12" placeholder="Their friend code" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Their friend code" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"><button class="btn primary" id="frAdd">Add</button></div>
+    <p class="hint" id="frAddMsg" role="status" style="margin:8px 0 0"></p></div>
+  ${inc.length||out.length?`<div class="card"><h3>Requests</h3>
+    ${inc.map(f=>`<div class="fr-row"><span class="fr-av" aria-hidden="true">${frInit(f.name)}</span><span class="grow"><b>${esc(f.name)}</b><small>wants to be friends</small></span><button class="btn sm primary" data-fracc="${esc(f.id)}">Accept</button><button class="btn sm" data-frdec="${esc(f.id)}">Decline</button></div>`).join("")}
+    ${out.map(f=>`<div class="fr-row"><span class="fr-av" aria-hidden="true">${frInit(f.name)}</span><span class="grow"><b>${esc(f.name)}</b><small>Waiting for them to accept</small></span><button class="btn sm" data-frrm="${esc(f.id)}" data-frname="${esc(f.name)}" data-frcancel="1">Cancel</button></div>`).join("")}</div>`:""}
+  <div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">This week's leaderboard</h3>${demo?"":`<button class="linkbtn fr-refresh" id="frRefresh">${frLoading?"Loading…":"Refresh"}</button>`}</div>${wkLbl}
+    <div class="chips scroll" role="group" aria-label="Compete on">${FR_METRICS.map(([k,v])=>`<button class="chip ${frMetric===k?"on":""}" data-frm="${k}" aria-pressed="${frMetric===k}">${v}</button>`).join("")}</div>
+    ${acc.length?leaderboardHTML(all,frMetric,ws):`<p class="hint" style="margin:12px 0 0">Add a friend to start competing. Everyone starts at zero each week.</p>`}</div>
+  ${acc.length?`<div class="card"><h3>Head to head</h3>
+    ${acc.length>1?`<select id="frH2HSel" aria-label="Compare with" style="margin-bottom:12px">${acc.map(f=>`<option value="${esc(f.id)}" ${f===h?"selected":""}>${esc(f.name)}</option>`).join("")}</select>`:""}
+    ${h2hHTML(me,h,ws)}</div>
+  <div class="card"><h3>Friend activity</h3>${activityHTML(acc)}</div>`:""}
+  ${demo?"":`<div class="card"><h3>Sharing</h3>
+    <div class="fld"><label for="frNameIn">Name friends see</label><input type="text" id="frNameIn" maxlength="40" value="${esc(frName())}"></div>
+    <label class="switch" style="margin-top:10px"><input type="checkbox" id="frLiftsIn" ${S().shareLifts!==false?"checked":""}> Show my lift weights to friends</label>
+    <button class="btn block" id="frSaveShare" style="margin-top:12px">Save</button>
+    ${acc.length?`<div class="setup-l" style="margin-top:16px">Your friends · ${acc.length}</div>${acc.map(f=>`<div class="fr-row"><span class="fr-av" aria-hidden="true">${frInit(f.name)}</span><span class="grow"><b>${esc(f.name)}</b></span><button class="btn sm ghost" data-frrm="${esc(f.id)}" data-frname="${esc(f.name)}">Remove</button></div>`).join("")}`:""}
+    <button class="btn ghost" id="frStop" style="color:var(--danger);margin-top:12px;padding-left:0">Stop sharing and remove all friends</button></div>`}`;
+  const pend=ls.get("jim.pendingAdd",""); if(pend&&!demo){ const i=$("#frAddIn"); if(i&&!i.value){ i.value=pend; $("#frAddMsg").textContent=trText("Tap Add to send a friend request."); } }
+}
+function friendsHomeHTML(){
+  if(demo){ const acc=demoFriends().filter(f=>f.status==="accepted"); return frHomeCard(acc); }
+  if(!socialOn()||!frList) return ""; const acc=frList.filter(f=>f.status==="accepted"); const inc=frList.filter(f=>f.status==="pending"&&f.incoming).length;
+  if(!acc.length&&!inc) return ""; return frHomeCard(acc,inc);
+}
+function frHomeCard(acc,inc){ const ws=weekStart(todayStr());
+  return `<div class="card hc span2" data-clk="friends"><h3 class="cl-head">👥 Friends this week</h3>
+    ${inc?`<p class="hint" style="margin:0 0 8px"><b>${inc===1?"1 friend request waiting":inc+" friend requests waiting"}</b></p>`:""}
+    ${acc.length?leaderboardHTML([myEntry(),...acc],"workouts",ws,3):""}
+    <button class="linkbtn" data-go="friends">See the leaderboard ›</button></div>`; }
+$("#view-friends").addEventListener("click",async e=>{
+  const b=e.target.closest("button"); if(!b) return; const F=FR();
+  if(b.id==="frTurnOn"){ if(!F) return; b.disabled=true; const nm=($("#frNameIn").value||"").trim(), li=$("#frLiftsIn").checked;
+    saveSocialSettings({social:true,friendName:nm,shareLifts:li}); renderFriends(); await socialSync(true); if(!frCode) frErr="Couldn't get your friend code. Check your connection and tap Refresh."; await loadFriends(); renderFriends(); return; }
+  if(b.dataset.frm){ frMetric=b.dataset.frm; ls.set("jim.frMetric",frMetric); renderFriends(); return; }
+  if(b.id==="frRefresh"){ await socialSync(true); await loadFriends(); return; }
+  if(b.id==="frCopy"){ const c=demo?"JEM1MA":frCode; try{ await navigator.clipboard.writeText(c); toast("Code copied"); }catch(err){ toast("Your code: "+c); } return; }
+  if(b.id==="frShare"){ const c=demo?"JEM1MA":frCode, url=location.origin+location.pathname+"#add="+c, text=`Add me on Jim so we can compete! My friend code is ${c}.`;
+    if(navigator.share){ try{ await navigator.share({title:"Jim",text,url}); }catch(err){} } else { try{ await navigator.clipboard.writeText(text+" "+url); toast("Invite link copied"); }catch(err){ toast(url); } } return; }
+  if(b.id==="frAdd"){ const c=($("#frAddIn").value||"").toUpperCase().replace(/[^A-Z0-9]/g,""), msg=$("#frAddMsg");
+    if(demo){ msg.textContent=trText("This is an example, so friend requests aren't sent."); return; }
+    if(c.length!==6){ msg.textContent=trText("Friend codes are 6 letters and numbers."); return; }
+    b.disabled=true; try{ const r=await F.add(c); ls.set("jim.pendingAdd","");
+      const n=r&&r.name?r.name:"";
+      const t={requested:`Request sent to ${n}. You'll be linked once they accept.`,accepted:`You and ${n} are now friends!`,already:`You're already friends with ${n}.`,pending:`Still waiting for ${n} to accept.`,self:"That's your own code.",not_found:"No one has that code. Check it and try again.",limit:"You've reached the friend limit."}[r&&r.status]||"Something went wrong. Try again.";
+      msg.textContent=trText(t); if(r&&/requested|accepted/.test(r.status)){ $("#frAddIn").value=""; await loadFriends(); const m2=$("#frAddMsg"); if(m2) m2.textContent=trText(t); } }
+    catch(err){ msg.textContent=trText("Couldn't send the request. Check your connection."); } finally{ b.disabled=false; } return; }
+  if(b.dataset.fracc||b.dataset.frdec){ const id=b.dataset.fracc||b.dataset.frdec; if(demo){ toast("This is an example, so nothing changes."); return; } b.disabled=true; try{ await F.respond(id,!!b.dataset.fracc); toast(b.dataset.fracc?"Friend added":"Request declined"); }catch(err){ toast("Couldn't reach your account. Try again."); } await loadFriends(); return; }
+  if(b.dataset.frrm){ const id=b.dataset.frrm, nm=b.dataset.frname, cancel=!!b.dataset.frcancel;
+    const go=async()=>{ try{ await F.remove(id); toast(cancel?"Request cancelled":"Friend removed"); }catch(err){ toast("Couldn't reach your account. Try again."); } await loadFriends(); };
+    if(cancel) go(); else confirmBox(`Remove ${nm}?`,"You'll stop seeing each other's training. You can add each other again with your codes.",go,"Remove"); return; }
+  if(b.id==="frSaveShare"){ const nm=($("#frNameIn").value||"").trim(), li=$("#frLiftsIn").checked; saveSocialSettings({friendName:nm,shareLifts:li}); await socialSync(true); toast("Sharing updated"); renderFriends(); return; }
+  if(b.id==="frStop"){ confirmBox("Stop sharing?","Your friend code, what friends can see and all your friend links will be removed. Your own workouts aren't affected.",async()=>{
+    try{ await F.stop(); }catch(err){ toast("Couldn't reach your account. Try again."); return; }
+    saveSocialSettings({social:false}); frList=null; frCode=""; ["jim.code","jim.frCache","jim.socialSig","jim.socialAt"].forEach(k=>ls.set(k,null)); toast("Sharing stopped"); renderFriends(); },"Stop sharing"); return; }
+});
+$("#view-friends").addEventListener("change",e=>{ if(e.target.id==="frH2HSel"){ frH2H=e.target.value; ls.set("jim.frH2H",frH2H); renderFriends(); } });
+$("#view-friends").addEventListener("keydown",e=>{ if(e.target.id==="frAddIn"&&e.key==="Enter"){ e.preventDefault(); $("#frAdd").click(); } });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&socialOn()&&(currentTab==="friends"||currentTab==="home")) loadFriends(); });
+// invite links: jeremybaiden.github.io/jim/#add=CODE
+(function(){ const m=location.hash.match(/^#add=([A-Za-z0-9]{4,12})$/); if(m){ ls.set("jim.pendingAdd",m[1].toUpperCase()); try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
+  let once=false; try{ once=sessionStorage.getItem("jim.addShown"); sessionStorage.setItem("jim.addShown","1"); }catch(e){}
+  if(ls.get("jim.pendingAdd","")&&(m||!once)) setTimeout(()=>{ if(!demo) showTab("friends"); },900); })();
+// load friends once your account is ready (for the Home card), then keep your summary fresh
+setTimeout(()=>{ if(socialOn()&&mode==="cloud"){ socialSync(false); loadFriends(); } },2500);
 { const y=new Date().getFullYear(); const el=document.getElementById("copyYear"); if(el&&y>2026) el.textContent="2026–"+y; }
 let currentTab="home";
-const MORE_TABS=["more","library","guide","settings","photos","bw","feedback"];
+const MORE_TABS=["more","library","guide","settings","photos","bw","feedback","friends"];
 function showTab(t){
   if(t==="feedback"&&currentTab!=="feedback") fbFrom=currentTab;
   currentTab=t;
@@ -3277,6 +3508,7 @@ function showTab(t){
   if(t==="bw") renderBW();
   if(t==="more") renderTry();
   if(t==="feedback") renderFeedback();
+  if(t==="friends"){ renderFriends(); if(socialOn()){ socialSync(false).then(()=>{ if(currentTab==="friends") renderFriends(); }); loadFriends(); } }
   window.scrollTo(0,0);
 }
 $$("nav.tabs button[data-tab]").forEach(b=>b.onclick=()=>{ if(currentTab==="settings" && b.dataset.tab!=="settings" && sdraft){ sdraft=null; applyTheme(); } if(b.dataset.tab!=="library") libTarget=null; showTab(b.dataset.tab); });
@@ -3296,6 +3528,8 @@ function renderAll(){ if(!demo && (workouts().length||templates().length)) { con
   if(currentTab==="plan"){ renderTemplates(); renderPlanVol(); }
   if(currentTab==="progress") renderProgress();
   if(currentTab==="home") renderHome();
+  if(currentTab==="friends") renderFriends();
+  if(socialOn()) socialSyncSoon();
   if(currentTab==="photos") renderPhotos();
   if(currentTab==="bw") renderBW();
   if(currentTab==="more") renderTry();
@@ -3308,7 +3542,90 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()
 const LANGS=[["en","English"],["es","Español"],["fr","Français"],["pt","Português"],["hi","हिन्दी"],["ar","العربية"],["zh","中文（普通话）"]];
 const LIX={es:0,fr:1,pt:2,hi:3,ar:4,zh:5};
 // one line per string: English|Spanish|French|Portuguese|Hindi|Arabic|Mandarin
-const I18N_RAW=`Cardio machines|Máquinas de cardio|Machines cardio|Máquinas de cardio|कार्डियो मशीनें|أجهزة الكارديو|有氧器械
+const I18N_RAW=`Friends|Amigos|Amis|Amigos|दोस्त|الأصدقاء|好友
+Link up with friends, see each other's training and compete every week.|Conéctate con amigos, mirad vuestros entrenamientos y competid cada semana.|Retrouve tes amis, suivez vos entraînements et affrontez-vous chaque semaine.|Conecte-se com amigos, vejam os treinos uns dos outros e compitam toda semana.|दोस्तों से जुड़ें, एक-दूसरे की ट्रेनिंग देखें और हर हफ़्ते मुक़ाबला करें।|تواصل مع أصدقائك، وشاهدوا تمارين بعضكم، وتنافسوا كل أسبوع.|和好友连接，互看训练，每周比拼。
+Link up with friends, see each other's training and compete on a weekly leaderboard.|Conéctate con amigos, mirad vuestros entrenamientos y competid en una clasificación semanal.|Retrouve tes amis, suivez vos entraînements et affrontez-vous dans un classement hebdo.|Conecte-se com amigos, vejam os treinos uns dos outros e compitam num ranking semanal.|दोस्तों से जुड़ें, एक-दूसरे की ट्रेनिंग देखें और साप्ताहिक लीडरबोर्ड पर मुक़ाबला करें।|تواصل مع أصدقائك، وشاهدوا تمارين بعضكم، وتنافسوا في ترتيب أسبوعي.|和好友连接，互看训练，在每周排行榜上比拼。
+Your friend code|Tu código de amigo|Ton code ami|Seu código de amigo|आपका फ़्रेंड कोड|رمز الصداقة الخاص بك|你的好友码
+Friends type this code to add you, or send them your invite link.|Tus amigos escriben este código para añadirte, o envíales tu enlace de invitación.|Tes amis tapent ce code pour t'ajouter, ou envoie-leur ton lien d'invitation.|Seus amigos digitam este código para te adicionar, ou envie seu link de convite.|दोस्त यह कोड डालकर आपको जोड़ सकते हैं, या उन्हें अपना इनवाइट लिंक भेजें।|يكتب أصدقاؤك هذا الرمز لإضافتك، أو أرسل لهم رابط الدعوة.|好友输入这个码就能加你，或者把邀请链接发给他们。
+Getting your code…|Obteniendo tu código…|Récupération de ton code…|Pegando seu código…|आपका कोड आ रहा है…|جارٍ الحصول على رمزك…|正在获取你的好友码…
+Copy code|Copiar código|Copier le code|Copiar código|कोड कॉपी करें|نسخ الرمز|复制好友码
+Share invite link|Compartir enlace|Partager le lien|Compartilhar link|इनवाइट लिंक शेयर करें|مشاركة رابط الدعوة|分享邀请链接
+Add a friend|Añadir un amigo|Ajouter un ami|Adicionar amigo|दोस्त जोड़ें|إضافة صديق|添加好友
+Their friend code|Su código de amigo|Son code ami|Código do amigo|उनका फ़्रेंड कोड|رمز صديقك|对方的好友码
+Add|Añadir|Ajouter|Adicionar|जोड़ें|إضافة|添加
+Requests|Solicitudes|Demandes|Pedidos|रिक्वेस्ट|الطلبات|好友请求
+wants to be friends|quiere ser tu amigo|veut être ton ami|quer ser seu amigo|दोस्त बनना चाहते हैं|يريد أن يكون صديقك|想加你为好友
+Waiting for them to accept|Esperando a que acepte|En attente d'acceptation|Esperando aceitar|उनके स्वीकार करने का इंतज़ार|بانتظار القبول|等待对方接受
+Accept|Aceptar|Accepter|Aceitar|स्वीकार करें|قبول|接受
+Decline|Rechazar|Refuser|Recusar|मना करें|رفض|拒绝
+This week's leaderboard|Clasificación de esta semana|Classement de la semaine|Ranking da semana|इस हफ़्ते का लीडरबोर्ड|ترتيب هذا الأسبوع|本周排行榜
+Refresh|Actualizar|Actualiser|Atualizar|रीफ़्रेश|تحديث|刷新
+Loading…|Cargando…|Chargement…|Carregando…|लोड हो रहा है…|جارٍ التحميل…|加载中…
+Compete on|Competir en|Comparer sur|Competir em|किस पर मुक़ाबला|التنافس على|比拼项目
+PRs|Récords|Records|Recordes|PR|الأرقام القياسية|个人纪录
+You|Tú|Toi|Você|आप|أنت|你
+Add a friend to start competing. Everyone starts at zero each week.|Añade un amigo para empezar a competir. Todos empiezan de cero cada semana.|Ajoute un ami pour commencer. Tout le monde repart de zéro chaque semaine.|Adicione um amigo para começar a competir. Todos começam do zero toda semana.|मुक़ाबला शुरू करने के लिए दोस्त जोड़ें। हर हफ़्ते सब ज़ीरो से शुरू करते हैं।|أضف صديقًا لتبدأ المنافسة. يبدأ الجميع من الصفر كل أسبوع.|添加好友就能开始比拼。每周大家都从零开始。
+Head to head|Cara a cara|Face à face|Frente a frente|आमने-सामने|وجهًا لوجه|正面对决
+Compare with|Comparar con|Comparer avec|Comparar com|किससे तुलना करें|قارن مع|对比对象
+Workouts, last 4 weeks|Entrenamientos, últimas 4 semanas|Séances, 4 dernières semaines|Treinos, últimas 4 semanas|वर्कआउट, पिछले 4 हफ़्ते|التمارين، آخر 4 أسابيع|训练次数，最近 4 周
+Lifts you both do|Ejercicios que hacéis los dos|Exercices que vous faites tous les deux|Exercícios que vocês dois fazem|जो लिफ़्ट आप दोनों करते हैं|تمارين تقومان بها معًا|你们都练的动作
+best estimated 1-rep max|mejor 1RM estimado|meilleur 1RM estimé|melhor 1RM estimado|सबसे अच्छा अनुमानित 1-रेप मैक्स|أفضل تقدير لأقصى تكرار واحد|最佳估算 1RM
+In kg. Estimated from your best set (weight × reps).|En kg. Estimado a partir de tu mejor serie (peso × repeticiones).|En kg. Estimé à partir de ta meilleure série (poids × répétitions).|Em kg. Estimado a partir da sua melhor série (peso × repetições).|kg में। आपके सबसे अच्छे सेट (वज़न × रेप्स) से अनुमानित।|بالكيلوغرام. مُقدَّر من أفضل مجموعة لديك (الوزن × التكرارات).|单位 kg，按你的最佳一组（重量 × 次数）估算。
+In lb. Estimated from your best set (weight × reps).|En lb. Estimado a partir de tu mejor serie (peso × repeticiones).|En lb. Estimé à partir de ta meilleure série (poids × répétitions).|Em lb. Estimado a partir da sua melhor série (peso × repetições).|lb में। आपके सबसे अच्छे सेट (वज़न × रेप्स) से अनुमानित।|بالرطل. مُقدَّر من أفضل مجموعة لديك (الوزن × التكرارات).|单位 lb，按你的最佳一组（重量 × 次数）估算。
+No lifts in common yet.|Aún no tenéis ejercicios en común.|Pas encore d'exercices en commun.|Ainda não há exercícios em comum.|अभी कोई कॉमन लिफ़्ट नहीं।|لا توجد تمارين مشتركة بعد.|还没有共同的动作。
+They keep their lift weights private.|Mantiene sus pesos en privado.|Garde ses charges privées.|Mantém os pesos em privado.|वे अपने लिफ़्ट वज़न निजी रखते हैं।|يُبقي أوزانه خاصة.|对方不公开举重重量。
+Friend activity|Actividad de amigos|Activité des amis|Atividade dos amigos|दोस्तों की गतिविधि|نشاط الأصدقاء|好友动态
+Nothing yet. Workouts your friends log show up here.|Nada todavía. Aquí aparecen los entrenamientos de tus amigos.|Rien pour l'instant. Les séances de tes amis apparaîtront ici.|Nada ainda. Os treinos dos seus amigos aparecem aqui.|अभी कुछ नहीं। दोस्तों के वर्कआउट यहाँ दिखेंगे।|لا شيء بعد. ستظهر هنا تمارين أصدقائك.|暂时没有。好友记录的训练会显示在这里。
+Today|Hoy|Aujourd'hui|Hoje|आज|اليوم|今天
+Yesterday|Ayer|Hier|Ontem|कल|أمس|昨天
+Top lift:|Mejor levantamiento:|Meilleure charge :|Melhor levantamento:|टॉप लिफ़्ट:|أفضل رفعة:|最佳一组：
+Sharing|Compartir|Partage|Compartilhamento|शेयरिंग|المشاركة|分享设置
+Name friends see|Nombre que ven tus amigos|Nom vu par tes amis|Nome que os amigos veem|दोस्तों को दिखने वाला नाम|الاسم الذي يراه أصدقاؤك|好友看到的名字
+Show my lift weights to friends|Mostrar mis pesos a mis amigos|Montrer mes charges à mes amis|Mostrar meus pesos aos amigos|दोस्तों को मेरे लिफ़्ट वज़न दिखाएँ|إظهار أوزاني للأصدقاء|向好友显示我的重量
+Remove|Quitar|Retirer|Remover|हटाएँ|إزالة|移除
+Stop sharing and remove all friends|Dejar de compartir y quitar a todos los amigos|Arrêter le partage et retirer tous les amis|Parar de compartilhar e remover todos os amigos|शेयरिंग बंद करें और सभी दोस्त हटाएँ|إيقاف المشاركة وإزالة كل الأصدقاء|停止分享并移除所有好友
+Turn on friends|Activar amigos|Activer les amis|Ativar amigos|फ़्रेंड्स चालू करें|تفعيل الأصدقاء|开启好友功能
+Get a friend code, add friends, see each other's training and compete on a weekly leaderboard.|Consigue un código, añade amigos, mirad vuestros entrenamientos y competid en una clasificación semanal.|Obtiens un code, ajoute des amis, suivez vos entraînements et affrontez-vous dans un classement hebdo.|Pegue um código, adicione amigos, vejam os treinos uns dos outros e compitam num ranking semanal.|फ़्रेंड कोड लें, दोस्त जोड़ें, एक-दूसरे की ट्रेनिंग देखें और साप्ताहिक लीडरबोर्ड पर मुक़ाबला करें।|احصل على رمز، وأضف أصدقاء، وشاهدوا تمارين بعضكم، وتنافسوا في ترتيب أسبوعي.|获取好友码，添加好友，互看训练，在每周排行榜上比拼。
+Friends will see|Tus amigos verán|Tes amis verront|Seus amigos verão|दोस्त देख पाएँगे|سيرى أصدقاؤك|好友能看到
+How many workouts, sets and how much volume you do each day|Cuántos entrenamientos, series y cuánto volumen haces cada día|Combien de séances, de séries et quel volume tu fais chaque jour|Quantos treinos, séries e quanto volume você faz por dia|आप हर दिन कितने वर्कआउट, सेट और कितना वॉल्यूम करते हैं|عدد التمارين والمجموعات وحجم التدريب كل يوم|你每天练了几次、多少组、多少训练量
+PRs, your streak and the names of your recent sessions|Récords, tu racha y los nombres de tus sesiones recientes|Records, ta série et le nom de tes séances récentes|Recordes, sua sequência e os nomes das sessões recentes|PR, आपकी स्ट्रीक और हाल के सेशन के नाम|أرقامك القياسية، وسلسلتك، وأسماء جلساتك الأخيرة|个人纪录、连续周数和最近训练的名称
+Your best lifts (you can hide these)|Tus mejores levantamientos (puedes ocultarlos)|Tes meilleures charges (tu peux les masquer)|Seus melhores levantamentos (dá para esconder)|आपकी सबसे अच्छी लिफ़्ट (इन्हें छिपा सकते हैं)|أفضل رفعاتك (يمكنك إخفاؤها)|你的最佳重量（可以隐藏）
+Friends never see|Tus amigos nunca ven|Tes amis ne voient jamais|Seus amigos nunca veem|दोस्त कभी नहीं देखते|لا يرى أصدقاؤك أبدًا|好友永远看不到
+Your notes, photos or body weight|Tus notas, fotos ni peso corporal|Tes notes, photos ou ton poids|Suas notas, fotos ou peso corporal|आपके नोट्स, फ़ोटो या शरीर का वज़न|ملاحظاتك أو صورك أو وزنك|你的备注、照片和体重
+Sign in to add friends|Inicia sesión para añadir amigos|Connecte-toi pour ajouter des amis|Entre para adicionar amigos|दोस्त जोड़ने के लिए साइन इन करें|سجّل الدخول لإضافة أصدقاء|登录后才能添加好友
+Friends need an account so Jim can link you up. Your workouts stay private; friends only see a summary you choose to share.|Los amigos necesitan una cuenta para que Jim os conecte. Tus entrenamientos siguen siendo privados; tus amigos solo ven un resumen que tú eliges compartir.|Il faut un compte pour que Jim vous relie. Tes séances restent privées ; tes amis ne voient qu'un résumé que tu choisis de partager.|É preciso uma conta para o Jim conectar vocês. Seus treinos continuam privados; os amigos só veem um resumo que você escolhe compartilhar.|Jim को आपको जोड़ने के लिए अकाउंट चाहिए। आपके वर्कआउट निजी रहते हैं; दोस्त सिर्फ़ वह सारांश देखते हैं जो आप शेयर करना चुनते हैं।|يحتاج Jim إلى حساب ليربطكم. تبقى تمارينك خاصة؛ لا يرى أصدقاؤك إلا ملخصًا تختار مشاركته.|需要账号 Jim 才能把你们连起来。你的训练保持私密，好友只能看到你选择分享的摘要。
+Sign in|Iniciar sesión|Se connecter|Entrar|साइन इन|تسجيل الدخول|登录
+Friends work on the Jim website|Los amigos funcionan en la web de Jim|Les amis fonctionnent sur le site de Jim|Amigos funciona no site do Jim|फ़्रेंड्स Jim की वेबसाइट पर काम करता है|الأصدقاء متاحون على موقع Jim|好友功能在 Jim 网站上使用
+Example: Jemima's friends are made up, to show how it works.|Ejemplo: los amigos de Jemima son inventados, para mostrar cómo funciona.|Exemple : les amis de Jemima sont inventés, pour montrer le fonctionnement.|Exemplo: os amigos da Jemima são inventados, para mostrar como funciona.|उदाहरण: Jemima के दोस्त काल्पनिक हैं, ताकि दिख सके यह कैसे काम करता है।|مثال: أصدقاء Jemima وهميون لتوضيح طريقة العمل.|示例：Jemima 的好友是虚构的，用来演示功能。
+👥 Friends this week|👥 Amigos esta semana|👥 Amis cette semaine|👥 Amigos esta semana|👥 इस हफ़्ते दोस्त|👥 الأصدقاء هذا الأسبوع|👥 本周好友
+See the leaderboard ›|Ver la clasificación ›|Voir le classement ›|Ver o ranking ›|लीडरबोर्ड देखें ›|عرض الترتيب ›|查看排行榜 ›
+1 friend request waiting|1 solicitud de amistad pendiente|1 demande d'ami en attente|1 pedido de amizade pendente|1 फ़्रेंड रिक्वेस्ट बाकी|طلب صداقة واحد بالانتظار|1 个好友请求待处理
+Code copied|Código copiado|Code copié|Código copiado|कोड कॉपी हो गया|تم نسخ الرمز|已复制好友码
+Invite link copied|Enlace copiado|Lien copié|Link copiado|इनवाइट लिंक कॉपी हो गया|تم نسخ رابط الدعوة|已复制邀请链接
+Friend added|Amigo añadido|Ami ajouté|Amigo adicionado|दोस्त जुड़ गया|تمت إضافة الصديق|已添加好友
+Request declined|Solicitud rechazada|Demande refusée|Pedido recusado|रिक्वेस्ट मना कर दी|تم رفض الطلب|已拒绝请求
+Request cancelled|Solicitud cancelada|Demande annulée|Pedido cancelado|रिक्वेस्ट रद्द|تم إلغاء الطلب|已取消请求
+Friend removed|Amigo quitado|Ami retiré|Amigo removido|दोस्त हटा दिया|تمت إزالة الصديق|已移除好友
+Sharing updated|Compartir actualizado|Partage mis à jour|Compartilhamento atualizado|शेयरिंग अपडेट हो गई|تم تحديث المشاركة|分享设置已更新
+Sharing stopped|Has dejado de compartir|Partage arrêté|Compartilhamento interrompido|शेयरिंग बंद हो गई|تم إيقاف المشاركة|已停止分享
+Stop sharing?|¿Dejar de compartir?|Arrêter le partage ?|Parar de compartilhar?|शेयरिंग बंद करें?|إيقاف المشاركة؟|停止分享？
+Stop sharing|Dejar de compartir|Arrêter le partage|Parar de compartilhar|शेयरिंग बंद करें|إيقاف المشاركة|停止分享
+Your friend code, what friends can see and all your friend links will be removed. Your own workouts aren't affected.|Se eliminarán tu código, lo que ven tus amigos y todos tus vínculos. Tus entrenamientos no cambian.|Ton code, ce que voient tes amis et tous tes liens seront supprimés. Tes séances ne changent pas.|Seu código, o que os amigos veem e todos os vínculos serão removidos. Seus treinos não mudam.|आपका फ़्रेंड कोड, दोस्तों को दिखने वाली जानकारी और सारे फ़्रेंड लिंक हट जाएँगे। आपके वर्कआउट पर असर नहीं पड़ेगा।|ستُحذف رموزك وما يراه أصدقاؤك وكل روابط الصداقة. لن تتأثر تمارينك.|你的好友码、好友能看到的内容和所有好友关系都会被删除，你自己的训练不受影响。
+You'll stop seeing each other's training. You can add each other again with your codes.|Dejaréis de ver vuestros entrenamientos. Podéis volver a añadiros con vuestros códigos.|Vous ne verrez plus vos entraînements. Vous pourrez vous rajouter avec vos codes.|Vocês deixam de ver os treinos um do outro. Dá para se adicionar de novo com os códigos.|आप एक-दूसरे की ट्रेनिंग देखना बंद कर देंगे। कोड से फिर से जोड़ सकते हैं।|لن تروا تمارين بعضكم بعد الآن. يمكنكم الإضافة مجددًا بالرموز.|你们将看不到彼此的训练，可以用好友码重新添加。
+Tap Add to send a friend request.|Toca Añadir para enviar la solicitud.|Touche Ajouter pour envoyer la demande.|Toque em Adicionar para enviar o pedido.|फ़्रेंड रिक्वेस्ट भेजने के लिए जोड़ें दबाएँ।|اضغط إضافة لإرسال طلب الصداقة.|点“添加”发送好友请求。
+Friend codes are 6 letters and numbers.|Los códigos tienen 6 letras y números.|Les codes ont 6 lettres et chiffres.|Os códigos têm 6 letras e números.|फ़्रेंड कोड में 6 अक्षर और अंक होते हैं।|رموز الصداقة 6 أحرف وأرقام.|好友码是 6 位字母和数字。
+No one has that code. Check it and try again.|Nadie tiene ese código. Revísalo e inténtalo de nuevo.|Personne n'a ce code. Vérifie et réessaie.|Ninguém tem esse código. Confira e tente de novo.|यह कोड किसी का नहीं है। जाँचकर फिर कोशिश करें।|لا أحد يملك هذا الرمز. تحقّق وحاول مجددًا.|没有人用这个码，请检查后重试。
+That's your own code.|Ese es tu propio código.|C'est ton propre code.|Esse é o seu código.|यह आपका अपना कोड है।|هذا رمزك أنت.|这是你自己的好友码。
+You've reached the friend limit.|Has llegado al límite de amigos.|Tu as atteint la limite d'amis.|Você chegou ao limite de amigos.|आप दोस्तों की सीमा तक पहुँच गए हैं।|وصلت إلى الحد الأقصى للأصدقاء.|好友数量已达上限。
+Something went wrong. Try again.|Algo salió mal. Inténtalo de nuevo.|Un problème est survenu. Réessaie.|Algo deu errado. Tente de novo.|कुछ गड़बड़ हुई। फिर कोशिश करें।|حدث خطأ. حاول مجددًا.|出了点问题，请重试。
+Couldn't send the request. Check your connection.|No se pudo enviar. Revisa tu conexión.|Impossible d'envoyer. Vérifie ta connexion.|Não deu para enviar. Confira sua conexão.|रिक्वेस्ट नहीं भेज पाए। कनेक्शन जाँचें।|تعذّر إرسال الطلب. تحقّق من اتصالك.|请求发送失败，请检查网络。
+Couldn't load your friends. Check your connection.|No se pudieron cargar tus amigos. Revisa tu conexión.|Impossible de charger tes amis. Vérifie ta connexion.|Não deu para carregar seus amigos. Confira sua conexão.|दोस्त लोड नहीं हो पाए। कनेक्शन जाँचें।|تعذّر تحميل أصدقائك. تحقّق من اتصالك.|好友加载失败，请检查网络。
+Couldn't get your friend code. Check your connection and tap Refresh.|No se pudo obtener tu código. Revisa tu conexión y toca Actualizar.|Impossible d'obtenir ton code. Vérifie ta connexion et touche Actualiser.|Não deu para pegar seu código. Confira sua conexão e toque em Atualizar.|फ़्रेंड कोड नहीं मिला। कनेक्शन जाँचें और रीफ़्रेश दबाएँ।|تعذّر الحصول على رمزك. تحقّق من اتصالك واضغط تحديث.|获取好友码失败，请检查网络后点“刷新”。
+This is an example, so friend requests aren't sent.|Esto es un ejemplo, así que no se envían solicitudes.|C'est un exemple, aucune demande n'est envoyée.|Isto é um exemplo, então nenhum pedido é enviado.|यह उदाहरण है, इसलिए रिक्वेस्ट नहीं भेजी जाती।|هذا مثال، لذا لا تُرسل الطلبات.|这是示例，不会发送好友请求。
+This is an example, so nothing changes.|Esto es un ejemplo, así que no cambia nada.|C'est un exemple, rien ne change.|Isto é um exemplo, então nada muda.|यह उदाहरण है, इसलिए कुछ नहीं बदलता।|هذا مثال، لذا لن يتغيّر شيء.|这是示例，不会有任何改动。
+Couldn't reach your account. Try again.|No se pudo conectar con tu cuenta. Inténtalo de nuevo.|Impossible de joindre ton compte. Réessaie.|Não deu para acessar sua conta. Tente de novo.|आपके अकाउंट तक नहीं पहुँच पाए। फिर कोशिश करें।|تعذّر الوصول إلى حسابك. حاول مجددًا.|无法连接你的账号，请重试。
+just now|ahora mismo|à l'instant|agora mesmo|अभी-अभी|الآن|刚刚
+Cardio machines|Máquinas de cardio|Machines cardio|Máquinas de cardio|कार्डियो मशीनें|أجهزة الكارديو|有氧器械
 Build it for me|Créala por mí|Crée-la pour moi|Monte para mim|मेरे लिए बनाओ|اصنعها لي|帮我生成
 Jim picks the exercises for your equipment and time|Jim elige los ejercicios según tu equipo y tu tiempo|Jim choisit les exercices selon ton matériel et ton temps|Jim escolhe os exercícios para o seu equipamento e tempo|Jim आपके उपकरण और समय के हिसाब से एक्सरसाइज़ चुनता है|يختار Jim التمارين حسب معداتك ووقتك|Jim 会根据你的器械和时间挑选动作
 Session type|Tipo de sesión|Type de séance|Tipo de sessão|सेशन का प्रकार|نوع الجلسة|训练类型
@@ -3732,6 +4049,19 @@ no limit|sin límite|sans limite|sem limite|कोई सीमा नहीं|
 Type a range, like 30 to 45. Leave a box empty for no limit.|Escribe un rango, por ejemplo de 30 a 45. Deja una casilla vacía para no poner límite.|Indique une plage, par exemple de 30 à 45. Laisse une case vide pour ne pas fixer de limite.|Digite um intervalo, como de 30 a 45. Deixe um campo vazio para não ter limite.|एक रेंज लिखें, जैसे 30 से 45। बिना सीमा के लिए कोई बॉक्स खाली छोड़ें।|اكتب نطاقًا، مثل من 30 إلى 45. اترك خانة فارغة لعدم وضع حد.|输入一个范围，比如 30 到 45。留空表示不限。`;
 const I18N={}; I18N_RAW.split("\n").forEach(l=>{ const p=l.split("|"); I18N[p[0].trim()]=p.slice(1); });
 const I18N_P=[
+ [/^(\d+) weeks?$/,["$1 sem.","$1 sem.","$1 sem.","$1 हफ़्ते","$1 أسابيع","$1 周"]],
+ [/^(\d+) min ago$/,["hace $1 min","il y a $1 min","há $1 min","$1 मिनट पहले","قبل $1 دقيقة","$1 分钟前"]],
+ [/^(\d+) h ago$/,["hace $1 h","il y a $1 h","há $1 h","$1 घंटे पहले","قبل $1 ساعة","$1 小时前"]],
+ [/^(\d+) days ago$/,["hace $1 días","il y a $1 jours","há $1 dias","$1 दिन पहले","قبل $1 أيام","$1 天前"]],
+ [/^(\d+) min cardio$/,["$1 min de cardio","$1 min de cardio","$1 min de cardio","$1 मिनट कार्डियो","$1 دقيقة كارديو","有氧 $1 分钟"]],
+ [/^🏆 (\d+) PRs?$/,["🏆 $1 récord(s)","🏆 $1 record(s)","🏆 $1 recorde(s)","🏆 $1 PR","🏆 $1 رقم قياسي","🏆 $1 项纪录"]],
+ [/^(\d+) friend requests waiting$/,["$1 solicitudes de amistad pendientes","$1 demandes d'ami en attente","$1 pedidos de amizade pendentes","$1 फ़्रेंड रिक्वेस्ट बाकी","$1 طلبات صداقة بالانتظار","$1 个好友请求待处理"]],
+ [/^Your friends · (\d+)$/,["Tus amigos · $1","Tes amis · $1","Seus amigos · $1","आपके दोस्त · $1","أصدقاؤك · $1","你的好友 · $1"]],
+ [/^Remove (.+)\?$/,["¿Quitar a $1?","Retirer $1 ?","Remover $1?","$1 को हटाएँ?","إزالة $1؟","移除 $1？"]],
+ [/^Request sent to (.+)\. You'll be linked once they accept\.$/,["Solicitud enviada a $1. Quedaréis conectados cuando acepte.","Demande envoyée à $1. Vous serez reliés dès qu'il ou elle accepte.","Pedido enviado para $1. Vocês ficam conectados quando aceitar.","$1 को रिक्वेस्ट भेज दी। स्वीकार होते ही आप जुड़ जाएँगे।","أُرسل الطلب إلى $1. ستُربطان عند القبول.","已向 $1 发送请求，对方接受后就会连上。"]],
+ [/^You and (.+) are now friends!$/,["¡Ahora $1 y tú sois amigos!","Toi et $1 êtes maintenant amis !","Você e $1 agora são amigos!","आप और $1 अब दोस्त हैं!","أنت و$1 أصدقاء الآن!","你和 $1 已成为好友！"]],
+ [/^You're already friends with (.+)\.$/,["Ya eres amigo de $1.","Tu es déjà ami avec $1.","Você já é amigo de $1.","आप पहले से $1 के दोस्त हैं।","أنت صديق لـ$1 بالفعل.","你和 $1 已经是好友了。"]],
+ [/^Still waiting for (.+) to accept\.$/,["Aún esperando a que $1 acepte.","Toujours en attente de $1.","Ainda esperando $1 aceitar.","अभी भी $1 के स्वीकार करने का इंतज़ार है।","ما زلنا ننتظر قبول $1.","仍在等待 $1 接受。"]],
  [/^(Good morning|Good afternoon|Good evening)([\s\S]*)$/, m=>{ const g=I18N[m[1]]; return g?g[LIX[LANG]]+m[2]:null; }],
  [/^Hey (.+), let's train$/,["Hola $1, a entrenar","Salut $1, on s'entraîne","E aí $1, bora treinar","नमस्ते $1, चलो ट्रेन करें","أهلًا $1، لنتمرّن","嗨 $1，开练吧"]],
  [/^Weight \((kg|lb)\)$/,["Peso ($1)","Poids ($1)","Peso ($1)","वज़न ($1)","الوزن ($1)","重量（$1）"]],
