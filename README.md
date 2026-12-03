@@ -8,7 +8,7 @@ A gym tracker that coaches you: log workouts, weights and reps, and Jim tells yo
 
 - **Jim (home)**: where you are in the week, today's session with the weights to use, and Jim's notes on what to change.
 - **Train**: log sets, reps, weight and reps in reserve, with a rest timer. Sessions start pre-filled with Jim's targets.
-- **Friends** (More → Friends): turn it on to get a friend code, add friends by code or invite link, and compete on a weekly leaderboard (workouts, sets, volume, PRs, streak) with head to head and friend activity. Friends only see a summary; never notes, photos or body weight.
+- **Friends** (More → Friends): turn it on to get a friend code, add friends by code or invite link (instant, no accept step), and compete on a leaderboard by week, month or year (workouts, sets, volume, PRs, streak) with head to head and friend activity. Friends only see a summary; never notes, photos or body weight.
 - **Build it for me** (Plan → New session): pick the session type, up to 3 muscles to target most, and a Balanced ↔ Aesthetics slider; add core work and cardio at the end. Jim picks exercises for your equipment and fits your time.
 - **Cardio**: treadmill, bike, rower, elliptical, stair climber, walking, jogging and bodyweight HIIT, logged in minutes.
 - **Plan**: splits for home (no equipment or dumbbells) and commercial gyms, including full body, upper/lower, PPL, Arnold, bro split and sports plans. Weekly sets per muscle against your targets.
