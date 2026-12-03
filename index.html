@@ -304,6 +304,9 @@
     myId: function () { return session ? session.user.id : null; },
     save: function (name, data) { return rpc("jim_social_save", { p_name: name, p_data: data }); },
     add: function (code) { return rpc("jim_friend_add", { p_code: code }); },
+    inviteNew: function (replace) { return rpc("jim_invite_new", { p_replace: replace || null }); },
+    inviteCancel: function (code) { return rpc("jim_invite_cancel", { p_code: code }); },
+    invites: function () { return rpc("jim_invites_mine"); },
     remove: function (id) { return rpc("jim_friend_remove", { p_user: id }); },
     list: function () { return rpc("jim_friends_list"); },
     stop: function () { return rpc("jim_social_delete"); }
@@ -869,7 +872,7 @@ body:has(#bigTimer.on,.ph-view.on,.modal-bg.on,#jiBg,#a2Bg,#jwBg) .toast.on{tran
   .tour-hl{scroll-margin-top:calc(12px + env(safe-area-inset-top))}
 }
 /* friends */
-.fr-code{font-size:34px;font-weight:800;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums;padding:8px 0 2px;color:var(--accent)}
+.fr-code{font-size:30px;font-weight:800;letter-spacing:.12em;text-align:center;font-variant-numeric:tabular-nums;padding:8px 0 2px;color:var(--accent)}
 .fr-av{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
 .fr-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fr-row:first-of-type{border-top:0}
 .fr-row small,.lb-n small{display:block;font-size:12px;color:var(--muted);font-weight:500}
@@ -3306,7 +3309,11 @@ document.addEventListener("click",e=>{
 const FR=()=>window.JIM_WEB&&window.JIM_WEB.friends;
 const socialOn=()=>!!settings.social&&!demo;
 let frPer=ls.get("jim.frPer","week"), frOff=0;
-let frList=null, frLoading=false, frErr="", frMetric=ls.get("jim.frMetric","workouts"), frH2H=ls.get("jim.frH2H",""), frCode=ls.get("jim.code","");
+let frList=null, frLoading=false, frErr="", frMetric=ls.get("jim.frMetric","workouts"), frH2H=ls.get("jim.frH2H",""), frInv=ls.get("jim.invites",[])||[], frInvBusy=false;
+// private invite codes: 8 characters, shown as ABCD-EFGH; each works once, for one friend, and expires after 7 days
+const fmtCode=c=>String(c||"").replace(/^(.{4})(.{4})$/,"$1-$2");
+const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const liveInv=()=>(demo?[{code:"JEMI2MAX",expires:new Date(Date.now()+5*864e5).toISOString()}]:frInv).filter(i=>i&&i.code&&new Date(i.expires)>new Date());
 const addDaysIso=(ds,n)=>{ const d=new Date(ds+"T12:00"); d.setDate(d.getDate()+n); return isoD(d); };
 function shareSummary(){
   const asc=sortedW().slice().reverse(), since=addDaysIso(todayStr(),-126), mSince=monthKey(todayStr(),-23), best={}, cnt={}, days={}, months={}, lifts=S().shareLifts!==false;
@@ -3354,15 +3361,15 @@ async function socialSync(force){
   const F=FR(); if(!F||!socialOn()||mode!=="cloud"||!F.signedIn()||frSyncing) return;
   const data=shareSummary(), name=frName(), sig=JSON.stringify([name,data]);
   const last=ls.get("jim.socialSig",""), at=ls.get("jim.socialAt",0);
-  if(!force&&sig===last&&Date.now()-at<6*3600e3&&frCode) return;
+  if(!force&&sig===last&&Date.now()-at<6*3600e3) return;
   frSyncing=true;
-  try{ const c=await F.save(name,{...data,at:Date.now()}); if(c){ frCode=c; ls.set("jim.code",c); } ls.set("jim.socialSig",sig); ls.set("jim.socialAt",Date.now()); }
+  try{ await F.save(name,{...data,at:Date.now()}); ls.set("jim.socialSig",sig); ls.set("jim.socialAt",Date.now()); }
   catch(e){} finally{ frSyncing=false; }
 }
 async function loadFriends(){
   const F=FR(); if(!F||!socialOn()||!F.signedIn()) return;
   frLoading=true; frErr="";
-  try{ const L=await F.list(); frList=Array.isArray(L)?L:[]; ls.set("jim.frCache",frList); }
+  try{ const [L,I]=await Promise.all([F.list(),F.invites()]); frList=Array.isArray(L)?L:[]; frInv=Array.isArray(I)?I:[]; ls.set("jim.frCache",frList); ls.set("jim.invites",frInv); }
   catch(e){ frErr="Couldn't load your friends. Check your connection."; if(!frList) frList=ls.get("jim.frCache",null); }
   frLoading=false; if(currentTab==="friends") renderFriends(); if(currentTab==="home") renderHome();
 }
@@ -3425,7 +3432,7 @@ function renderFriends(){
     el.innerHTML=`<div class="card fr-on"><h3>Turn on friends</h3>
       <p class="hint">Get a friend code, add friends, see each other's training and compete on a weekly leaderboard.</p>
       <div class="fr-see"><b>Friends will see</b><ul><li>How many workouts, sets and how much volume you do each day</li><li>PRs, your streak and the names of your recent sessions</li><li>Your best lifts (you can hide these)</li></ul>
-      <b>Who can add you</b><ul><li>Anyone you give your friend code or invite link to. Adding it makes you friends right away.</li></ul>
+      <b>Who can add you</b><ul><li>Only someone you give a private invite code to. Each code works once, for one friend.</li></ul>
       <b>Friends never see</b><ul><li>Your notes, photos or body weight</li></ul></div>
       <div class="fld" style="margin-top:12px"><label for="frNameIn">Name friends see</label><input type="text" id="frNameIn" maxlength="40" value="${esc(frName())}"></div>
       <label class="switch" style="margin-top:10px"><input type="checkbox" id="frLiftsIn" ${S().shareLifts!==false?"checked":""}> Show my lift weights to friends</label>
@@ -3434,22 +3441,27 @@ function renderFriends(){
   const acc=list.filter(f=>f.status==="accepted"), R=frRange(frPer,frOff);
   const me=myEntry(), all=[me,...acc];
   if(frH2H&&!acc.some(f=>f.id===frH2H)) frH2H=""; const h=acc.find(f=>f.id===frH2H)||acc[0];
-  const code=demo?"JEM1MA":frCode;
+  const inv=liveInv(), top=inv[0], expTxt=i=>new Date(i.expires).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
   el.innerHTML=`${demo?`<div class="mw-banner">Example: Jemima's friends are made up, to show how it works.</div>`:""}
   ${frErr?`<div class="mw-banner">${esc(frErr)}</div>`:""}
-  <div class="card"><h3>Your friend code</h3>
-    <div class="fr-code" data-noi18n>${code?esc(code):"······"}</div>
-    <p class="hint" style="text-align:center;margin:4px 0 12px">${code?"Anyone who types this code or opens your invite link becomes your friend. Only share it with people you want as friends.":"Getting your code…"}</p>
-    <div class="row" style="gap:8px"><button class="btn grow" id="frCopy" ${code?"":"disabled"}>Copy code</button><button class="btn primary grow" id="frShare" ${code?"":"disabled"}>Share invite link</button></div></div>
+  <div class="card"><h3>Invite a friend</h3>
+    ${top?`<div class="fr-code" data-noi18n>${esc(fmtCode(top.code))}</div>
+    <p class="hint" style="text-align:center;margin:4px 0 2px">Private code for one friend. It works once.</p>
+    <p class="hint" style="text-align:center;margin:0 0 12px"><span>Expires</span> <span data-noi18n>${esc(expTxt(top))}</span></p>
+    <div class="row" style="gap:8px"><button class="btn grow" id="frCopy">Copy code</button><button class="btn primary grow" id="frShare">Share invite link</button></div>
+    <div class="row" style="justify-content:center;gap:18px;margin-top:10px"><button class="linkbtn" id="frNewCode" ${frInvBusy?"disabled":""}>Get a new code</button><button class="linkbtn" data-frcancel="${esc(top.code)}" style="color:var(--danger)">Cancel this code</button></div>
+    ${inv.length>1?`<div class="setup-l" style="margin-top:14px">Other codes that still work</div>${inv.slice(1).map(i=>`<div class="fr-row"><span class="grow"><b data-noi18n>${esc(fmtCode(i.code))}</b><small><span>Expires</span> <span data-noi18n>${esc(expTxt(i))}</span></small></span><button class="btn sm ghost" data-frcancel="${esc(i.code)}">Cancel</button></div>`).join("")}`:""}`
+    :`<p class="hint">Make a private code and send it to one friend. When they enter it, you're friends. It works once and expires after 7 days.</p>
+    <button class="btn primary block" id="frNewCode" ${frInvBusy?"disabled":""}>Create invite code</button>`}</div>
   <div class="card"><h3>Add a friend</h3>
-    <div class="row" style="gap:8px"><input type="text" id="frAddIn" maxlength="12" placeholder="Their friend code" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Their friend code" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"><button class="btn primary" id="frAdd">Add</button></div>
+    <div class="row" style="gap:8px"><input type="text" id="frAddIn" maxlength="12" placeholder="Their invite code" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Their invite code" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"><button class="btn primary" id="frAdd">Add</button></div>
     <p class="hint" id="frAddMsg" role="status" style="margin:8px 0 0"></p></div>
   <div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Leaderboard</h3>${demo?"":`<button class="linkbtn fr-refresh" id="frRefresh">${frLoading?"Loading…":"Refresh"}</button>`}</div>
     <div class="seg fr-per" role="group" aria-label="Period">${[["week","Week"],["month","Month"],["year","Year"]].map(([k,v])=>`<button data-frper="${k}" class="${frPer===k?"on":""}" aria-pressed="${frPer===k}">${v}</button>`).join("")}</div>
     <div class="fr-nav"><button class="icon-btn neutral" data-froff="1" ${frOff>=FR_BACK[frPer]?"disabled":""} aria-label="Earlier">‹</button><b>${frOff===0?{week:"This week",month:"This month",year:"This year"}[frPer]:esc(R.label)}</b><button class="icon-btn neutral" data-froff="-1" ${frOff<=0?"disabled":""} aria-label="Later">›</button></div>
     ${frOff===0?`<p class="hint" style="margin:-4px 0 10px;text-align:center">${esc(R.label)}</p>`:""}
     <div class="chips scroll" role="group" aria-label="Compete on">${FR_METRICS.map(([k,v])=>`<button class="chip ${frMetric===k?"on":""}" data-frm="${k}" aria-pressed="${frMetric===k}">${v}</button>`).join("")}</div>
-    ${acc.length?leaderboardHTML(all,frMetric,R)+(frMetric==="streak"?`<p class="hint" style="margin:8px 0 0">Streak is weeks in a row with a workout, up to today.</p>`:""):`<p class="hint" style="margin:12px 0 0">Add a friend to start competing. Share your code or invite link: once they add it, you're friends.</p>`}</div>
+    ${acc.length?leaderboardHTML(all,frMetric,R)+(frMetric==="streak"?`<p class="hint" style="margin:8px 0 0">Streak is weeks in a row with a workout, up to today.</p>`:""):`<p class="hint" style="margin:12px 0 0">Add a friend to start competing. Make an invite code and send it to them.</p>`}</div>
   ${acc.length?`<div class="card"><h3>Head to head</h3>
     ${acc.length>1?`<select id="frH2HSel" aria-label="Compare with" style="margin-bottom:12px">${acc.map(f=>`<option value="${esc(f.id)}" ${f===h?"selected":""}>${esc(f.name)}</option>`).join("")}</select>`:""}
     ${h2hHTML(me,h,R)}</div>
@@ -3460,7 +3472,7 @@ function renderFriends(){
     <button class="btn block" id="frSaveShare" style="margin-top:12px">Save</button>
     ${acc.length?`<div class="setup-l" style="margin-top:16px">Your friends · ${acc.length}</div>${acc.map(f=>`<div class="fr-row"><span class="fr-av" aria-hidden="true">${frInit(f.name)}</span><span class="grow"><b>${esc(f.name)}</b></span><button class="btn sm ghost" data-frrm="${esc(f.id)}" data-frname="${esc(f.name)}">Remove</button></div>`).join("")}`:""}
     <button class="btn ghost" id="frStop" style="color:var(--danger);margin-top:12px;padding-left:0">Stop sharing and remove all friends</button></div>`}`;
-  const pend=ls.get("jim.pendingAdd",""); if(pend&&!demo){ const i=$("#frAddIn"); if(i&&!i.value){ i.value=pend; $("#frAddMsg").textContent=trText("Tap Add to become friends."); } }
+  const pend=ls.get("jim.pendingAdd",""); if(pend&&!demo){ const i=$("#frAddIn"); if(i&&!i.value){ i.value=fmtCode(pend); $("#frAddMsg").textContent=trText("Tap Add to become friends."); } }
 }
 function friendsHomeHTML(){
   if(demo){ const acc=demoFriends().filter(f=>f.status==="accepted"); return frHomeCard(acc); }
@@ -3474,35 +3486,43 @@ function frHomeCard(acc){ const ws=weekStart(todayStr());
 $("#view-friends").addEventListener("click",async e=>{
   const b=e.target.closest("button"); if(!b) return; const F=FR();
   if(b.id==="frTurnOn"){ if(!F) return; b.disabled=true; const nm=($("#frNameIn").value||"").trim(), li=$("#frLiftsIn").checked;
-    saveSocialSettings({social:true,friendName:nm,shareLifts:li}); renderFriends(); await socialSync(true); if(!frCode) frErr="Couldn't get your friend code. Check your connection and tap Refresh."; await loadFriends(); renderFriends(); return; }
+    saveSocialSettings({social:true,friendName:nm,shareLifts:li}); renderFriends(); await socialSync(true); await loadFriends(); renderFriends(); return; }
   if(b.dataset.frper){ frPer=b.dataset.frper; frOff=0; ls.set("jim.frPer",frPer); renderFriends(); return; }
   if(b.dataset.froff){ frOff=Math.max(0,Math.min(FR_BACK[frPer],frOff+ +b.dataset.froff)); renderFriends(); return; }
   if(b.dataset.frm){ frMetric=b.dataset.frm; ls.set("jim.frMetric",frMetric); renderFriends(); return; }
   if(b.id==="frRefresh"){ await socialSync(true); await loadFriends(); return; }
-  if(b.id==="frCopy"){ const c=demo?"JEM1MA":frCode; try{ await navigator.clipboard.writeText(c); toast("Code copied"); }catch(err){ toast("Your code: "+c); } return; }
-  if(b.id==="frShare"){ const c=demo?"JEM1MA":frCode, url=location.origin+location.pathname+"#add="+c, text=`Add me on Jim so we can compete! My friend code is ${c}.`;
+  if(b.id==="frNewCode"){ if(demo){ toast("This is an example, so nothing changes."); return; } const top=liveInv()[0];
+    frInvBusy=true; renderFriends();
+    try{ const r=await F.inviteNew(top?top.code:null); if(r&&r.status==="ok"){ frInv=[{code:r.code,expires:r.expires},...frInv.filter(i=>i.code!==(top&&top.code)&&i.code!==r.code)]; ls.set("jim.invites",frInv); toast(top?"New code ready. The old one no longer works.":"Invite code ready"); } else toast(r&&r.status==="limit"?"That's a lot of codes today. Try again tomorrow.":"Something went wrong. Try again."); }
+    catch(err){ toast("Couldn't reach your account. Try again."); }
+    frInvBusy=false; renderFriends(); return; }
+  if(b.dataset.frcancel){ const c=b.dataset.frcancel; if(demo){ toast("This is an example, so nothing changes."); return; }
+    try{ await F.inviteCancel(c); frInv=frInv.filter(i=>i.code!==c); ls.set("jim.invites",frInv); toast("Code cancelled"); }catch(err){ toast("Couldn't reach your account. Try again."); }
+    renderFriends(); return; }
+  if(b.id==="frCopy"){ const c=fmtCode((liveInv()[0]||{}).code); try{ await navigator.clipboard.writeText(c); toast("Code copied"); }catch(err){ toast(c); } return; }
+  if(b.id==="frShare"){ const raw=(liveInv()[0]||{}).code, c=fmtCode(raw), url=location.origin+location.pathname+"#add="+raw, text=`Add me on Jim so we can compete! My invite code is ${c} (works once).`;
     if(navigator.share){ try{ await navigator.share({title:"Jim",text,url}); }catch(err){} } else { try{ await navigator.clipboard.writeText(text+" "+url); toast("Invite link copied"); }catch(err){ toast(url); } } return; }
   if(b.id==="frAdd"){ const c=($("#frAddIn").value||"").toUpperCase().replace(/[^A-Z0-9]/g,""), msg=$("#frAddMsg");
     if(demo){ msg.textContent=trText("This is an example, so no one is added."); return; }
-    if(c.length!==6){ msg.textContent=trText("Friend codes are 6 letters and numbers."); return; }
+    if(c.length!==8){ msg.textContent=trText("Invite codes are 8 letters and numbers."); return; }
     b.disabled=true; try{ const r=await F.add(c); ls.set("jim.pendingAdd","");
       const n=r&&r.name?r.name:"";
-      const t={added:`You and ${n} are now friends!`,requested:`You and ${n} are now friends!`,accepted:`You and ${n} are now friends!`,already:`You're already friends with ${n}.`,pending:`Still waiting for ${n} to accept.`,self:"That's your own code.",not_found:"No one has that code. Check it and try again.",limit:"You've reached the friend limit."}[r&&r.status]||"Something went wrong. Try again.";
+      const t={added:`You and ${n} are now friends!`,requested:`You and ${n} are now friends!`,accepted:`You and ${n} are now friends!`,already:`You're already friends with ${n}.`,pending:`Still waiting for ${n} to accept.`,self:"That's your own code.",not_found:"That code doesn't work. It may have been used, cancelled or expired. Ask your friend for a new one.",limit:"You've reached the friend limit."}[r&&r.status]||"Something went wrong. Try again.";
       msg.textContent=trText(t); if(r&&/added|requested|accepted/.test(r.status)){ $("#frAddIn").value=""; await loadFriends(); const m2=$("#frAddMsg"); if(m2) m2.textContent=trText(t); } }
     catch(err){ msg.textContent=trText("Couldn't send the request. Check your connection."); } finally{ b.disabled=false; } return; }
   if(b.dataset.frrm){ const id=b.dataset.frrm, nm=b.dataset.frname;
     const go=async()=>{ try{ await F.remove(id); toast("Friend removed"); }catch(err){ toast("Couldn't reach your account. Try again."); } await loadFriends(); };
     confirmBox(`Remove ${nm}?`,"You'll stop seeing each other's training. You can add each other again with your codes.",go,"Remove"); return; }
   if(b.id==="frSaveShare"){ const nm=($("#frNameIn").value||"").trim(), li=$("#frLiftsIn").checked; saveSocialSettings({friendName:nm,shareLifts:li}); await socialSync(true); toast("Sharing updated"); renderFriends(); return; }
-  if(b.id==="frStop"){ confirmBox("Stop sharing?","Your friend code, what friends can see and all your friend links will be removed. Your own workouts aren't affected.",async()=>{
+  if(b.id==="frStop"){ confirmBox("Stop sharing?","What friends can see, your invite codes and all your friend links will be removed. Your own workouts aren't affected.",async()=>{
     try{ await F.stop(); }catch(err){ toast("Couldn't reach your account. Try again."); return; }
-    saveSocialSettings({social:false}); frList=null; frCode=""; ["jim.code","jim.frCache","jim.socialSig","jim.socialAt"].forEach(k=>ls.set(k,null)); toast("Sharing stopped"); renderFriends(); },"Stop sharing"); return; }
+    saveSocialSettings({social:false}); frList=null; frInv=[]; ["jim.invites","jim.frCache","jim.socialSig","jim.socialAt"].forEach(k=>ls.set(k,null)); toast("Sharing stopped"); renderFriends(); },"Stop sharing"); return; }
 });
 $("#view-friends").addEventListener("change",e=>{ if(e.target.id==="frH2HSel"){ frH2H=e.target.value; ls.set("jim.frH2H",frH2H); renderFriends(); } });
 $("#view-friends").addEventListener("keydown",e=>{ if(e.target.id==="frAddIn"&&e.key==="Enter"){ e.preventDefault(); $("#frAdd").click(); } });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&socialOn()&&(currentTab==="friends"||currentTab==="home")) loadFriends(); });
 // invite links: jeremybaiden.github.io/jim/#add=CODE
-(function(){ const m=location.hash.match(/^#add=([A-Za-z0-9]{4,12})$/); if(m){ ls.set("jim.pendingAdd",m[1].toUpperCase()); try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
+(function(){ const m=location.hash.match(/^#add=([A-Za-z0-9-]{4,12})$/); if(m){ ls.set("jim.pendingAdd",normCode(m[1])); try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
   let once=false; try{ once=sessionStorage.getItem("jim.addShown"); sessionStorage.setItem("jim.addShown","1"); }catch(e){}
   if(ls.get("jim.pendingAdd","")&&(m||!once)) setTimeout(()=>{ if(!demo) showTab("friends"); },900); })();
 // load friends once your account is ready (for the Home card), then keep your summary fresh
@@ -3562,7 +3582,25 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()
 const LANGS=[["en","English"],["es","Español"],["fr","Français"],["pt","Português"],["hi","हिन्दी"],["ar","العربية"],["zh","中文（普通话）"]];
 const LIX={es:0,fr:1,pt:2,hi:3,ar:4,zh:5};
 // one line per string: English|Spanish|French|Portuguese|Hindi|Arabic|Mandarin
-const I18N_RAW=`Leaderboard|Clasificación|Classement|Ranking|लीडरबोर्ड|الترتيب|排行榜
+const I18N_RAW=`Invite a friend|Invitar a un amigo|Inviter un ami|Convidar um amigo|दोस्त को इनवाइट करें|دعوة صديق|邀请好友
+Private code for one friend. It works once.|Código privado para un amigo. Funciona una vez.|Code privé pour un seul ami. Il fonctionne une fois.|Código privado para um amigo. Funciona uma vez.|एक दोस्त के लिए निजी कोड। सिर्फ़ एक बार चलता है।|رمز خاص لصديق واحد. يعمل مرة واحدة.|只给一位好友的私密码，只能用一次。
+Expires|Caduca|Expire le|Expira em|समाप्त होगा|ينتهي في|有效期至
+Get a new code|Obtener un código nuevo|Obtenir un nouveau code|Gerar um novo código|नया कोड लें|احصل على رمز جديد|获取新码
+Cancel this code|Cancelar este código|Annuler ce code|Cancelar este código|यह कोड रद्द करें|إلغاء هذا الرمز|作废这个码
+Other codes that still work|Otros códigos que siguen funcionando|Autres codes encore valides|Outros códigos que ainda funcionam|बाकी कोड जो अभी चलते हैं|رموز أخرى ما زالت تعمل|其他仍有效的码
+Make a private code and send it to one friend. When they enter it, you're friends. It works once and expires after 7 days.|Crea un código privado y envíalo a un amigo. Cuando lo introduzca, seréis amigos. Funciona una vez y caduca a los 7 días.|Crée un code privé et envoie-le à un ami. Quand il le saisit, vous êtes amis. Il fonctionne une fois et expire après 7 jours.|Crie um código privado e envie para um amigo. Quando ele digitar, vocês viram amigos. Funciona uma vez e expira em 7 dias.|एक निजी कोड बनाएँ और किसी एक दोस्त को भेजें। जैसे ही वे इसे डालेंगे, आप दोस्त बन जाएँगे। यह एक बार चलता है और 7 दिन में समाप्त हो जाता है।|أنشئ رمزًا خاصًا وأرسله إلى صديق واحد. عندما يُدخله تصبحان صديقين. يعمل مرة واحدة وينتهي بعد 7 أيام.|生成一个私密码发给一位好友，对方输入后你们就是好友。只能用一次，7 天后失效。
+Create invite code|Crear código de invitación|Créer un code d'invitation|Criar código de convite|इनवाइट कोड बनाएँ|إنشاء رمز دعوة|生成邀请码
+Their invite code|Su código de invitación|Son code d'invitation|Código de convite|उनका इनवाइट कोड|رمز دعوة صديقك|对方的邀请码
+Invite codes are 8 letters and numbers.|Los códigos tienen 8 letras y números.|Les codes ont 8 lettres et chiffres.|Os códigos têm 8 letras e números.|इनवाइट कोड में 8 अक्षर और अंक होते हैं।|رموز الدعوة 8 أحرف وأرقام.|邀请码是 8 位字母和数字。
+That code doesn't work. It may have been used, cancelled or expired. Ask your friend for a new one.|Ese código no funciona. Puede que ya se haya usado, cancelado o caducado. Pide uno nuevo a tu amigo.|Ce code ne fonctionne pas. Il a peut-être été utilisé, annulé ou a expiré. Demande-en un nouveau à ton ami.|Esse código não funciona. Pode ter sido usado, cancelado ou expirado. Peça um novo ao seu amigo.|यह कोड नहीं चल रहा। हो सकता है यह इस्तेमाल, रद्द या समाप्त हो चुका हो। अपने दोस्त से नया कोड माँगें।|هذا الرمز لا يعمل. ربما استُخدم أو أُلغي أو انتهت صلاحيته. اطلب رمزًا جديدًا من صديقك.|这个码无法使用，可能已被使用、作废或过期。请向好友要一个新码。
+Only someone you give a private invite code to. Each code works once, for one friend.|Solo alguien a quien des un código privado. Cada código funciona una vez, para un amigo.|Seulement quelqu'un à qui tu donnes un code privé. Chaque code fonctionne une fois, pour un ami.|Só quem receber um código privado seu. Cada código funciona uma vez, para um amigo.|सिर्फ़ वही जिसे आप निजी इनवाइट कोड देते हैं। हर कोड एक दोस्त के लिए, एक बार चलता है।|فقط من تعطيه رمز دعوة خاصًا. كل رمز يعمل مرة واحدة لصديق واحد.|只有拿到你私密邀请码的人。每个码只能给一位好友用一次。
+Add a friend to start competing. Make an invite code and send it to them.|Añade un amigo para empezar a competir. Crea un código y envíaselo.|Ajoute un ami pour commencer. Crée un code et envoie-le-lui.|Adicione um amigo para começar. Crie um código e envie para ele.|मुक़ाबला शुरू करने के लिए दोस्त जोड़ें। इनवाइट कोड बनाकर उन्हें भेजें।|أضف صديقًا لتبدأ المنافسة. أنشئ رمز دعوة وأرسله إليه.|添加好友就能开始比拼。生成邀请码发给对方。
+New code ready. The old one no longer works.|Código nuevo listo. El anterior ya no funciona.|Nouveau code prêt. L'ancien ne fonctionne plus.|Novo código pronto. O antigo não funciona mais.|नया कोड तैयार। पुराना अब नहीं चलेगा।|الرمز الجديد جاهز. القديم لم يعد يعمل.|新码已生成，旧码已失效。
+Invite code ready|Código listo|Code prêt|Código pronto|इनवाइट कोड तैयार|رمز الدعوة جاهز|邀请码已生成
+Code cancelled|Código cancelado|Code annulé|Código cancelado|कोड रद्द|تم إلغاء الرمز|码已作废
+That's a lot of codes today. Try again tomorrow.|Son muchos códigos por hoy. Inténtalo mañana.|Ça fait beaucoup de codes aujourd'hui. Réessaie demain.|Já são muitos códigos hoje. Tente amanhã.|आज बहुत सारे कोड बन गए। कल फिर कोशिश करें।|هذا عدد كبير من الرموز اليوم. حاول غدًا.|今天生成的码太多了，请明天再试。
+What friends can see, your invite codes and all your friend links will be removed. Your own workouts aren't affected.|Se eliminarán lo que ven tus amigos, tus códigos y todos tus vínculos. Tus entrenamientos no cambian.|Ce que voient tes amis, tes codes et tous tes liens seront supprimés. Tes séances ne changent pas.|O que os amigos veem, seus códigos e todos os vínculos serão removidos. Seus treinos não mudam.|दोस्तों को दिखने वाली जानकारी, आपके इनवाइट कोड और सारे फ़्रेंड लिंक हट जाएँगे। आपके वर्कआउट पर असर नहीं पड़ेगा।|ستُحذف المعلومات التي يراها أصدقاؤك ورموز الدعوة وكل روابط الصداقة. لن تتأثر تمارينك.|好友能看到的内容、你的邀请码和所有好友关系都会被删除，你自己的训练不受影响。
+Leaderboard|Clasificación|Classement|Ranking|लीडरबोर्ड|الترتيب|排行榜
 Period|Periodo|Période|Período|अवधि|الفترة|时间段
 Week|Semana|Semaine|Semana|हफ़्ता|أسبوع|周
 Month|Mes|Mois|Mês|महीना|شهر|月
