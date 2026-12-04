@@ -147,3 +147,7 @@ grant execute on function public.jim_friend_remove(uuid) to authenticated;
 grant execute on function public.jim_friends_list() to authenticated;
 grant execute on function public.jim_social_delete() to authenticated;
 revoke insert, update, delete on public.jim_social, public.jim_friends, public.jim_invites from anon, authenticated;
+
+-- follow-up (migration jim_friends_tighten_grants): drop default grants the app doesn't need
+revoke all on public.jim_social, public.jim_friends, public.jim_invites from anon;
+revoke truncate, references, trigger on public.jim_social, public.jim_friends, public.jim_invites from authenticated;
