@@ -3310,10 +3310,10 @@ const FR=()=>window.JIM_WEB&&window.JIM_WEB.friends;
 const socialOn=()=>!!settings.social&&!demo;
 let frPer=ls.get("jim.frPer","week"), frOff=0;
 let frList=null, frLoading=false, frErr="", frMetric=ls.get("jim.frMetric","workouts"), frH2H=ls.get("jim.frH2H",""), frInv=ls.get("jim.invites",[])||[], frInvBusy=false;
-// private invite codes: 8 characters, shown as ABCD-EFGH; each works once, for one friend, and expires after 7 days
+// private invite codes: 8 characters, shown as ABCD-EFGH; each works once, for one friend, and expires after 24 hours
 const fmtCode=c=>String(c||"").replace(/^(.{4})(.{4})$/,"$1-$2");
 const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-const liveInv=()=>(demo?[{code:"JEMI2MAX",expires:new Date(Date.now()+5*864e5).toISOString()}]:frInv).filter(i=>i&&i.code&&new Date(i.expires)>new Date());
+const liveInv=()=>(demo?[{code:"JEMI2MAX",expires:new Date(Date.now()+20*3600e3).toISOString()}]:frInv).filter(i=>i&&i.code&&new Date(i.expires)>new Date());
 const addDaysIso=(ds,n)=>{ const d=new Date(ds+"T12:00"); d.setDate(d.getDate()+n); return isoD(d); };
 function shareSummary(){
   const asc=sortedW().slice().reverse(), since=addDaysIso(todayStr(),-126), mSince=monthKey(todayStr(),-23), best={}, cnt={}, days={}, months={}, lifts=S().shareLifts!==false;
@@ -3432,7 +3432,7 @@ function renderFriends(){
     el.innerHTML=`<div class="card fr-on"><h3>Turn on friends</h3>
       <p class="hint">Get a friend code, add friends, see each other's training and compete on a weekly leaderboard.</p>
       <div class="fr-see"><b>Friends will see</b><ul><li>How many workouts, sets and how much volume you do each day</li><li>PRs, your streak and the names of your recent sessions</li><li>Your best lifts (you can hide these)</li></ul>
-      <b>Who can add you</b><ul><li>Only someone you give a private invite code to. Each code works once, for one friend.</li></ul>
+      <b>Who can add you</b><ul><li>Only someone you give a private invite code to, and only if they've turned on friends too. Each code works once, for one friend, for 24 hours.</li></ul>
       <b>Friends never see</b><ul><li>Your notes, photos or body weight</li></ul></div>
       <div class="fld" style="margin-top:12px"><label for="frNameIn">Name friends see</label><input type="text" id="frNameIn" maxlength="40" value="${esc(frName())}"></div>
       <label class="switch" style="margin-top:10px"><input type="checkbox" id="frLiftsIn" ${S().shareLifts!==false?"checked":""}> Show my lift weights to friends</label>
@@ -3441,7 +3441,7 @@ function renderFriends(){
   const acc=list.filter(f=>f.status==="accepted"), R=frRange(frPer,frOff);
   const me=myEntry(), all=[me,...acc];
   if(frH2H&&!acc.some(f=>f.id===frH2H)) frH2H=""; const h=acc.find(f=>f.id===frH2H)||acc[0];
-  const inv=liveInv(), top=inv[0], expTxt=i=>new Date(i.expires).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+  const inv=liveInv(), top=inv[0], expTxt=i=>new Date(i.expires).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"});
   el.innerHTML=`${demo?`<div class="mw-banner">Example: Jemima's friends are made up, to show how it works.</div>`:""}
   ${frErr?`<div class="mw-banner">${esc(frErr)}</div>`:""}
   <div class="card"><h3>Invite a friend</h3>
@@ -3451,7 +3451,7 @@ function renderFriends(){
     <div class="row" style="gap:8px"><button class="btn grow" id="frCopy">Copy code</button><button class="btn primary grow" id="frShare">Share invite link</button></div>
     <div class="row" style="justify-content:center;gap:18px;margin-top:10px"><button class="linkbtn" id="frNewCode" ${frInvBusy?"disabled":""}>Get a new code</button><button class="linkbtn" data-frcancel="${esc(top.code)}" style="color:var(--danger)">Cancel this code</button></div>
     ${inv.length>1?`<div class="setup-l" style="margin-top:14px">Other codes that still work</div>${inv.slice(1).map(i=>`<div class="fr-row"><span class="grow"><b data-noi18n>${esc(fmtCode(i.code))}</b><small><span>Expires</span> <span data-noi18n>${esc(expTxt(i))}</span></small></span><button class="btn sm ghost" data-frcancel="${esc(i.code)}">Cancel</button></div>`).join("")}`:""}`
-    :`<p class="hint">Make a private code and send it to one friend. When they enter it, you're friends. It works once and expires after 7 days.</p>
+    :`<p class="hint">Make a private code and send it to one friend. Once they've turned on friends and enter it, you're friends. It works once and expires after 24 hours.</p>
     <button class="btn primary block" id="frNewCode" ${frInvBusy?"disabled":""}>Create invite code</button>`}</div>
   <div class="card"><h3>Add a friend</h3>
     <div class="row" style="gap:8px"><input type="text" id="frAddIn" maxlength="12" placeholder="Their invite code" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Their invite code" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"><button class="btn primary" id="frAdd">Add</button></div>
@@ -3493,21 +3493,21 @@ $("#view-friends").addEventListener("click",async e=>{
   if(b.id==="frRefresh"){ await socialSync(true); await loadFriends(); return; }
   if(b.id==="frNewCode"){ if(demo){ toast("This is an example, so nothing changes."); return; } const top=liveInv()[0];
     frInvBusy=true; renderFriends();
-    try{ const r=await F.inviteNew(top?top.code:null); if(r&&r.status==="ok"){ frInv=[{code:r.code,expires:r.expires},...frInv.filter(i=>i.code!==(top&&top.code)&&i.code!==r.code)]; ls.set("jim.invites",frInv); toast(top?"New code ready. The old one no longer works.":"Invite code ready"); } else toast(r&&r.status==="limit"?"That's a lot of codes today. Try again tomorrow.":"Something went wrong. Try again."); }
+    try{ const r=await F.inviteNew(top?top.code:null); if(r&&r.status==="ok"){ frInv=[{code:r.code,expires:r.expires},...frInv.filter(i=>i.code!==(top&&top.code)&&i.code!==r.code)]; ls.set("jim.invites",frInv); toast(top?"New code ready. The old one no longer works.":"Invite code ready"); } else toast("Something went wrong. Try again."); }
     catch(err){ toast("Couldn't reach your account. Try again."); }
     frInvBusy=false; renderFriends(); return; }
   if(b.dataset.frcancel){ const c=b.dataset.frcancel; if(demo){ toast("This is an example, so nothing changes."); return; }
     try{ await F.inviteCancel(c); frInv=frInv.filter(i=>i.code!==c); ls.set("jim.invites",frInv); toast("Code cancelled"); }catch(err){ toast("Couldn't reach your account. Try again."); }
     renderFriends(); return; }
   if(b.id==="frCopy"){ const c=fmtCode((liveInv()[0]||{}).code); try{ await navigator.clipboard.writeText(c); toast("Code copied"); }catch(err){ toast(c); } return; }
-  if(b.id==="frShare"){ const raw=(liveInv()[0]||{}).code, c=fmtCode(raw), url=location.origin+location.pathname+"#add="+raw, text=`Add me on Jim so we can compete! My invite code is ${c} (works once).`;
+  if(b.id==="frShare"){ const raw=(liveInv()[0]||{}).code, c=fmtCode(raw), url=location.origin+location.pathname+"#add="+raw, text=`Add me on Jim so we can compete! Turn on friends (More → Friends) and enter my invite code ${c}. It works once, for 24 hours.`;
     if(navigator.share){ try{ await navigator.share({title:"Jim",text,url}); }catch(err){} } else { try{ await navigator.clipboard.writeText(text+" "+url); toast("Invite link copied"); }catch(err){ toast(url); } } return; }
   if(b.id==="frAdd"){ const c=($("#frAddIn").value||"").toUpperCase().replace(/[^A-Z0-9]/g,""), msg=$("#frAddMsg");
     if(demo){ msg.textContent=trText("This is an example, so no one is added."); return; }
     if(c.length!==8){ msg.textContent=trText("Invite codes are 8 letters and numbers."); return; }
     b.disabled=true; try{ const r=await F.add(c); ls.set("jim.pendingAdd","");
       const n=r&&r.name?r.name:"";
-      const t={added:`You and ${n} are now friends!`,requested:`You and ${n} are now friends!`,accepted:`You and ${n} are now friends!`,already:`You're already friends with ${n}.`,pending:`Still waiting for ${n} to accept.`,self:"That's your own code.",not_found:"That code doesn't work. It may have been used, cancelled or expired. Ask your friend for a new one.",limit:"You've reached the friend limit."}[r&&r.status]||"Something went wrong. Try again.";
+      const t={added:`You and ${n} are now friends!`,requested:`You and ${n} are now friends!`,accepted:`You and ${n} are now friends!`,already:`You're already friends with ${n}.`,not_on:"Turn on friends first, then enter the code.",pending:`Still waiting for ${n} to accept.`,self:"That's your own code.",not_found:"That code doesn't work. It may have been used, cancelled or expired. Ask your friend for a new one.",limit:"You've reached the friend limit."}[r&&r.status]||"Something went wrong. Try again.";
       msg.textContent=trText(t); if(r&&/added|requested|accepted/.test(r.status)){ $("#frAddIn").value=""; await loadFriends(); const m2=$("#frAddMsg"); if(m2) m2.textContent=trText(t); } }
     catch(err){ msg.textContent=trText("Couldn't send the request. Check your connection."); } finally{ b.disabled=false; } return; }
   if(b.dataset.frrm){ const id=b.dataset.frrm, nm=b.dataset.frname;
@@ -3582,23 +3582,23 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()
 const LANGS=[["en","English"],["es","Español"],["fr","Français"],["pt","Português"],["hi","हिन्दी"],["ar","العربية"],["zh","中文（普通话）"]];
 const LIX={es:0,fr:1,pt:2,hi:3,ar:4,zh:5};
 // one line per string: English|Spanish|French|Portuguese|Hindi|Arabic|Mandarin
-const I18N_RAW=`Invite a friend|Invitar a un amigo|Inviter un ami|Convidar um amigo|दोस्त को इनवाइट करें|دعوة صديق|邀请好友
+const I18N_RAW=`Turn on friends first, then enter the code.|Primero activa amigos y luego introduce el código.|Active d'abord les amis, puis saisis le code.|Ative amigos primeiro e depois digite o código.|पहले फ़्रेंड्स चालू करें, फिर कोड डालें।|فعّل الأصدقاء أولًا، ثم أدخل الرمز.|请先开启好友功能，再输入邀请码。
+Invite a friend|Invitar a un amigo|Inviter un ami|Convidar um amigo|दोस्त को इनवाइट करें|دعوة صديق|邀请好友
 Private code for one friend. It works once.|Código privado para un amigo. Funciona una vez.|Code privé pour un seul ami. Il fonctionne une fois.|Código privado para um amigo. Funciona uma vez.|एक दोस्त के लिए निजी कोड। सिर्फ़ एक बार चलता है।|رمز خاص لصديق واحد. يعمل مرة واحدة.|只给一位好友的私密码，只能用一次。
 Expires|Caduca|Expire le|Expira em|समाप्त होगा|ينتهي في|有效期至
 Get a new code|Obtener un código nuevo|Obtenir un nouveau code|Gerar um novo código|नया कोड लें|احصل على رمز جديد|获取新码
 Cancel this code|Cancelar este código|Annuler ce code|Cancelar este código|यह कोड रद्द करें|إلغاء هذا الرمز|作废这个码
 Other codes that still work|Otros códigos que siguen funcionando|Autres codes encore valides|Outros códigos que ainda funcionam|बाकी कोड जो अभी चलते हैं|رموز أخرى ما زالت تعمل|其他仍有效的码
-Make a private code and send it to one friend. When they enter it, you're friends. It works once and expires after 7 days.|Crea un código privado y envíalo a un amigo. Cuando lo introduzca, seréis amigos. Funciona una vez y caduca a los 7 días.|Crée un code privé et envoie-le à un ami. Quand il le saisit, vous êtes amis. Il fonctionne une fois et expire après 7 jours.|Crie um código privado e envie para um amigo. Quando ele digitar, vocês viram amigos. Funciona uma vez e expira em 7 dias.|एक निजी कोड बनाएँ और किसी एक दोस्त को भेजें। जैसे ही वे इसे डालेंगे, आप दोस्त बन जाएँगे। यह एक बार चलता है और 7 दिन में समाप्त हो जाता है।|أنشئ رمزًا خاصًا وأرسله إلى صديق واحد. عندما يُدخله تصبحان صديقين. يعمل مرة واحدة وينتهي بعد 7 أيام.|生成一个私密码发给一位好友，对方输入后你们就是好友。只能用一次，7 天后失效。
+Make a private code and send it to one friend. Once they've turned on friends and enter it, you're friends. It works once and expires after 24 hours.|Crea un código privado y envíalo a un amigo. Cuando active amigos y lo introduzca, seréis amigos. Funciona una vez y caduca a las 24 horas.|Crée un code privé et envoie-le à un ami. Dès qu'il a activé les amis et saisi le code, vous êtes amis. Il fonctionne une fois et expire après 24 heures.|Crie um código privado e envie para um amigo. Quando ele ativar amigos e digitar, vocês viram amigos. Funciona uma vez e expira em 24 horas.|एक निजी कोड बनाएँ और किसी एक दोस्त को भेजें। जैसे ही वे फ़्रेंड्स चालू करके इसे डालेंगे, आप दोस्त बन जाएँगे। यह एक बार चलता है और 24 घंटे में समाप्त हो जाता है।|أنشئ رمزًا خاصًا وأرسله إلى صديق واحد. بعد أن يفعّل الأصدقاء ويُدخله تصبحان صديقين. يعمل مرة واحدة وينتهي بعد 24 ساعة.|生成一个私密码发给一位好友，对方开启好友功能并输入后你们就是好友。只能用一次，24 小时后失效。
 Create invite code|Crear código de invitación|Créer un code d'invitation|Criar código de convite|इनवाइट कोड बनाएँ|إنشاء رمز دعوة|生成邀请码
 Their invite code|Su código de invitación|Son code d'invitation|Código de convite|उनका इनवाइट कोड|رمز دعوة صديقك|对方的邀请码
 Invite codes are 8 letters and numbers.|Los códigos tienen 8 letras y números.|Les codes ont 8 lettres et chiffres.|Os códigos têm 8 letras e números.|इनवाइट कोड में 8 अक्षर और अंक होते हैं।|رموز الدعوة 8 أحرف وأرقام.|邀请码是 8 位字母和数字。
 That code doesn't work. It may have been used, cancelled or expired. Ask your friend for a new one.|Ese código no funciona. Puede que ya se haya usado, cancelado o caducado. Pide uno nuevo a tu amigo.|Ce code ne fonctionne pas. Il a peut-être été utilisé, annulé ou a expiré. Demande-en un nouveau à ton ami.|Esse código não funciona. Pode ter sido usado, cancelado ou expirado. Peça um novo ao seu amigo.|यह कोड नहीं चल रहा। हो सकता है यह इस्तेमाल, रद्द या समाप्त हो चुका हो। अपने दोस्त से नया कोड माँगें।|هذا الرمز لا يعمل. ربما استُخدم أو أُلغي أو انتهت صلاحيته. اطلب رمزًا جديدًا من صديقك.|这个码无法使用，可能已被使用、作废或过期。请向好友要一个新码。
-Only someone you give a private invite code to. Each code works once, for one friend.|Solo alguien a quien des un código privado. Cada código funciona una vez, para un amigo.|Seulement quelqu'un à qui tu donnes un code privé. Chaque code fonctionne une fois, pour un ami.|Só quem receber um código privado seu. Cada código funciona uma vez, para um amigo.|सिर्फ़ वही जिसे आप निजी इनवाइट कोड देते हैं। हर कोड एक दोस्त के लिए, एक बार चलता है।|فقط من تعطيه رمز دعوة خاصًا. كل رمز يعمل مرة واحدة لصديق واحد.|只有拿到你私密邀请码的人。每个码只能给一位好友用一次。
+Only someone you give a private invite code to, and only if they've turned on friends too. Each code works once, for one friend, for 24 hours.|Solo alguien a quien des un código privado, y solo si también ha activado amigos. Cada código funciona una vez, para un amigo, durante 24 horas.|Seulement quelqu'un à qui tu donnes un code privé, et seulement s'il a aussi activé les amis. Chaque code fonctionne une fois, pour un ami, pendant 24 heures.|Só quem receber um código privado seu, e só se também tiver ativado amigos. Cada código funciona uma vez, para um amigo, por 24 horas.|सिर्फ़ वही जिसे आप निजी इनवाइट कोड देते हैं, और तभी जब उन्होंने भी फ़्रेंड्स चालू किया हो। हर कोड एक दोस्त के लिए, एक बार, 24 घंटे तक चलता है।|فقط من تعطيه رمز دعوة خاصًا، وبشرط أن يكون قد فعّل الأصدقاء أيضًا. كل رمز يعمل مرة واحدة لصديق واحد لمدة 24 ساعة.|只有拿到你私密邀请码、并且也开启了好友功能的人。每个码只能给一位好友用一次，有效 24 小时。
 Add a friend to start competing. Make an invite code and send it to them.|Añade un amigo para empezar a competir. Crea un código y envíaselo.|Ajoute un ami pour commencer. Crée un code et envoie-le-lui.|Adicione um amigo para começar. Crie um código e envie para ele.|मुक़ाबला शुरू करने के लिए दोस्त जोड़ें। इनवाइट कोड बनाकर उन्हें भेजें।|أضف صديقًا لتبدأ المنافسة. أنشئ رمز دعوة وأرسله إليه.|添加好友就能开始比拼。生成邀请码发给对方。
 New code ready. The old one no longer works.|Código nuevo listo. El anterior ya no funciona.|Nouveau code prêt. L'ancien ne fonctionne plus.|Novo código pronto. O antigo não funciona mais.|नया कोड तैयार। पुराना अब नहीं चलेगा।|الرمز الجديد جاهز. القديم لم يعد يعمل.|新码已生成，旧码已失效。
 Invite code ready|Código listo|Code prêt|Código pronto|इनवाइट कोड तैयार|رمز الدعوة جاهز|邀请码已生成
 Code cancelled|Código cancelado|Code annulé|Código cancelado|कोड रद्द|تم إلغاء الرمز|码已作废
-That's a lot of codes today. Try again tomorrow.|Son muchos códigos por hoy. Inténtalo mañana.|Ça fait beaucoup de codes aujourd'hui. Réessaie demain.|Já são muitos códigos hoje. Tente amanhã.|आज बहुत सारे कोड बन गए। कल फिर कोशिश करें।|هذا عدد كبير من الرموز اليوم. حاول غدًا.|今天生成的码太多了，请明天再试。
 What friends can see, your invite codes and all your friend links will be removed. Your own workouts aren't affected.|Se eliminarán lo que ven tus amigos, tus códigos y todos tus vínculos. Tus entrenamientos no cambian.|Ce que voient tes amis, tes codes et tous tes liens seront supprimés. Tes séances ne changent pas.|O que os amigos veem, seus códigos e todos os vínculos serão removidos. Seus treinos não mudam.|दोस्तों को दिखने वाली जानकारी, आपके इनवाइट कोड और सारे फ़्रेंड लिंक हट जाएँगे। आपके वर्कआउट पर असर नहीं पड़ेगा।|ستُحذف المعلومات التي يراها أصدقاؤك ورموز الدعوة وكل روابط الصداقة. لن تتأثر تمارينك.|好友能看到的内容、你的邀请码和所有好友关系都会被删除，你自己的训练不受影响。
 Leaderboard|Clasificación|Classement|Ranking|लीडरबोर्ड|الترتيب|排行榜
 Period|Periodo|Période|Período|अवधि|الفترة|时间段

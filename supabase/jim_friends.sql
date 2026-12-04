@@ -1,6 +1,7 @@
 -- Jim: friends, shared summaries, private one-time invite codes.  (migration name: jim_friends)
 -- Friends only ever see the small summary in jim_social.data (never jim_items).
--- Invite codes are private: each works once, for one friend, expires after 7 days, and can be cancelled.
+-- Invite codes are private: each works once, for one friend, expires after 24 hours, and can be cancelled.
+-- Both people must have turned on friends (have a jim_social row) to become friends.
 -- Apply once in the Supabase SQL editor (or with apply_migration). New tables only; nothing existing changes.
 
 create table public.jim_social (
@@ -17,7 +18,7 @@ create table public.jim_invites (
   code text primary key check (code ~ '^[A-HJ-NP-Z2-9]{8}$'),
   owner uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
-  expires_at timestamptz not null default now() + interval '7 days',
+  expires_at timestamptz not null default now() + interval '24 hours',
   used_by uuid references auth.users(id) on delete set null,
   used_at timestamptz,
   cancelled boolean not null default false
@@ -57,7 +58,6 @@ begin
   if me is null then raise exception 'not signed in'; end if;
   if not exists(select 1 from jim_social where user_id = me) then insert into jim_social(user_id) values (me); end if;
   if p_replace is not null then update jim_invites set cancelled = true where code = p_replace and owner = me and used_by is null; end if;
-  if (select count(*) from jim_invites where owner = me and created_at > now() - interval '1 day') >= 30 then return jsonb_build_object('status','limit'); end if;
   loop
     c := '';
     for i in 1..8 loop c := c || substr(alphabet, 1 + floor(random() * length(alphabet))::int, 1); end loop;
@@ -91,6 +91,9 @@ begin
   if not found or inv.cancelled or inv.used_by is not null or inv.expires_at <= now() then return jsonb_build_object('status','not_found'); end if;
   select name into other_name from jim_social where user_id = inv.owner;
   if inv.owner = me then return jsonb_build_object('status','self'); end if;
+  -- both of you must have friends turned on
+  if not exists(select 1 from jim_social where user_id = me) then return jsonb_build_object('status','not_on'); end if;
+  if not exists(select 1 from jim_social where user_id = inv.owner) then return jsonb_build_object('status','not_found'); end if;
   if exists(select 1 from jim_friends where a = least(me,inv.owner) and b = greatest(me,inv.owner)) then return jsonb_build_object('status','already','name',other_name); end if;
   if (select count(*) from jim_friends where a = me or b = me) >= 200 or (select count(*) from jim_friends where a = inv.owner or b = inv.owner) >= 200 then return jsonb_build_object('status','limit'); end if;
   insert into jim_friends(a, b, invited_by) values (least(me,inv.owner), greatest(me,inv.owner), inv.owner);
@@ -114,7 +117,7 @@ language sql stable security definer set search_path = public as $$
       'since', o.created_at, 'updated', s.updated_at, 'data', s.data
     ) order by lower(s.name)), '[]'::jsonb)
   from (select case when f.a = auth.uid() then f.b else f.a end as other, f.created_at from jim_friends f where auth.uid() in (f.a, f.b)) o
-  left join jim_social s on s.user_id = o.other;
+  join jim_social s on s.user_id = o.other;   -- only people who still have friends turned on
 $$;
 
 create or replace function public.jim_social_delete() returns void
