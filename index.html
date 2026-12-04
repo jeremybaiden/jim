@@ -3307,7 +3307,60 @@ document.addEventListener("click",e=>{
 
 /* ================= FRIENDS: link up, see each other's training, compete ================= */
 // What friends can see is only this summary (built here, on your device). Never notes, photos, body weight or the workouts table.
-const FR=()=>window.JIM_WEB&&window.JIM_WEB.friends;
+/* ---- Friends in the Claude version: same screens, stored in this artifact's shared database ----
+   social/<id>   (readable by everyone who can open this Jim page): name, the summary you share, your friends list, codes you've confirmed
+   jfreq/<id>    a friend request: the 4-digit code you entered
+   data/users/<id>/inv_<code>  your own invite codes (private to you)
+   Two people are friends when each lists the other. Your Jim confirms requests that use one of your codes (automatically, the next time it's open). */
+window.JIM_FRIENDS = window.JIM_WEB ? null : (function(){
+  let db=null, me=null, ready=null, unsub=null;
+  const init=()=>ready||(ready=(async()=>{ try{ if(!window.claude||!window.claude.use) return; const [d,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]); if(!d||!u) return; const id=await u.id(); if(!id) return; db=d; me=id; }catch(e){} })());
+  init();
+  const sdoc=id=>db.doc("social/"+id), rdoc=id=>db.doc("jfreq/"+id), idoc=c=>db.collection("data/users/"+me).doc("inv_"+c);
+  const need=async()=>{ await init(); if(!db) throw {code:"signed_out"}; };
+  const getDoc=async ref=>{ try{ const s=await ref.get(); return s&&s.exists?s.data():(s&&typeof s.data==="function"&&s.data())||null; }catch(e){ return null; } };
+  const listCol=async path=>{ const s=await db.collection(path).get(); return (s.docs||[]).map(d=>({id:d.id,...d.data()})); };
+  const myInvites=async()=>{ const L=await listCol("data/users/"+me); return L.filter(x=>x.type==="invite"&&!x.used&&new Date(x.expires)>new Date()); };
+  const mine=async()=>(await getDoc(sdoc(me)))||null;
+  async function saveMine(patch){ const cur=(await mine())||{name:"",data:{},friends:[],ok:{}}; const next={...cur,...patch,at:new Date().toISOString()}; await sdoc(me).set(next); return next; }
+  // confirm requests that used one of my codes, and finish my own requests the other side has confirmed
+  async function reconcile(){
+    const [all,reqs,inv,m]=await Promise.all([listCol("social"),listCol("jfreq"),myInvites(),mine()]); if(!m) return all;
+    let friends=new Set(m.friends||[]), ok={...(m.ok||{})}, changed=false;
+    for(const r of reqs){ if(r.id===me||friends.has(r.id)) continue; const i=inv.find(x=>x.code===r.code&&new Date(r.at)<=new Date(x.expires)); if(!i||!all.some(s=>s.id===r.id)) continue;
+      friends.add(r.id); ok[r.id]=r.code; changed=true; try{ await idoc(i.code).set({...i,used:r.id}); }catch(e){} }
+    const myReq=await getDoc(rdoc(me));
+    if(myReq) for(const s of all){ if(s.id!==me&&!friends.has(s.id)&&s.ok&&s.ok[me]===myReq.code&&(s.friends||[]).includes(me)){ friends.add(s.id); changed=true; try{ await rdoc(me).delete(); }catch(e){} } }
+    if(changed){ await saveMine({friends:[...friends],ok}); }
+    return all;
+  }
+  function watch(){ if(unsub||!db) return; try{ unsub=db.collection("jfreq").onSnapshot(()=>{ reconcile().catch(()=>{}); }); }catch(e){} }
+  return {
+    claude:true,
+    signedIn:()=>!!db,
+    myId:()=>me,
+    async save(name,data){ await need(); await saveMine({name:String(name||"").slice(0,40),data}); watch(); },
+    async inviteNew(replace){ await need(); if(!(await mine())) await saveMine({});
+      const live=await myInvites(); if(replace){ const r=live.find(x=>x.code===replace); if(r) await idoc(replace).delete(); }
+      let c; do{ c=String(Math.floor(Math.random()*10000)).padStart(4,"0"); }while(live.some(x=>x.code===c));
+      const exp=new Date(Date.now()+24*3600e3).toISOString(); await idoc(c).set({type:"invite",code:c,expires:exp,created:new Date().toISOString()}); watch(); return {status:"ok",code:c,expires:exp}; },
+    async inviteCancel(code){ await need(); await idoc(code).delete(); return true; },
+    async invites(){ await need(); return (await myInvites()).sort((a,b)=>String(b.created).localeCompare(String(a.created))).map(x=>({code:x.code,expires:x.expires})); },
+    async add(code){ await need(); const m=await mine(); if(!m) return {status:"not_on"};
+      const T=(JSON.parse(localStorage.getItem("jim.codeTries")||"[]")||[]).filter(t=>Date.now()-t<3600e3); if(T.length>=10) return {status:"too_many"};
+      if((await myInvites()).some(x=>x.code===code)) return {status:"self"};
+      await rdoc(me).set({code,at:new Date().toISOString()});
+      for(let k=0;k<8;k++){ await new Promise(r=>setTimeout(r,1000)); const all=await reconcile(); const f=all.find(s=>s.ok&&s.ok[me]===code);
+        if(f) return {status:"added",name:f.name||"Jim user"}; }
+      T.push(Date.now()); try{ localStorage.setItem("jim.codeTries",JSON.stringify(T)); }catch(e){}
+      return {status:"sent"}; },
+    async remove(id){ await need(); const m=await mine(); if(!m) return false; const ok={...(m.ok||{})}; delete ok[id]; await saveMine({friends:(m.friends||[]).filter(x=>x!==id),ok}); return true; },
+    async list(){ await need(); watch(); const all=await reconcile(); const m=all.find(s=>s.id===me)||{}; const mf=new Set(m.friends||[]);
+      return all.filter(s=>s.id!==me&&mf.has(s.id)&&(s.friends||[]).includes(me)).map(s=>({id:s.id,name:String(s.name||"").slice(0,40)||"Jim user",status:"accepted",updated:s.at,data:s.data&&typeof s.data==="object"?s.data:{}})); },
+    async stop(){ await need(); try{ await rdoc(me).delete(); }catch(e){} for(const i of await myInvites()){ try{ await idoc(i.code).delete(); }catch(e){} } await sdoc(me).delete(); }
+  };
+})();
+const FR=()=>(window.JIM_WEB&&window.JIM_WEB.friends)||window.JIM_FRIENDS;
 const socialOn=()=>!!settings.social&&!demo;
 let frPer=ls.get("jim.frPer","week"), frOff=0;
 let frList=null, frLoading=false, frErr="", frMetric=ls.get("jim.frMetric","workouts"), frH2H=ls.get("jim.frH2H",""), frInv=ls.get("jim.invites",[])||[], frInvBusy=false;
@@ -3428,13 +3481,14 @@ function activityHTML(fs){
 function renderFriends(){
   const el=$("#frBody"); if(!el) return; const F=FR(), ws=weekStart(todayStr());
   if(!F&&!demo){ el.innerHTML=`<div class="card empty"><b>Friends work on the Jim website</b>Open jeremybaiden.github.io/jim, sign in, and add friends there.</div>`; return; }
+  if(!demo&&!F.signedIn()&&F.claude){ el.innerHTML=`<div class="card empty"><b>Friends need you to be signed in</b>Open Jim while signed in to Claude to add friends.</div>`; return; }
   if(!demo&&!F.signedIn()){ el.innerHTML=`<div class="card"><h3>Sign in to add friends</h3><p class="hint">Friends need an account so Jim can link you up. Your workouts stay private; friends only see a summary you choose to share.</p><button class="btn primary block" data-jimweb="signin">Sign in</button></div>`; return; }
   if(!demo&&!socialOn()){
     el.innerHTML=`<div class="card fr-on"><h3>Turn on friends</h3>
       <p class="hint">Get a friend code, add friends, see each other's training and compete on a weekly leaderboard.</p>
       <div class="fr-see"><b>Friends will see</b><ul><li>How many workouts, sets and how much volume you do each day</li><li>PRs, your streak and the names of your recent sessions</li><li>Your best lifts (you can hide these)</li></ul>
       <b>Who can add you</b><ul><li>Only someone you give a private invite code to, and only if they've turned on friends too. Each code works once, for one friend, for 24 hours.</li></ul>
-      <b>Friends never see</b><ul><li>Your notes, photos or body weight</li></ul></div>
+      <b>Friends never see</b><ul><li>Your notes, photos or body weight</li></ul>${F&&F.claude?`<b>In the Claude version</b><ul><li>Anyone this Jim page is shared with can see what you share, not just your friends.</li></ul>`:""}</div>
       <div class="fld" style="margin-top:12px"><label for="frNameIn">Name friends see</label><input type="text" id="frNameIn" maxlength="40" value="${esc(frName())}"></div>
       <label class="switch" style="margin-top:10px"><input type="checkbox" id="frLiftsIn" ${S().shareLifts!==false?"checked":""}> Show my lift weights to friends</label>
       <button class="btn primary block" id="frTurnOn" style="margin-top:14px">Turn on friends</button></div>`; return; }
@@ -3513,7 +3567,7 @@ $("#view-friends").addEventListener("click",async e=>{
     if(c.length!==4){ msg.textContent=trText("Invite codes are 4 digits."); return; }
     b.disabled=true; try{ const r=await F.add(c); ls.set("jim.pendingAdd","");
       const n=r&&r.name?r.name:"";
-      const t={added:`You and ${n} are now friends!`,requested:`You and ${n} are now friends!`,accepted:`You and ${n} are now friends!`,already:`You're already friends with ${n}.`,not_on:"Turn on friends first, then enter the code.",pending:`Still waiting for ${n} to accept.`,self:"That's your own code.",not_found:"That code doesn't work. It may have been used, cancelled or expired. Ask your friend for a new one.",limit:"You've reached the friend limit.",too_many:"Too many wrong codes. Wait an hour and try again."}[r&&r.status]||"Something went wrong. Try again.";
+      const t={added:`You and ${n} are now friends!`,requested:`You and ${n} are now friends!`,accepted:`You and ${n} are now friends!`,already:`You're already friends with ${n}.`,not_on:"Turn on friends first, then enter the code.",pending:`Still waiting for ${n} to accept.`,self:"That's your own code.",not_found:"That code doesn't work. It may have been used, cancelled or expired. Ask your friend for a new one.",limit:"You've reached the friend limit.",too_many:"Too many wrong codes. Wait an hour and try again.",sent:"Code sent. You'll be friends as soon as your friend's Jim confirms it, the next time they open Jim."}[r&&r.status]||"Something went wrong. Try again.";
       msg.textContent=trText(t); if(r&&/added|requested|accepted/.test(r.status)){ $("#frAddIn").value=""; await loadFriends(); const m2=$("#frAddMsg"); if(m2) m2.textContent=trText(t); } }
     catch(err){ msg.textContent=trText("Couldn't send the request. Check your connection."); } finally{ b.disabled=false; } return; }
   if(b.dataset.frrm){ const id=b.dataset.frrm, nm=b.dataset.frname;
@@ -3588,7 +3642,12 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()
 const LANGS=[["en","English"],["es","Español"],["fr","Français"],["pt","Português"],["hi","हिन्दी"],["ar","العربية"],["zh","中文（普通话）"]];
 const LIX={es:0,fr:1,pt:2,hi:3,ar:4,zh:5};
 // one line per string: English|Spanish|French|Portuguese|Hindi|Arabic|Mandarin
-const I18N_RAW=`Friends leaderboard|Clasificación de amigos|Classement des amis|Ranking de amigos|दोस्तों का लीडरबोर्ड|ترتيب الأصدقاء|好友排行榜
+const I18N_RAW=`Code sent. You'll be friends as soon as your friend's Jim confirms it, the next time they open Jim.|Código enviado. Seréis amigos en cuanto el Jim de tu amigo lo confirme, la próxima vez que lo abra.|Code envoyé. Vous serez amis dès que le Jim de ton ami le confirmera, la prochaine fois qu'il l'ouvrira.|Código enviado. Vocês serão amigos assim que o Jim do seu amigo confirmar, na próxima vez que ele abrir.|कोड भेज दिया। जैसे ही आपके दोस्त का Jim इसे कन्फ़र्म करेगा (अगली बार जब वे Jim खोलेंगे), आप दोस्त बन जाएँगे।|تم إرسال الرمز. ستصبحان صديقين بمجرد أن يؤكده Jim الخاص بصديقك عند فتحه في المرة القادمة.|已发送。好友下次打开 Jim 时确认后，你们就是好友了。
+Friends need you to be signed in|Para usar amigos tienes que iniciar sesión|Il faut être connecté pour les amis|É preciso estar conectado para usar amigos|फ़्रेंड्स के लिए साइन इन होना ज़रूरी है|يجب تسجيل الدخول لاستخدام الأصدقاء|使用好友功能需要登录
+Open Jim while signed in to Claude to add friends.|Abre Jim con tu sesión de Claude iniciada para añadir amigos.|Ouvre Jim en étant connecté à Claude pour ajouter des amis.|Abra o Jim conectado ao Claude para adicionar amigos.|दोस्त जोड़ने के लिए Claude में साइन इन रहते हुए Jim खोलें।|افتح Jim وأنت مسجّل الدخول إلى Claude لإضافة أصدقاء.|登录 Claude 后打开 Jim 即可添加好友。
+In the Claude version|En la versión de Claude|Dans la version Claude|Na versão do Claude|Claude वर्ज़न में|في نسخة Claude|在 Claude 版本中
+Anyone this Jim page is shared with can see what you share, not just your friends.|Cualquiera con quien se comparta esta página de Jim puede ver lo que compartes, no solo tus amigos.|Toute personne avec qui cette page Jim est partagée peut voir ce que tu partages, pas seulement tes amis.|Qualquer pessoa com quem esta página do Jim é compartilhada pode ver o que você compartilha, não só seus amigos.|जिनके साथ भी यह Jim पेज शेयर है, वे आपकी शेयर की गई जानकारी देख सकते हैं, सिर्फ़ आपके दोस्त नहीं।|يمكن لأي شخص تمت مشاركة صفحة Jim هذه معه رؤية ما تشاركه، وليس أصدقاؤك فقط.|这个 Jim 页面分享给的所有人都能看到你分享的内容，不只是你的好友。
+Friends leaderboard|Clasificación de amigos|Classement des amis|Ranking de amigos|दोस्तों का लीडरबोर्ड|ترتيب الأصدقاء|好友排行榜
 Too many wrong codes. Wait an hour and try again.|Demasiados códigos incorrectos. Espera una hora e inténtalo de nuevo.|Trop de codes incorrects. Attends une heure et réessaie.|Muitos códigos errados. Espere uma hora e tente de novo.|बहुत सारे गलत कोड। एक घंटे बाद फिर कोशिश करें।|رموز خاطئة كثيرة. انتظر ساعة ثم حاول مجددًا.|错误次数太多，请一小时后再试。
 Lots of codes in use right now. Try again in a moment.|Hay muchos códigos en uso. Inténtalo en un momento.|Beaucoup de codes sont utilisés. Réessaie dans un instant.|Muitos códigos em uso agora. Tente daqui a pouco.|अभी बहुत सारे कोड इस्तेमाल में हैं। थोड़ी देर में कोशिश करें।|رموز كثيرة قيد الاستخدام الآن. حاول بعد قليل.|当前使用中的码太多，请稍后再试。
 Turn on friends first, then enter the code.|Primero activa amigos y luego introduce el código.|Active d'abord les amis, puis saisis le code.|Ative amigos primeiro e depois digite o código.|पहले फ़्रेंड्स चालू करें, फिर कोड डालें।|فعّل الأصدقاء أولًا، ثم أدخل الرمز.|请先开启好友功能，再输入邀请码。
