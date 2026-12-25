@@ -138,10 +138,48 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" }
   });
   var session = null;
+  // Data on this device that belongs to one account. "jim.owner" says whose it is, so a different
+  // person signing in on the same device never sees (or uploads into their account) someone else's
+  // settings, unsynced workouts, invite codes or friend list. Unsynced items are parked per account
+  // ("jim.stash.<id>") and come back when that account signs in again.
+  var OWNER = "jim.owner", STASH = "jim.stash.";
+  var ACCOUNT_KEYS = ["liftlog.settings", "jim.invites", "jim.frCache", "jim.socialSig", "jim.socialAt", "jim.frH2H", "jim.pendingAdd"];
+  // also kept per account: body-weight goal, feedback messages (incl. unsent ones) and a session being built
+  var PENDING_KEYS = ["liftlog.items", "liftlog.draft", "liftlog.editing", "liftlog.parked", "liftlog.bwGoal", "jim.feedback", "liftlog.tdraft"];
+  var MERGE_KEYS = { "liftlog.items": 1, "jim.feedback": 1 }; // lists: merged with anything added as a guest since
+  function parkAccount(uid) {
+    var keep = {}, any = false;
+    PENDING_KEYS.forEach(function (k) { var v = lsGet(k); if (v != null && v !== "[]" && v !== "null") { keep[k] = v; any = true; } lsDel(k); });
+    if (uid && any) lsSet(STASH + uid, JSON.stringify(keep));
+    ACCOUNT_KEYS.forEach(lsDel); lsDel(OWNER);
+  }
+  function unparkAccount(uid) {
+    var raw = lsGet(STASH + uid); if (!raw) return false;
+    try {
+      var keep = JSON.parse(raw) || {};
+      Object.keys(keep).forEach(function (k) {
+        var cur = lsGet(k);
+        if (MERGE_KEYS[k] && cur && cur !== "null") { // merge with anything logged as a guest since (that moves into the account anyway)
+          var a = JSON.parse(keep[k]) || [], b = JSON.parse(cur) || [], ids = {};
+          b.forEach(function (x) { if (x && x.id) ids[x.id] = 1; });
+          lsSet(k, JSON.stringify(b.concat(a.filter(function (x) { return x && !ids[x.id]; }))));
+        } else if (!cur || cur === "null") lsSet(k, keep[k]);
+      });
+    } catch (e) {}
+    lsDel(STASH + uid); return true;
+  }
   var ready = (async function () {
     try { session = (await sb.auth.getSession()).data.session; } catch (e) { session = null; }
     // tidy the address bar after returning from Google or an email link
     if (/[?&#](code|access_token|error)=/.test(location.href)) { try { history.replaceState(null, "", here()); } catch (e) {} }
+    if (session) {
+      var uid = session.user.id, prev = lsGet(OWNER), reload = false;
+      if (prev && prev !== uid) { parkAccount(prev); reload = true; }
+      if (unparkAccount(uid)) reload = true;
+      lsSet(OWNER, uid);
+      // the app read this device's data before sign-in finished: start again with the right account's data
+      if (reload) { location.replace(here()); return new Promise(function () {}); }
+    }
     return session;
   })();
   sb.auth.onAuthStateChange(function (_ev, s) { if (s) session = s; });
@@ -274,7 +312,7 @@
     document.getElementById("jwGuest").onclick = function () { lsSet(GUEST, "1"); bg.remove(); };
   }
 
-  async function signOut() { try { await sb.auth.signOut(); } catch (e) {} lsDel(GUEST); location.replace(here()); }
+  async function signOut() { var uid = session && session.user.id; try { await sb.auth.signOut(); } catch (e) {} parkAccount(uid); lsDel(GUEST); location.replace(here()); }
   async function deleteData() {
     if (!session) return;
     if (!confirm("Delete all your Jim data (workouts, sessions, settings, weights and photos) from your account? This can't be undone.")) return;
@@ -286,12 +324,13 @@
       await sb.rpc("jim_social_delete").then(function () {}, function () {}); // friend code, shared summary and friend links
     } catch (e) { alert("Couldn't delete everything. Check your connection and try again."); return; }
     try { await sb.auth.signOut(); } catch (e) {}
-    ["liftlog.items", "liftlog.draft", "liftlog.editing", "liftlog.parked", "liftlog.settings"].forEach(lsDel); lsDel(GUEST);
+    PENDING_KEYS.concat(ACCOUNT_KEYS).forEach(lsDel); lsDel(STASH + uid); lsDel(OWNER); lsDel(GUEST);
     location.replace(here());
   }
 
   // feedback works for guests too; only the project owner can read it (in the Supabase dashboard)
   async function sendFeedback(rec) {
+    await ready; // know whose device data this is (and park another account's) before sending with a user id
     var row = { id: rec.id, type: rec.type, rating: rec.rating || null, message: rec.msg, contact: rec.contact || null,
       lang: rec.lang || null, screen: rec.screen || null, device: rec.device || null, user_id: session ? session.user.id : null };
     var r = await sb.from("jim_feedback").insert(row);
@@ -1920,7 +1959,7 @@ function refreshExMeta(ei){
 $("#exList").addEventListener("input",e=>{
   const t=e.target;
   if(t.dataset.ex!=null){ const ei=+t.dataset.ex; const was=isCardio(draft.exercises[ei].name); draft.exercises[ei].name=t.value; refreshExMeta(ei); if(was!==isCardio(t.value)){ saveDraftSoon(); renderLog(); const f=$(`[data-ex="${ei}"]`); if(f){ f.focus(); f.setSelectionRange(f.value.length,f.value.length); } return; } }
-  else if(t.dataset.w){ const [ei,si]=t.dataset.w.split("-").map(Number); draft.exercises[ei].sets[si].w = t.value===""?"":fromDisp(parseFloat(t.value)||0); }
+  else if(t.dataset.w){ const [ei,si]=t.dataset.w.split("-").map(Number); draft.exercises[ei].sets[si].w = t.value===""?"":Math.max(0,fromDisp(parseFloat(t.value)||0)); }   // no negative weights (they'd subtract from volume)
   else if(t.dataset.r){ const [ei,si]=t.dataset.r.split("-").map(Number); draft.exercises[ei].sets[si].r = t.value===""?"":Math.max(0,parseInt(t.value)||0); }
   saveDraftSoon();
 });
@@ -1974,7 +2013,7 @@ function startTemplateGo(t){
   toast(`${t.name} loaded · ~${fit.min} min`+(bits.length?" · "+bits.join(" · "):""));
 }
 $("#saveW").onclick=async()=>{
-  const exercises=draft.exercises.map(ex=>({name:ex.name.trim(), ...(ex.lo?{lo:ex.lo,hi:ex.hi}:{}), ...(ex.rir!==undefined&&ex.rir!==null?{rir:ex.rir}:{}), sets:ex.sets.filter(s=>s.r!==""&&+s.r>0).map(s=>({w:+(s.w||0),r:+s.r}))})).filter(ex=>ex.name&&ex.sets.length);
+  const exercises=draft.exercises.map(ex=>({name:ex.name.trim(), ...(ex.lo?{lo:ex.lo,hi:ex.hi}:{}), ...(ex.rir!==undefined&&ex.rir!==null?{rir:ex.rir}:{}), sets:ex.sets.filter(s=>s.r!==""&&+s.r>0).map(s=>({w:Math.max(0,+(s.w||0)),r:+s.r}))})).filter(ex=>ex.name&&ex.sets.length);
   if(!exercises.length){ toast("Add at least one exercise with reps"); return; }
   const prev=editingId?workouts().find(w=>w.id===editingId):null;
   const prs=[];
@@ -3065,6 +3104,9 @@ const TOUR=[
   {tab:"progress",view:"charts",t:"Pick any period",d:"Use this menu to look at the last 2, 5 or any number of weeks, a start-to-end range, or mix & match single weeks grouped by month and year.",el:".week-nav"},
   {tab:"progress",view:"charts",t:"Jim's notes",d:"Jim tells you what to do next session for each exercise: go heavier, add reps, or drop the weight. Weights are rounded to 5s and take reps till failure into account.",el:"#coachToggle"},
   {tab:"progress",view:"charts",t:"Charts",d:"Weekly volume, plus strength over time for any exercise or muscle group. Tap a bar to jump to that week.",el:"#volChart"},
+  {tab:"friends",card:1,t:"Invite a friend",d:"Train with friends. In your own log, open More → Friends and tap Turn on friends, then choose the name friends see and whether to show your lift weights. Make a private 4-digit code and send it to one friend, or share the invite link. Each code works once, for 24 hours.",el:"#frBody .fr-code"},
+  {tab:"friends",card:1,t:"Add a friend",d:"Got a code from a friend? Type it in and tap Add. You're friends straight away, as long as you've both turned on friends.",el:"#frAddIn"},
+  {tab:"friends",card:1,t:"Leaderboard",d:"Compete on workouts, sets, volume, PRs or streak, by week, month or year. Below it: head to head with one friend and everyone's latest sessions. Friends only see a summary, never your notes, photos or body weight. Jemima's friends are made up.",el:"#frBody ol.lb"},
   {tab:"settings",t:"Make it yours",d:"Set your weekly set targets, rep ranges, rest times, theme and more. That's the tour. Ready to start your own log?",el:"#settingsBody"}];
 let tourStep=0;
 function tourGo(i){
@@ -3073,7 +3115,11 @@ function tourGo(i){
   if(st.view){ const b=$(`#progSeg [data-p=${st.view}]`); if(b && progView!==st.view) b.click(); }
   demoBanner();
   $$(".tour-hl").forEach(x=>x.classList.remove("tour-hl"));
-  setTimeout(()=>{ let el=st.el&&$(st.el); if(el){ if(st.el==="#volChart"||st.el==="#planVol") el=el.closest(".card")||el; el.classList.add("tour-hl"); el.scrollIntoView({behavior:"smooth",block:matchMedia("(max-width:700px)").matches?"start":"center"}); } else window.scrollTo({top:0,behavior:"smooth"}); },60);
+  setTimeout(()=>{ let el=st.el&&$(st.el); if(el){ if(st.card||st.el==="#volChart"||st.el==="#planVol") el=el.closest(".card")||el; el.classList.add("tour-hl");
+    if(matchMedia("(max-width:700px)").matches) el.scrollIntoView({behavior:"smooth",block:"start"});   // phones: tutorial is docked at the bottom
+    else { // wider screens: tutorial sticks to the top, so fit the card in the space between it and the tab bar
+      const bar=$("#demoBar"), nav=document.querySelector("nav.tabs"), above=(bar?bar.offsetHeight:0)+24, below=nav?nav.offsetHeight:0, room=innerHeight-above-below-8, r=el.getBoundingClientRect();
+      window.scrollTo({top:Math.max(0,scrollY+r.top-(r.height<room?above+(room-r.height)/2:above)),behavior:"smooth"}); } } else window.scrollTo({top:0,behavior:"smooth"}); },60);
 }
 // height of the bottom tab bar (without the home-bar area), so docked cards sit just above it
 function setNavH(){ const n=document.querySelector("nav.tabs"); if(!n) return; const pb=parseFloat(getComputedStyle(n).paddingBottom)||0; document.documentElement.style.setProperty("--navh",Math.round(n.offsetHeight-pb)+"px"); }
@@ -3509,7 +3555,18 @@ function demoFriends(){
 }
 function myEntry(){ return {id:"me",name:frName(),me:true,status:"accepted",data:shareSummary()}; }
 const FR_METRICS=[["workouts","Workouts"],["sets","Sets"],["volume","Volume"],["prs","PRs"],["streak","Streak"]];
-function frValue(f,m,r){ if(m==="streak") return +((f.data||{}).streak)||0; return rangeTotals(f.data,typeof r==="string"?{per:"week",key:r}:r)[m]||0; }
+// A friend's streak was counted on their device when they last synced. Bring it up to today from their daily
+// numbers, so someone who stopped training (and stopped opening Jim) doesn't keep an old streak on the board.
+function liveStreak(f){ const d=f.data||{}, s=+d.streak||0, at=d.at||f.updated, days=d.days;
+  if(!at||!days||typeof days!=="object") return s;
+  const syncDay=isoD(new Date(typeof at==="number"?at:Date.parse(at))); if(!/^\d{4}-\d\d-\d\d$/.test(syncDay)) return s;
+  const has=new Set(Object.keys(days).filter(k=>Array.isArray(days[k])&&(+days[k][0]||0)>0).map(weekStart));
+  let wk=weekStart(todayStr()); if(!has.has(wk)) wk=addDaysIso(wk,-7);
+  const syncWs=weekStart(syncDay); let k=0, w=wk; while(has.has(w)&&k<520){ k++; w=addDaysIso(w,-7); }
+  if(!k) return 0;
+  const between=Math.round((new Date(wk+"T12:00")-new Date(syncWs+"T12:00"))/6048e5);   // weeks from their last sync to now
+  return between<=0?s:(k>between?Math.max(k,between+s):k); }   // synced this week: their own count stands
+function frValue(f,m,r){ if(m==="streak") return f.me?(+((f.data||{}).streak)||0):liveStreak(f); return rangeTotals(f.data,typeof r==="string"?{per:"week",key:r}:r)[m]||0; }
 function frFmt(v,m){ if(m==="volume") return fmtW(v)+" "+unit; if(m==="streak") return v+(v===1?" week":" weeks"); return String(v); }
 const frInit=n=>esc(((n||"?").trim()[0]||"?").toUpperCase());
 function ago(iso){ if(!iso) return ""; const m=(Date.now()-new Date(iso).getTime())/60000; if(m<2) return "just now"; if(m<60) return Math.round(m)+" min ago"; if(m<48*60) return Math.round(m/60)+" h ago"; return Math.round(m/1440)+" days ago"; }
@@ -3531,7 +3588,7 @@ function h2hHTML(me,f,r){
   const short=x=>x.per==="week"?new Date(x.key+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}):x.per==="month"?new Date(x.key+"-15T12:00").toLocaleDateString(undefined,{month:"short"}):x.key;
   const mine=me.data.best||{}, theirs=(f.data||{}).best||{}, common=Object.keys(mine).filter(k=>theirs[k]&&+theirs[k][0]>0&&+mine[k][0]>0);
   return `<div class="h2h-head"><span>You</span><span data-noi18n>${esc(f.name)}</span></div>
-    ${row("Workouts",a.workouts,b.workouts,"workouts")}${row("Sets",a.sets,b.sets,"sets")}${row("Volume",a.volume,b.volume,"volume")}${row("PRs",a.prs,b.prs,"prs")}${row("Streak",+me.data.streak||0,+(f.data||{}).streak||0,"streak")}
+    ${row("Workouts",a.workouts,b.workouts,"workouts")}${row("Sets",a.sets,b.sets,"sets")}${row("Volume",a.volume,b.volume,"volume")}${row("PRs",a.prs,b.prs,"prs")}${row("Streak",+me.data.streak||0,liveStreak(f),"streak")}
     <div class="setup-l" style="margin-top:14px">${{week:"Workouts, last 4 weeks",month:"Workouts, last 4 months",year:"Workouts, last 2 years"}[r.per]}</div>
     <div class="h2h-weeks">${wk.map((w,i)=>`<div class="h2h-w"><div class="h2h-bars"><i class="me" style="height:${Math.round(wa[i]/mx*100)}%" title="You: ${wa[i]}"></i><i style="height:${Math.round(wb[i]/mx*100)}%" title="${esc(f.name)}: ${wb[i]}"></i></div><small>${short(w)}</small></div>`).join("")}</div>
     <div class="h2h-key"><span><i class="me"></i>You</span><span data-noi18n><i></i>${esc(f.name)}</span></div>
