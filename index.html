@@ -983,9 +983,9 @@ html:not(.touring) .wrap,html:not(.touring) body .wrap{padding-bottom:calc(var(-
 @media(min-width:1280px){
   body .wrap{max-width:1180px}
   .home-grid{grid-template-columns:1.25fr 1.1fr 1fr;gap:16px}
-  .home-start>.card{padding:26px}
-  .hs-i{display:block;font-size:32px;line-height:1;margin-bottom:16px}
-  .hs h3{font-size:22px} .hs p{font-size:15px;margin-bottom:22px}
+  .home-start>.card{padding:20px 22px}
+  .hs-i{display:block;font-size:28px;line-height:1;margin-bottom:10px}
+  .hs h3{font-size:22px} .hs p{font-size:14.5px;margin-bottom:16px}
   /* Settings: two balanced columns, so a short card doesn't leave a hole beside a long one */
   #settingsBody{display:block;columns:2;column-gap:16px}
   #settingsBody>.card{margin:0 0 16px;break-inside:avoid}
@@ -1025,6 +1025,41 @@ html:not(.touring) .wrap,html:not(.touring) body .wrap{padding-bottom:calc(var(-
   header .hdr-right>#locSel{order:2;flex:1 1 100%}
   header .hdr-right>#langSel{flex:1 1 0;min-width:0;max-width:none}
 }
+/* Home, first visit: example of the Progress screen */
+.pv{margin:18px 0 20px}
+.pv-h{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:10px}
+.pv-h h3{font-size:17px;margin:0}
+.pv-h .linkbtn{padding:4px 0;margin-inline-start:auto}
+.pv-tag{font-size:12px;font-weight:700;color:var(--text-2);border:1px dashed var(--muted);border-radius:99px;padding:2px 9px}
+.pv-row{display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+.pv-c{scroll-snap-align:start;min-width:0;display:flex;flex-direction:column;border:1px dashed var(--line);border-radius:var(--radius);padding:16px;background:var(--surface)}
+.pv-t{font-weight:700;font-size:15px}
+.pv-s{font-size:13px;color:var(--text-2);margin-top:2px;display:flex;align-items:center;gap:6px}
+.pv-v{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:6px 0 10px}
+.pv-v b{font-size:24px;letter-spacing:-.02em;line-height:1.15}
+.pv-up{font-size:13px;font-weight:600;color:var(--text-2)}
+.pv-ch{position:relative;height:80px;margin:0 6px;border-bottom:1px solid var(--line)}
+.pv-ch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pv-ch polyline{fill:none;stroke:var(--s1);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pv-ch polygon{fill:var(--s1);opacity:.1}
+.pv-dot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%}
+.pv-dot.on::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--s1);box-shadow:0 0 0 2px var(--surface)}
+.pv-bars{display:flex;align-items:flex-end;gap:8px}
+.pv-bars i{flex:1;max-width:36px;margin:0 auto;background:var(--s1);opacity:.4;border-radius:4px 4px 0 0}
+.pv-bars i.on{opacity:1}
+.pv-ax{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+html[dir=rtl] .pv-ax{flex-direction:row-reverse}
+.pv-m{display:grid;gap:11px;margin:14px 0 12px}
+.pv-m>div{display:grid;grid-template-columns:92px 1fr 22px;align-items:center;gap:10px;font-size:13.5px}
+.pv-m b{text-align:end}
+.pv-tr{height:14px;border-radius:4px;position:relative;background:var(--surface-2)}
+.pv-tr::before,.pv-key{background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--s1) 45%,transparent)}
+.pv-tr::before{content:"";position:absolute;inset-block:0;inset-inline:50% 0;border-radius:4px}
+.pv-tr i{position:absolute;inset-inline-start:0;top:3px;bottom:3px;border-radius:0 4px 4px 0;background:var(--s1)}
+html[dir=rtl] .pv-tr i{border-radius:4px 0 0 4px}
+.pv-key{width:16px;height:12px;border-radius:3px}
+.pv-n{font-size:13px;line-height:1.45;color:var(--text-2);margin-top:auto}
+@media(min-width:980px){ .pv-row{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:16px;padding:0} .pv-c{padding:14px 20px} }
 #bigTimer{z-index:78}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -3189,6 +3224,28 @@ function nextSession(){
   if(!next){ const last=sortedW()[0]; const k=last?tps.findIndex(t=>base(t.name)===base(last.name)):-1; next=null; }
   return {tps,next,done,total};
 }
+// First visit: a made-up preview of what Progress looks like after 8 weeks (always labelled as an example)
+function progressPreviewHTML(){
+  const rm=[70.3,70.8,71.5,71.2,74,76.2,77.5,81,83.9], vol=[5600,5800,6100,5900,6700,7200,6900,7900,8400], T=20;   // kg
+  const R=k=>Math.round(toDisp(k)), n=rm.length, lo=68, hi=86, X=i=>i/(n-1)*100, Y=v=>100-(v-lo)/(hi-lo)*100, mx=Math.max(...vol);
+  const pts=rm.map((v,i)=>X(i)+","+Y(v)).join(" ");
+  const sets=[["Chest",14],["Back",16],["Quads",12],["Shoulders",7]];
+  const ax=`<div class="pv-ax"><span>8 weeks ago</span><span>This week</span></div>`;
+  return `<section class="pv" aria-label="Example of your progress">
+    <div class="pv-h"><h3>Your progress will show here</h3><span class="pv-tag">Example</span><button class="linkbtn" data-pvfull>See the full example →</button></div>
+    <div class="pv-row" tabindex="0" role="group" aria-label="Example of your progress">
+      <div class="pv-c"><div class="pv-t"><span data-noi18n>Barbell Bench Press</span></div><div class="pv-s">Estimated 1-rep max</div>
+        <div class="pv-v"><b data-noi18n>${R(rm[n-1])} ${unit}</b><span class="pv-up"><span data-noi18n>↑ ${R(rm[n-1])-R(rm[0])} ${unit}</span> <span>in 8 weeks</span></span></div>
+        <div class="pv-ch" dir="ltr" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,100 ${pts} 100,100"/><polyline points="${pts}"/></svg>${rm.map((v,i)=>`<i class="pv-dot${i===n-1?" on":""}" style="left:${X(i)}%;top:${Y(v)}%" title="${R(v)} ${unit}"></i>`).join("")}</div>${ax}</div>
+      <div class="pv-c"><div class="pv-t">Weekly volume</div><div class="pv-s">Weight × reps, all sets</div>
+        <div class="pv-v"><b data-noi18n>${fmtVol(vol[n-1])} ${unit}</b><span class="pv-up"><span data-noi18n>↑ ${Math.round((vol[n-1]/vol[0]-1)*100)}%</span> <span>in 8 weeks</span></span></div>
+        <div class="pv-ch pv-bars" dir="ltr" aria-hidden="true">${vol.map((v,i)=>`<i class="${i===n-1?"on":""}" style="height:${v/mx*100}%" title="${fmtVol(v)} ${unit}"></i>`).join("")}</div>${ax}</div>
+      <div class="pv-c"><div class="pv-t">Sets per muscle this week</div><div class="pv-s"><i class="pv-key"></i><span>Your target range</span></div>
+        <div class="pv-m">${sets.map(([g,v])=>`<div><span>${g}</span><span class="pv-tr"><i style="width:${v/T*100}%"></i></span><b>${v}</b></div>`).join("")}</div>
+        <div class="pv-n">Shoulders need a few more sets. Jim points this out for you.</div></div>
+    </div></section>`;
+}
+$("#homeBody").addEventListener("click",e=>{ if(!e.target.closest("[data-pvfull]")) return; enterDemo(); showTab("progress"); const b=$("#progSeg [data-p=charts]"); if(b) b.click(); window.scrollTo(0,0); });
 function renderHome(){
   const el=$("#homeBody"); const h=new Date().getHours();
   const nm=S().name||(!demo&&meInfo?.name?meInfo.name.split(" ")[0]:"")||(demo?"Jemima":"");
@@ -3202,7 +3259,7 @@ function renderHome(){
         <div class="card today"><div class="hs"><span class="hs-i" aria-hidden="true">🗓️</span><div class="eyebrow">Step 1</div><h3>Set up and pick your split</h3><p>Where you train, your equipment and your time, then full body, upper/lower, push/pull/legs, sports and more.</p><button class="btn primary" data-go="plan">Set up my plan →</button></div></div>
         <div class="card hc"><div class="hs"><span class="hs-i" aria-hidden="true">🏋️</span><div class="eyebrow">Just want to lift?</div><h3>Log a workout now</h3><p>Add exercises as you go. Jim learns from every set.</p><button class="btn" data-go="log">Start training</button></div></div>
         <div class="card hc"><div class="hs"><span class="hs-i" aria-hidden="true">🎬</span><div class="eyebrow">Look around first</div><h3>Demo tutorial</h3><p>See how Jim works with a sample user, Jemima. Nothing in the tour is saved to your log.</p><button class="btn" data-go="tour">Start tutorial</button></div></div>
-        ${friendsHomeHTML()}</div>`;
+        ${friendsHomeHTML()}</div>${progressPreviewHTML()}`;
     try{ clEnhance(); }catch(e){}
     return; }
   // coach suggestions
@@ -4142,6 +4199,15 @@ Log a workout now|Registra un entrenamiento ya|Note une séance maintenant|Regis
 Add exercises as you go. Jim learns from every set.|Añade ejercicios sobre la marcha. Jim aprende de cada serie.|Ajoute des exercices au fur et à mesure. Jim apprend de chaque série.|Adicione exercícios conforme treina. O Jim aprende com cada série.|चलते-चलते एक्सरसाइज़ जोड़ें। Jim हर सेट से सीखता है।|أضف التمارين أثناء التمرين. يتعلم جيم من كل مجموعة.|边练边添加动作，Jim 会从每一组中学习。
 Look around first|Primero echa un vistazo|Jette d'abord un œil|Dê uma olhada primeiro|पहले एक नज़र डालें|ألقِ نظرة أولًا|先看看
 See how Jim works with a sample user, Jemima. Nothing in the tour is saved to your log.|Descubre cómo funciona Jim con una usuaria de ejemplo, Jemima. Nada del recorrido se guarda en tu registro.|Découvre comment Jim fonctionne avec une utilisatrice d'exemple, Jemima. Rien de la visite n'est enregistré dans ton journal.|Veja como o Jim funciona com uma usuária de exemplo, Jemima. Nada do tour é salvo no seu registro.|नमूना यूज़र Jemima के साथ देखें कि Jim कैसे काम करता है। टूर का कुछ भी आपके लॉग में सेव नहीं होता।|شاهد كيف يعمل Jim مع مستخدمة تجريبية اسمها Jemima. لا يُحفظ أي شيء من الجولة في سجلك.|通过示例用户 Jemima 了解 Jim 如何运作。教程中的任何内容都不会保存到你的记录里。
+Your progress will show here|Tu progreso aparecerá aquí|Tes progrès s'afficheront ici|Seu progresso vai aparecer aqui|आपकी प्रगति यहाँ दिखेगी|سيظهر تقدمك هنا|你的进度会显示在这里
+Example of your progress|Ejemplo de tu progreso|Exemple de tes progrès|Exemplo do seu progresso|आपकी प्रगति का उदाहरण|مثال على تقدمك|进度示例
+Example|Ejemplo|Exemple|Exemplo|उदाहरण|مثال|示例
+See the full example →|Ver el ejemplo completo →|Voir l'exemple complet →|Ver o exemplo completo →|पूरा उदाहरण देखें →|شاهد المثال الكامل ←|查看完整示例 →
+in 8 weeks|en 8 semanas|en 8 semaines|em 8 semanas|8 हफ़्तों में|خلال 8 أسابيع|8 周内
+8 weeks ago|Hace 8 semanas|Il y a 8 semaines|Há 8 semanas|8 हफ़्ते पहले|قبل 8 أسابيع|8 周前
+Weight × reps, all sets|Peso × repeticiones, todas las series|Poids × reps, toutes les séries|Peso × reps, todas as séries|वज़न × रेप्स, सभी सेट|الوزن × التكرارات، كل المجموعات|重量 × 次数，所有组
+Your target range|Tu rango objetivo|Ta fourchette cible|Sua faixa-alvo|आपकी लक्ष्य सीमा|نطاق هدفك|你的目标范围
+Shoulders need a few more sets. Jim points this out for you.|A los hombros les faltan algunas series. Jim te lo avisa.|Il manque quelques séries pour les épaules. Jim te le signale.|Os ombros precisam de mais algumas séries. O Jim avisa você.|कंधों को कुछ और सेट चाहिए। Jim आपको यह बता देता है।|تحتاج الأكتاف إلى بضع مجموعات إضافية. ينبهك Jim إلى ذلك.|肩部还需要再多练几组，Jim 会提醒你。
 Start training|Empezar a entrenar|Commencer l'entraînement|Começar a treinar|ट्रेनिंग शुरू करें|ابدأ التمرين|开始训练
 Full body, upper/lower, push/pull/legs, bro split, sports and more.|Cuerpo completo, superior/inferior, empuje/tirón/piernas, rutina por grupos, deportes y más.|Full body, haut/bas, push/pull/legs, split classique, sports et plus.|Corpo inteiro, superior/inferior, empurrar/puxar/pernas, divisão por grupos, esportes e mais.|फ़ुल बॉडी, अपर/लोअर, पुश/पुल/लेग्स, ब्रो स्प्लिट, खेल और बहुत कुछ।|الجسم كامل، علوي/سفلي، دفع/سحب/أرجل، تقسيم العضلات، الرياضة والمزيد.|全身、上下肢、推拉腿、单部位分化、运动专项等。
 Your plan|Tu plan|Ton programme|Seu plano|आपका प्लान|خطتك|你的计划
