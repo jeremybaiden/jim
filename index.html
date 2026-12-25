@@ -969,7 +969,7 @@ html:not(.touring) .wrap,html:not(.touring) body .wrap{padding-bottom:calc(var(-
   #view-home{position:relative}
   #view-home>.cl-bar{position:absolute;inset-inline-end:0;top:6px;margin:0;z-index:1}
   .home-start{grid-template-columns:1fr 1fr}
-  .home-start>.today,.home-start>[data-clk=friends]{grid-column:1/-1}
+  .home-start>.today,.home-start>.fr-home{grid-column:1/-1}
   .bubbles{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   .home-grid{grid-template-columns:1.2fr 1fr;align-items:start}
   .home-side{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
@@ -1025,6 +1025,24 @@ html:not(.touring) .wrap,html:not(.touring) body .wrap{padding-bottom:calc(var(-
   header .hdr-right>#locSel{order:2;flex:1 1 100%}
   header .hdr-right>#langSel{flex:1 1 0;min-width:0;max-width:none}
 }
+.home-col{display:grid;gap:12px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.home-col>.card{margin:0;min-width:0}
+@media(min-width:1280px){ .home-col{gap:16px} }
+/* Training calendar */
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px}
+.cal-h b{font-size:15px}
+.cal-h .icon-btn:disabled{opacity:.3;cursor:default}
+html[dir=rtl] .cal-h .icon-btn{transform:scaleX(-1)}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal-g small{font-size:12px;font-weight:600;color:var(--muted);padding-bottom:2px}
+.cal-g span,.cal-g button{height:36px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:13.5px;font-weight:600;border:0;padding:0;background:none;color:var(--text-2);font-variant-numeric:tabular-nums}
+.cal-g .fut{color:var(--muted);font-weight:500}
+.cal-g .on{background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.cal-g .now:not(.on){box-shadow:inset 0 0 0 2px var(--accent);color:var(--text)}
+.cal-g .on.now,.cal-g .sel{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.cal-f{margin-top:10px;font-size:13.5px;color:var(--text-2);display:grid;gap:4px;min-height:20px}
+.cal-f b{color:var(--text)}
+.cal-tip{color:var(--muted);margin-inline-start:6px}
 /* Home, first visit: example of the Progress screen */
 .pv{margin:18px 0 20px}
 .pv-h{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-bottom:10px}
@@ -1214,6 +1232,7 @@ html[dir=rtl] .pv-tr i{border-radius:4px 0 0 4px}
         <button class="chip" id="timerStop">Stop</button>
         <button class="chip" id="bigTimerBtn" aria-label="Open large full-screen timer">⛶ Big timer</button>
       </div>
+      <p class="hint" id="wakeHint" style="margin:10px 0 0;display:none">Your screen stays on while you train.</p>
     </div>
     <div class="row">
       <button class="btn" id="cancelEdit" style="display:none">Cancel</button>
@@ -1624,7 +1643,7 @@ const SPLITS = [
           {n:"In-season B",f:1,p:[["upperplyo",2,4,5],["hinge",2,4,6],["vpull",2,6,8],["lunge",2,6,8],["antirot",2]]}]}
 ];
 /* ================= SETTINGS ================= */
-const DEFAULTS={name:"",goal:"muscle",level:"intermediate",tLo:10,tHi:20,targets:{},compLo:6,compHi:10,isoLo:10,isoHi:15,compRest:150,isoRest:75,rir:2,step:5,weekStart:1,accent:"purple",a11y:{text:100,hc:false,rm:false,font:false,big:false,sound:false,vibrate:true,cb:false,spacing:false,simple:false,steppers:false}};
+const DEFAULTS={name:"",goal:"muscle",level:"intermediate",tLo:10,tHi:20,targets:{},compLo:6,compHi:10,isoLo:10,isoHi:15,compRest:150,isoRest:75,rir:2,step:5,weekStart:1,accent:"purple",a11y:{text:100,hc:false,rm:false,font:false,big:false,sound:false,vibrate:true,cb:false,spacing:false,simple:false,steppers:false,awake:true}};
 const GOALS={muscle:{label:"Build muscle",compLo:6,compHi:10,isoLo:10,isoHi:15,compRest:150,isoRest:75},
   strength:{label:"Get stronger",compLo:3,compHi:6,isoLo:6,isoHi:10,compRest:180,isoRest:90},
   athletic:{label:"Athletic power",compLo:3,compHi:6,isoLo:8,isoHi:12,compRest:150,isoRest:75},
@@ -2063,6 +2082,18 @@ $("#saveW").onclick=async()=>{
   catch(err){ toast(err&&err.code==="quota_exceeded"?"Storage is full – delete old workouts":"Couldn't save – try again"); }
   finally{ btn.disabled=false; }
 };
+
+/* keep the screen on: while today's workout has exercises on the Train screen, or a rest timer is running.
+   Lets go when you save, clear, leave Train, switch apps, or don't touch the screen for 20 minutes. */
+let wl=null, wlBusy=false, wlAct=Date.now();
+function wlWant(){ return !!navigator.wakeLock && !document.hidden && !demo && !editingId && A11Y().awake!==false && Date.now()-wlAct<20*6e4 && (!!tInt || (currentTab==="log" && draft.exercises.length>0 && (draft.date||todayStr())===todayStr())); }
+function wlHint(){ const h=$("#wakeHint"); if(h) h.style.display=wl?"":"none"; }
+async function wakeSync(){ if(wlBusy) return; const want=wlWant(); if(want===!!wl){ wlHint(); return; } wlBusy=true; let ok=true;
+  try{ if(want){ const s=await navigator.wakeLock.request("screen"); wl=s; s.addEventListener("release",()=>{ if(wl===s){ wl=null; wlHint(); } }); } else { const s=wl; wl=null; await s.release(); } }catch(e){ ok=false; }
+  wlBusy=false; wlHint(); if(ok && wlWant()!==!!wl) wakeSync(); }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) wlAct=Date.now(); wakeSync(); });
+["pointerdown","keydown","input"].forEach(ev=>document.addEventListener(ev,()=>{ wlAct=Date.now(); setTimeout(wakeSync,400); },{passive:true}));
+setInterval(wakeSync,30000);
 
 /* timer */
 let tEnd=0,tInt=null;
@@ -3014,6 +3045,7 @@ function renderSettings(){
     ${tog("steppers","Plus / minus buttons for weight and reps","Log sets with − and + taps instead of typing")}
     <div class="a11y-group">Feedback</div>
     ${tog("sound","Rest timer sound","Beeps when your rest is over")}
+    ${tog("awake","Keep screen on","Stops your screen locking while you log a workout (where supported)")}
     ${tog("vibrate","Rest timer vibration","Vibrates your phone when rest is over (where supported)")}
     <div class="a11y-group">Focus</div>
     ${tog("simple","Simple mode","Hides extra details (muscle info, hints, advice) so screens are less busy")}
@@ -3224,6 +3256,28 @@ function nextSession(){
   if(!next){ const last=sortedW()[0]; const k=last?tps.findIndex(t=>base(t.name)===base(last.name)):-1; next=null; }
   return {tps,next,done,total};
 }
+// Training calendar (Home): days with a workout are filled in; tap one to see what you did
+let calOff=0, calSel="";   // months back from now; chosen day
+function calendarHTML(){
+  let lg; try{ lg=LANG==="ar"?"ar-u-nu-latn":LANG==="en"?undefined:LANG; }catch(e){}
+  const today=todayStr(), by={}; workouts().forEach(w=>{ if(w.date&&w.date<=today) (by[w.date]=by[w.date]||[]).push(w); });
+  const now=new Date(today+"T12:00"), first=Object.keys(by).sort()[0]||today;
+  const max=Math.max(0,(now.getFullYear()-+first.slice(0,4))*12+now.getMonth()+1-+first.slice(5,7)); calOff=Math.min(calOff,max);
+  const m=new Date(now.getFullYear(),now.getMonth()-calOff,1,12), y=m.getFullYear(), mo=m.getMonth(), n=new Date(y,mo+1,0).getDate(), ws=S().weekStart??1, lead=(m.getDay()-ws+7)%7;
+  const day=(d,o)=>d.toLocaleDateString(lg,o), heads=Array.from({length:7},(_,i)=>new Date(2026,1,1+ws+i,12));   // Feb 1 2026 is a Sunday
+  let cells="", cnt=0;
+  for(let i=1;i<=n;i++){ const d=new Date(y,mo,i,12), ds=isoD(d), W=by[ds], c=(ds===today?" now":"")+(ds>today?" fut":"");
+    if(W){ cnt++; cells+=`<button class="on${c}${calSel===ds?" sel":""}" data-cal="${ds}" aria-pressed="${calSel===ds}" aria-label="${esc(day(d,{weekday:"long",month:"long",day:"numeric"})+": "+W.map(w=>w.name).join(", "))}">${i}</button>`; }
+    else cells+=`<span class="${c.trim()}"${ds===today?' aria-current="date"':""}>${i}</span>`; }
+  const sel=calSel&&calSel.slice(0,7)===isoD(m).slice(0,7)&&by[calSel];
+  return `<div class="cal-h"><button class="icon-btn neutral" data-calnav="1" aria-label="Earlier" ${calOff>=max?"disabled":""}>‹</button><b data-noi18n aria-live="polite">${esc(day(m,{month:"long",year:"numeric"}))}</b><button class="icon-btn neutral" data-calnav="-1" aria-label="Later" ${calOff<=0?"disabled":""}>›</button></div>
+    <div class="cal-g" data-noi18n>${heads.map(d=>`<small aria-hidden="true">${esc(day(d,{weekday:"narrow"}))}</small>`).join("")}${"<i></i>".repeat(lead)}${cells}</div>
+    <div class="cal-f">${sel?sel.map(w=>`<div><b data-noi18n>${esc(w.name)}</b> <span data-noi18n>${esc(day(new Date(w.date+"T12:00"),{weekday:"short",month:"short",day:"numeric"}))}</span> · <span>${w.exercises.reduce((a,e)=>a+e.sets.length,0)} sets</span></div>`).join("")
+      :`<div><span>Days trained</span>: <b>${cnt}</b>${cnt?` <span class="cal-tip">Tap a day to see your workout.</span>`:""}</div>`}</div>`;
+}
+$("#homeBody").addEventListener("click",e=>{ const b=e.target.closest("[data-cal],[data-calnav]"); if(!b) return; let q;
+  if(b.dataset.cal){ calSel=calSel===b.dataset.cal?"":b.dataset.cal; q=`[data-cal="${b.dataset.cal}"]`; } else { calOff=Math.max(0,calOff+ +b.dataset.calnav); calSel=""; q=`[data-calnav="${b.dataset.calnav}"]:not(:disabled)`; }
+  $("#calBody").innerHTML=calendarHTML(); const f=$("#calBody "+q)||$("#calBody [data-calnav]:not(:disabled)"); if(f) f.focus({preventScroll:true}); });
 // First visit: a made-up preview of what Progress looks like after 8 weeks (always labelled as an example)
 function progressPreviewHTML(){
   const rm=[70.3,70.8,71.5,71.2,74,76.2,77.5,81,83.9], vol=[5600,5800,6100,5900,6700,7200,6900,7900,8400], T=20;   // kg
@@ -3302,11 +3356,12 @@ function renderHome(){
   if(!notes.length) notes.push(["👍","Everything's on track. Keep adding a rep or a little weight each week."]);
   const vol=W.filter(w=>inWeek(w,weekStart(todayStr()))).reduce((t,w)=>t+workoutVolume(w),0);
   el.innerHTML=`<div class="jim-hero">${'<img class="jim-av logo-d" src="data:image/webp;base64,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" alt="Jim"><img class="jim-av logo-l" src="data:image/webp;base64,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" alt="Jim">'}<div class="msgs"><div class="jim-hello">${hi}</div><div class="bubbles"><div class="bubble">${msg}</div>${msg2?`<div class="bubble">${msg2}</div>`:""}</div></div></div>
-    <div class="home-grid">${today}
-      <div class="card hc"><div class="eyebrow">Jim's notes</div>${notes.map(([k,t])=>`<div class="note"><span class="nk">${k}</span><div class="nt">${t}</div></div>`).join("")}<button class="linkbtn" data-go="progress">All suggestions in Progress →</button></div>
-      <div class="home-side"><div class="card hc"><div class="eyebrow">This week</div><div class="stat-row"><div><b>${ns.total?ns.done+"/"+ns.total:W.filter(w=>inWeek(w,weekStart(todayStr()))).length}</b><span>sessions</span></div><div><b>${fmtVol(vol)}</b><span>${unit} lifted</span></div><div><b>${streak}</b><span>week streak</span></div></div>
+    <div class="home-grid"><div class="home-col">${today}
+      <div class="card hc"><div class="eyebrow">This week</div><div class="stat-row"><div><b>${ns.total?ns.done+"/"+ns.total:W.filter(w=>inWeek(w,weekStart(todayStr()))).length}</b><span>sessions</span></div><div><b>${fmtVol(vol)}</b><span>${unit} lifted</span></div><div><b>${streak}</b><span>week streak</span></div></div>
       ${bwItems().length?`<p class="hint" style="margin:10px 0 0">Body weight: <b>${Math.round(toDisp(bwItems().slice(-1)[0].kg)*10)/10} ${unit}</b> <button class="linkbtn" data-go="bw" style="padding:0;margin-left:6px">Weight log →</button></p>`:""}
-      ${last?`<p class="hint" style="margin:10px 0 0">Last workout: <b>${esc(last.name)}</b>, ${new Date(last.date+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})} · ${last.exercises.reduce((a,e)=>a+e.sets.length,0)} sets</p>`:""}</div>
+      ${last?`<p class="hint" style="margin:10px 0 0">Last workout: <b>${esc(last.name)}</b>, ${new Date(last.date+"T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})} · ${last.exercises.reduce((a,e)=>a+e.sets.length,0)} sets</p>`:""}</div></div>
+      <div class="card hc"><div class="eyebrow">Jim's notes</div>${notes.map(([k,t])=>`<div class="note"><span class="nk">${k}</span><div class="nt">${t}</div></div>`).join("")}<button class="linkbtn" data-go="progress">All suggestions in Progress →</button></div>
+      <div class="home-side"><div class="card hc cal"><div class="eyebrow">Training calendar</div><div id="calBody">${calendarHTML()}</div></div>
       ${friendsHomeHTML()}</div>
     </div>`;
   try{ clEnhance(); }catch(e){}
@@ -3717,7 +3772,7 @@ function friendsHomeHTML(){
 }
 // Home card: same period and metric you chose on the leaderboard (changing it here changes it there too)
 function frHomeCard(acc){ const R=frRange(frPer,0);
-  return `<div class="card hc" data-clk="friends"><h3 class="cl-head">👥 Friends leaderboard</h3>
+  return `<div class="card hc fr-home"><h3 class="cl-head">👥 Friends leaderboard</h3>
     <div class="fr-hctl"><div class="seg sm" role="group" aria-label="Period">${[["week","Week"],["month","Month"],["year","Year"]].map(([k,v])=>`<button data-hfper="${k}" class="${frPer===k?"on":""}" aria-pressed="${frPer===k}">${v}</button>`).join("")}</div>
       <select data-hfm aria-label="Compete on">${FR_METRICS.map(([k,v])=>`<option value="${k}" ${frMetric===k?"selected":""}>${v}</option>`).join("")}</select></div>
     ${acc.length?leaderboardHTML([myEntry(),...acc],frMetric,R,3):""}
@@ -4208,6 +4263,12 @@ in 8 weeks|en 8 semanas|en 8 semaines|em 8 semanas|8 हफ़्तों म�
 Weight × reps, all sets|Peso × repeticiones, todas las series|Poids × reps, toutes les séries|Peso × reps, todas as séries|वज़न × रेप्स, सभी सेट|الوزن × التكرارات، كل المجموعات|重量 × 次数，所有组
 Your target range|Tu rango objetivo|Ta fourchette cible|Sua faixa-alvo|आपकी लक्ष्य सीमा|نطاق هدفك|你的目标范围
 Shoulders need a few more sets. Jim points this out for you.|A los hombros les faltan algunas series. Jim te lo avisa.|Il manque quelques séries pour les épaules. Jim te le signale.|Os ombros precisam de mais algumas séries. O Jim avisa você.|कंधों को कुछ और सेट चाहिए। Jim आपको यह बता देता है।|تحتاج الأكتاف إلى بضع مجموعات إضافية. ينبهك Jim إلى ذلك.|肩部还需要再多练几组，Jim 会提醒你。
+Training calendar|Calendario de entrenamiento|Calendrier d'entraînement|Calendário de treino|ट्रेनिंग कैलेंडर|تقويم التدريب|训练日历
+Days trained|Días entrenados|Jours d'entraînement|Dias treinados|ट्रेनिंग के दिन|أيام التدريب|训练天数
+Tap a day to see your workout.|Toca un día para ver tu entrenamiento.|Touche un jour pour voir ta séance.|Toque em um dia para ver seu treino.|अपना वर्कआउट देखने के लिए किसी दिन पर टैप करें।|اضغط على يوم لرؤية تمرينك.|点按某一天查看你的训练。
+Keep screen on|Mantener la pantalla encendida|Garder l'écran allumé|Manter a tela ligada|स्क्रीन चालू रखें|إبقاء الشاشة مضاءة|保持屏幕常亮
+Stops your screen locking while you log a workout (where supported)|Evita que la pantalla se bloquee mientras registras un entrenamiento (si es compatible)|Empêche l'écran de se verrouiller pendant que tu notes une séance (si pris en charge)|Impede que a tela bloqueie enquanto você registra um treino (quando compatível)|वर्कआउट लॉग करते समय स्क्रीन को लॉक होने से रोकता है (जहाँ सपोर्ट हो)|يمنع قفل الشاشة أثناء تسجيل التمرين (حيث يكون مدعومًا)|记录训练时防止屏幕锁定（在支持的设备上）
+Your screen stays on while you train.|La pantalla sigue encendida mientras entrenas.|Ton écran reste allumé pendant l'entraînement.|Sua tela fica ligada enquanto você treina.|ट्रेनिंग के दौरान आपकी स्क्रीन चालू रहेगी।|تبقى شاشتك مضاءة أثناء التمرين.|训练时屏幕会保持常亮。
 Start training|Empezar a entrenar|Commencer l'entraînement|Começar a treinar|ट्रेनिंग शुरू करें|ابدأ التمرين|开始训练
 Full body, upper/lower, push/pull/legs, bro split, sports and more.|Cuerpo completo, superior/inferior, empuje/tirón/piernas, rutina por grupos, deportes y más.|Full body, haut/bas, push/pull/legs, split classique, sports et plus.|Corpo inteiro, superior/inferior, empurrar/puxar/pernas, divisão por grupos, esportes e mais.|फ़ुल बॉडी, अपर/लोअर, पुश/पुल/लेग्स, ब्रो स्प्लिट, खेल और बहुत कुछ।|الجسم كامل، علوي/سفلي، دفع/سحب/أرجل، تقسيم العضلات، الرياضة والمزيد.|全身、上下肢、推拉腿、单部位分化、运动专项等。
 Your plan|Tu plan|Ton programme|Seu plano|आपका प्लान|خطتك|你的计划
@@ -4443,6 +4504,7 @@ function setLang(l,quiet){
   let fl=document.getElementById("i18nFont");
   if(I18N_FONTS[l]){ if(!fl){ fl=document.createElement("link"); fl.id="i18nFont"; fl.rel="stylesheet"; document.head.appendChild(fl); } const href="https://fonts.googleapis.com/css2?family="+I18N_FONTS[l]+"&display=swap"; if(fl.href!==href) fl.href=href; }
   renderLangPickers();
+  if(!quiet&&currentTab==="home") renderHome();   // month and day names
   i18nWalk(document.body);
   if(!quiet) toast(LANGS.find(x=>x[0]===l)[1]);
 }
