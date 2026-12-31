@@ -804,7 +804,7 @@ html.simple .hits,html.simple [data-meta],html.simple [data-hint],html.simple .v
 .copy a{color:inherit;text-decoration:underline}
 .mw-credit{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:none}
 .mw-credit:hover{text-decoration:underline}
-.jread{font-size:13px;color:var(--muted)}.jread b{color:var(--text-2)}.fixmus{padding:4px 0;font-size:13px}.mw-src{font-size:12px;color:var(--muted)}.mw-src a{color:inherit}
+.ses-cap{background:var(--surface-2);border-inline-start:3px solid var(--warn);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;color:var(--text-2)}.ses-cap b{color:var(--text)}.ses-cap .r{color:var(--muted)}.jread{font-size:13px;color:var(--muted)}.jread b{color:var(--text-2)}.fixmus{padding:4px 0;font-size:13px}.mw-src{font-size:12px;color:var(--muted)}.mw-src a{color:inherit}
 .mw-banner{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.5;margin:4px 0 10px;color:var(--text-2)}
 .mw-banner a{color:var(--accent)}
 /* wide screens: use the space */
@@ -1213,6 +1213,7 @@ html[dir=rtl] .pv-tr i{border-radius:4px 0 0 4px}
       </div>
     </div>
     <div id="exList"></div>
+    <div id="sesHint" aria-live="polite"></div>
     <div class="row" style="margin-bottom:12px">
       <button class="btn grow" id="addEx">+ Add exercise</button>
       <button class="btn grow" id="browseEx">Browse library</button>
@@ -2903,7 +2904,7 @@ const SPLITS = [
    days_:[{n:"Chest & Back",f:2,p:[["hpush",3],["hpull",3],["inclinepush",3],["vpull",3],["hpush",2]]},
           {n:"Shoulders & Arms",f:2,p:[["vpush",3],["lateral",3],["reardelt",2],["biceps",3],["triceps",3],["biceps",2],["triceps",2]]},
           {n:"Legs",f:2,p:[["squat",3],["hinge",3],["lunge",2],["legcurl",3],["calves",3],["core",2]]}]},
-  {cat:"Strength & muscle",id:"bro",name:"Bro split",days:"5 days / week",desc:"The classic bodybuilder split: Chest, Back, Shoulders, Arms, Legs, one per day. Each muscle is trained once a week, which research suggests is less effective than twice, so it uses lots of sets per session.",
+  {cat:"Strength & muscle",id:"bro",name:"Bro split",days:"5 days / week",desc:"The classic bodybuilder split: Chest, Back, Shoulders, Arms, Legs, one per day. Each muscle gets its whole week of sets in one session, so the last few sets add less than they would on another day.",
    days_:[{n:"Chest",f:1,p:[["hpush",4],["inclinepush",4],["hpush",3],["triceps",2]]},{n:"Back",f:1,p:[["vpull",4],["hpull",4],["vpull",3],["hpull",3],["biceps",2]]},
           {n:"Shoulders",f:1,p:[["vpush",4],["lateral",4],["reardelt",3],["lateral",3]]},{n:"Arms",f:1,p:[["biceps",4],["triceps",4],["biceps",3],["triceps",3]]},
           {n:"Legs",f:1,p:[["squat",4],["hinge",4],["lunge",3],["legcurl",3],["calves",4]]}]},
@@ -3239,6 +3240,20 @@ $("#todayTime").addEventListener("focusout",e=>{ const box=e.target.closest("[da
 $("#todayTime").addEventListener("click",e=>{ if(e.target.closest("[data-trreset]")){ todayRange=null; renderQuick(); } });
 $("#quickChips").addEventListener("click",e=>{ const b=e.target.closest("[data-start]"); if(b) startTemplate(b.dataset.start); });
 
+/* sets past about 11 for one muscle in one session add little for size (Remmert et al.). Back, shoulders and core are
+   several muscles, so those are counted by region (side delts, lats, …). list: [{name, sets}] */
+const SESSION_CAP=11;
+function sessionOver(list){
+  const tot={}; const add=(g,r,v)=>{ const k=g+"|"+r; tot[k]=(tot[k]||0)+v; };
+  list.forEach(({name,sets})=>{ const l=libOf(name); if(!l||l.cardio||l.plyo||!(sets>0)) return;   // jumps and throws aren't muscle-building sets
+    for(const [g,h] of Object.entries(l.hits)){ const v=(h.role==="main"?1:.5)*sets; if(["Back","Shoulders","Core"].includes(g)) (h.regions.length?h.regions:REGIONS[g]).forEach(r=>add(g,r,v)); else add(g,"",v); } });
+  const best={}; for(const [k,v] of Object.entries(tot)){ const [g,r]=k.split("|"); if(v>SESSION_CAP&&(!best[g]||v>best[g].v)) best[g]={g,r,v}; }
+  return Object.values(best).sort((a,b)=>b.v-a.v);
+}
+function sessionHint(list){ const o=sessionOver(list); if(!o.length) return "";
+  return `<div class="ses-cap" role="note"><div>${o.map(x=>`<b>${x.g}</b>${x.r?` <span class="r">(${x.r.toLowerCase()})</span>`:""} <span>${Math.round(x.v*10)/10} sets</span>`).join(" · ")}</div><span>That's a lot for one session. Past about 11 sets for a muscle, extra sets add little. Try moving some to another day.</span></div>`; }
+function logHint(){ const el=$("#sesHint"); if(el) el.innerHTML=editingId?"":sessionHint(draft.exercises.map(x=>({name:x.name,sets:x.sets.length}))); }
+function edHint(){ const el=$("#edHint"); if(el&&tdraft) el.innerHTML=sessionHint(tdraft.exercises.map(x=>({name:x.name,sets:+x.sets||0}))); }
 function renderLog(){
   $("#wName").value=draft.name; $("#wDate").value=draft.date; $("#wNotes").value=draft.notes;
   $("#logTitle").textContent = editingId?"Edit workout":((S().name||(!demo&&meInfo?.name?meInfo.name.split(" ")[0]:""))?`Hey ${S().name||meInfo.name.split(" ")[0]}, let's train`:"Log workout");
@@ -3279,6 +3294,7 @@ function renderLog(){
     list.appendChild(card);
   });
   if(!draft.exercises.length) list.innerHTML=`<div class="card empty"><b>No exercises yet</b>Start a session above, add one, or browse the library.</div>`;
+  logHint();
 }
 // what Jim made of a name that isn't in the library word for word (at: which button to use, "log" or "tpl" + row)
 function readNote(name,lib,at,typing){
@@ -3300,6 +3316,7 @@ function refreshExMeta(ei,typing){
   const h=$(`[data-hint="${ei}"]`); if(h) h.textContent=lastSessionText(ex.name,editingId);
   const t=$(`[data-tip="${ei}"]`); if(t){ t.style.display=ex.name?"":"none"; t.innerHTML=tipHTML(ex); }
   const m=$(`[data-meta="${ei}"]`); if(m) m.innerHTML=metaHTML(ex,lib,typing);
+  logHint();
 }
 $("#exList").addEventListener("input",e=>{
   const t=e.target;
@@ -3509,6 +3526,7 @@ $("#tplList").addEventListener("click",async e=>{
 $("#tplList").addEventListener("change",async e=>{ const c=e.target; if(c.dataset.inweek){ const t=templates().find(x=>x.id===c.dataset.inweek); await persist({...t,inWeek:c.checked}); } });
 $("#newTpl").onclick=()=>{ bldOpen=null; tdraft={type:"template",id:null,name:"",loc,superset:false,inWeek:true,freq:1,exercises:[]}; saveT(); renderEditor(); $("#editorCard").scrollIntoView({behavior:"smooth"}); };
 function saveT(){ ls.set("liftlog.tdraft",tdraft); }
+const edTot=t=>`~${estMinutes(t)} min · ${t.exercises.reduce((a,e)=>a+(+e.sets||0),0)} sets`;
 function renderEditor(){
   const c=$("#editorCard");
   if(!tdraft){ c.style.display="none"; c.innerHTML=""; return; }
@@ -3534,13 +3552,15 @@ function renderEditor(){
       </div>
       <div class="hint" data-ehits="${i}" style="margin:8px 0 0">${edHits(e.name,i)}</div>
     </div>`; }).join("")}</div>
+    <div id="edHint" aria-live="polite"></div>
     ${t.exercises.length?"":`<p class="hint">No exercises yet. Add a row or pick from the library.</p>`}
     <div class="row wrap-row" style="margin:6px 0 14px">
       <button class="btn sm" id="edAdd">+ Add exercise</button>
       <button class="btn sm" id="edLib">Pick from library</button>
-      <span class="hint" style="margin:0 0 0 auto;font-weight:600">~${estMinutes(t)} min · ${t.exercises.reduce((a,e)=>a+(+e.sets||0),0)} sets</span>
+      <span class="hint" id="edTot" style="margin:0 0 0 auto;font-weight:600">${edTot(t)}</span>
     </div>
     <div class="row"><button class="btn" id="edCancel">Cancel</button><button class="btn primary grow" id="edSave">Save session</button></div>`;
+  edHint();
 }
 /* ================= SESSION BUILDER: muscles to target, balanced ↔ aesthetics, core, cardio ================= */
 const B_MUSCLES=["Chest","Back","Shoulders","Biceps","Triceps","Forearms","Traps","Core","Quads","Hamstrings","Glutes","Calves"];
@@ -3666,13 +3686,15 @@ $("#editorCard").addEventListener("input",e=>{
   else if(t.dataset.er!=null){ const [lo,hi]=parseRange(t.value); Object.assign(tdraft.exercises[+t.dataset.er],{lo,hi}); }
   saveT();
 });
+$("#editorCard").addEventListener("input",()=>setTimeout(edHint,0));
 const edHits=(name,i,typing)=>{ const lib=libOf(name); return (lib?hitsHTML(lib,true):"")+readNote(name,lib,"tpl-"+i,typing).replace(/^<br>/,lib&&Object.keys(lib.hits).length?"<br>":""); };
 $("#editorCard").addEventListener("change",e=>{
   const t=e.target; if(!tdraft) return;
   if(t.dataset.en!=null){ const h=$(`[data-ehits="${t.dataset.en}"]`); if(h) h.innerHTML=edHits(t.value,+t.dataset.en); return; }
   if(t.id==="tSS"){ tdraft.superset=t.checked; saveT(); renderEditor(); }
   else if(t.dataset.erest!=null){ tdraft.exercises[+t.dataset.erest].rest=+t.value; saveT(); renderEditor(); }
-  else if(t.dataset.es!=null||t.dataset.er!=null){ renderEditor(); }
+  // tidy the box and the total in place: redrawing the whole card here swallowed the tap that left the box
+  else if(t.dataset.es!=null||t.dataset.er!=null){ const x=tdraft.exercises[+(t.dataset.es??t.dataset.er)]; if(!x) return; t.value=t.dataset.es!=null?x.sets:x.lo===x.hi&&isCardio(x.name)?x.lo:x.lo+"–"+x.hi; const T=$("#edTot"); if(T) T.textContent=edTot(tdraft); }
 });
 $("#editorCard").addEventListener("click",async e=>{
   const b=e.target.closest("button"); if(!b||!tdraft) return; const ex=tdraft.exercises;
@@ -3860,14 +3882,15 @@ function renderGuide(){
   sec("sets","How many sets per week?",`
     <p><b>Aim for about 10–20 hard sets per muscle each week, split over at least 2 sessions.</b> You can set your own targets in ⚙ Settings, for all muscles or one at a time. A hard set ends 0–3 reps short of failure.</p>
     <ul>
-      <li><b>Size:</b> A 2022 review of trained lifters compared under 12, 12–20 and over 20 weekly sets per muscle. For quads and biceps, going above 12–20 added nothing measurable. The authors recommend 12–20 sets a week, trained about twice a week.</li>
-      <li><b>Strength:</b> A 2017 meta-analysis found that medium and high weekly set counts beat low ones, and more sets gave more strength in a dose-dependent way.</li>
-      <li><b>Frequency:</b> Training a muscle twice a week beats once a week for growth.</li>
+      <li><b>Size:</b> A large pooled analysis (67 studies) found growth keeps rising with more weekly sets, but each extra set adds less. Up to about 10 a week gives the best return, 11–18 is still worth it, and past about 20 you do a lot more work for a little more. The 2026 ACSM guidelines also suggest around 10.</li>
+      <li><b>Strength:</b> You need far fewer sets. Gains level off after about 4 weekly sets of a lift, with closely related lifts counting as half. Go heavy and spread them over 2 or more days.</li>
+      <li><b>Frequency:</b> For size, your weekly total matters much more than how many days you split it over. Twice a week is mostly a handy way to fit your sets in. For strength, two days a week clearly beats one.</li>
+      <li><b>Per workout:</b> For size, sets past about 11 for one muscle in the same session add little. Jim tells you when a session goes over, so you can move some to another day.</li>
       <li><b>Short on time?</b> Even about 4 weekly sets per muscle at 6–15 reps gets real results. Start low and build up.</li>
       <li><b>Reps in reserve (RIR):</b> how many more reps you could have done. 0 means failure. Most sets should end at 0–3 RIR to count as hard sets. Log it on the Log screen ("Reps left in the tank") and the coach uses it: 4+ left means go heavier, and missing reps at failure means go lighter.</li>
-      <li><b>How sets are counted here:</b> a set counts fully for its main muscle and as half a set for muscles it also works, so a bench press is 1 chest set + ½ triceps set. A large 2026 meta-regression found this “fractional” counting predicted results best.</li>
+      <li><b>How sets are counted here:</b> a set counts fully for its main muscle and as half a set for muscles it also works, so a bench press is 1 chest set + ½ triceps set. The same pooled analysis found this “fractional” counting predicted results best.</li>
     </ul>
-    <p class="src">Sources: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877/">Baz-Valle et al. 2022</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5684266/">Ralston et al. 2017</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/27102172/">Schoenfeld et al. 2016</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/">Iversen et al. 2021</a> · <a href="https://train.fitness/personal-trainer-blogs/not-all-sets-are-created-equal">Pelland et al. 2026 (summary)</a></p>`)
+    <p class="src">Sources: <a href="https://sportrxiv.org/index.php/server/preprint/view/460">Pelland et al. (weekly sets, preprint)</a> · <a href="https://sportrxiv.org/index.php/server/preprint/view/537">Remmert et al. (sets per session, preprint)</a> · <a href="https://acsm.org/resistance-training-guidelines-update-2026/">ACSM 2026 guidelines</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877/">Baz-Valle et al. 2022</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/">Iversen et al. 2021</a></p>`)
   + sec("overload","Progressive overload: how to keep improving",`
     <p><b>Use double progression.</b> Pick a rep range, say 8–12. Keep the same weight until you hit the top of the range on every set, then add a little weight (${incStr()}) and start back at the bottom. The Log screen shows this as a “Next” tip on every exercise.</p>
     <ul>
@@ -3896,7 +3919,7 @@ function renderGuide(){
       <tr><td>6</td><td>PPL ×2 or Arnold</td><td>High volume for experienced lifters</td></tr>
       <tr><td>Sport</td><td>Athletic power, Jump higher, Speed &amp; agility</td><td>Power and speed alongside strength; 2 days in-season</td></tr>
     </tbody></table>
-    <p style="margin-top:10px">A bro split (one muscle group per day) is also available, but training each muscle once a week is less effective than twice. The Plan tab builds any of these for your current setup.</p>`)
+    <p style="margin-top:10px">A bro split (one muscle group per day) is also available, but it packs a muscle's whole week into one session, where sets past about 11 add little. The Plan tab builds any of these for your current setup.</p>`)
   + sec("plyo","Plyometrics & sports training",`
     <p><b>Plyometrics</b> are fast, explosive moves like jumps, bounds, hops and med-ball throws. They train your muscles to produce force quickly, which carries over to sprinting, jumping and changing direction.</p>
     <ul>
@@ -5181,7 +5204,8 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()
 const LANGS=[["en","English"],["es","Español"],["fr","Français"],["pt","Português"],["hi","हिन्दी"],["ar","العربية"],["zh","中文（普通话）"]];
 const LIX={es:0,fr:1,pt:2,hi:3,ar:4,zh:5};
 // one line per string: English|Spanish|French|Portuguese|Hindi|Arabic|Mandarin
-const I18N_RAW=`Other gear|Otro equipo|Autre matériel|Outros equipamentos|अन्य सामान|معدات أخرى|其他器材
+const I18N_RAW=`That's a lot for one session. Past about 11 sets for a muscle, extra sets add little. Try moving some to another day.|Es mucho para una sesión. A partir de unas 11 series por músculo, las series extra aportan poco. Prueba a pasar algunas a otro día.|C'est beaucoup pour une séance. Au-delà d'environ 11 séries par muscle, les séries en plus apportent peu. Essaie d'en déplacer à un autre jour.|É muito para uma sessão. Depois de umas 11 séries por músculo, as séries extras acrescentam pouco. Tente passar algumas para outro dia.|एक सेशन के लिए यह बहुत है। एक मांसपेशी के लगभग 11 सेट के बाद अतिरिक्त सेट से कम फ़ायदा होता है। कुछ सेट किसी और दिन करें।|هذا كثير على جلسة واحدة. بعد نحو 11 مجموعة للعضلة، تضيف المجموعات الإضافية القليل. جرّب نقل بعضها إلى يوم آخر.|一次训练里这有点多。同一肌肉超过约 11 组后，多做的组收益很小。试着把一些组移到另一天。
+Other gear|Otro equipo|Autre matériel|Outros equipamentos|अन्य सामान|معدات أخرى|其他器材
 Jim doesn't know this one yet, so it isn't counted for any muscle.|Jim aún no conoce este ejercicio, así que no cuenta para ningún músculo.|Jim ne connaît pas encore cet exercice, il n'est donc compté pour aucun muscle.|O Jim ainda não conhece este exercício, então ele não conta para nenhum músculo.|Jim अभी इसे नहीं जानता, इसलिए यह किसी मांसपेशी में नहीं गिना जाता।|لا يعرف جيم هذا التمرين بعد، لذا لا يُحتسب لأي عضلة.|Jim 还不认识这个动作，所以不会计入任何肌肉。
 Choose its muscles|Elegir sus músculos|Choisir ses muscles|Escolher os músculos|इसकी मांसपेशियां चुनें|اختر عضلاته|选择对应肌肉
 Stretching and neck work aren't counted in your weekly sets.|Los estiramientos y el cuello no cuentan en tus series semanales.|Les étirements et le cou ne comptent pas dans tes séries hebdomadaires.|Alongamento e pescoço não contam nas suas séries semanais.|स्ट्रेचिंग और गर्दन की एक्सरसाइज़ साप्ताहिक सेट में नहीं गिनी जातीं।|لا تُحتسب تمارين الإطالة والرقبة ضمن مجموعاتك الأسبوعية.|拉伸和颈部训练不计入每周组数。
