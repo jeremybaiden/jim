@@ -804,6 +804,18 @@ html.simple .hits,html.simple [data-meta],html.simple [data-hint],html.simple .v
 .copy a{color:inherit;text-decoration:underline}
 .mw-credit{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:none}
 .mw-credit:hover{text-decoration:underline}
+.stp-l{display:none}
+.tgt-row{grid-template-columns:minmax(0,1fr) 64px 18px 64px}.tgt-row b{overflow-wrap:anywhere}.tgt-row input{width:100%;min-width:0}
+/* larger text on a small phone (html.nar: under ~345px of room once the text size is counted) */
+html.nar .cl-head,html.nar .stat-row{flex-wrap:wrap}html.nar .stat-row>*{min-width:0}html.nar .cl-head{overflow-wrap:anywhere}
+html.nar .tile{min-width:0;padding:10px;overflow-wrap:anywhere}html.nar .tile .v{font-size:21px}
+html.nar .tgt-row{grid-template-columns:minmax(0,1fr) 54px 12px 54px;gap:6px}
+html.nar .set-row.st{grid-template-columns:22px minmax(0,1fr) 30px;row-gap:4px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+html.nar .set-row.st .set-no{grid-column:1;grid-row:1/3}html.nar .set-row.st .stp{grid-column:2;flex-wrap:wrap}html.nar .set-row.st>.icon-btn{grid-column:3;grid-row:1/3}
+html.nar .set-row.st .stp-l{display:block;width:100%;font-size:12px;font-weight:700;color:var(--text-2)}html.nar .sets-head:has(+.set-row.st){display:none}
+html.nar :not(html,body):has(>a.buy){flex-wrap:wrap;overflow-wrap:anywhere;min-width:0}html.nar .grow{min-width:0!important;overflow-wrap:anywhere}html.nar #guideBody table{display:block;max-width:100%;overflow-x:auto}
+html.nar .ed-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html.nar .ed-grid .fld{min-width:0}html.nar .ed-grid select,html.nar .ed-grid input{width:100%;min-width:0}
+html.nar :is(.row,.try-head):has(>.try-shuffle){flex-wrap:wrap}html.nar div:has(>[data-fbr]){flex-wrap:wrap}
 .ses-cap{background:var(--surface-2);border-inline-start:3px solid var(--warn);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;color:var(--text-2)}.ses-cap b{color:var(--text)}.ses-cap .r{color:var(--muted)}.jread{font-size:13px;color:var(--muted)}.jread b{color:var(--text-2)}.fixmus{padding:4px 0;font-size:13px}.mw-src{font-size:12px;color:var(--muted)}.mw-src a{color:inherit}
 .mw-banner{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.5;margin:4px 0 10px;color:var(--text-2)}
 .mw-banner a{color:var(--accent)}
@@ -1558,7 +1570,7 @@ const EXB=(function(){
   function sing(w){ if(w.length<4||KEEP_S.has(w)||/ss$/.test(w)||!/s$/.test(w)) return w; if(/(ch|sh|x|ss)es$/.test(w)) return w.slice(0,-2); if(/[^aeiou]ies$/.test(w)&&w.length>5) return w.slice(0,-3)+"y"; return w.slice(0,-1); }
   let vocab=new Map();               // known words → how common they are (for typo fixing)
   function dist(a,b,max){ if(Math.abs(a.length-b.length)>max) return 9; let p2=[],p=[...Array(b.length+1).keys()],c=[]; for(let i=1;i<=a.length;i++){ c=[i]; for(let j=1;j<=b.length;j++){ c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) c[j]=Math.min(c[j],p2[j-2]+1); } p2=p; p=c; } return p[b.length]; }
-  function fix(w){ if(w.length<4||!vocab.size||vocab.has(w)||/\d/.test(w)) return w; const max=w.length>=8?2:1; let best=w,bd=max+1,bn=0;
+  function fix(w){ if(w.length<4||!vocab.size||vocab.has(w)||/\d/.test(w)) return w; const max=w.length>=7?2:1; let best=w,bd=max+1,bn=0;
     for(const [v,n] of vocab){ if(v.length<4||v[0]!==w[0]&&w.length<6) continue; const d=dist(w,v,max); if(d<bd||(d===bd&&d<=max&&n>bn)){ best=v; bd=d; bn=n; } } return best; }
   const words=(s,join)=>{ for(const [re,to] of JOIN) s=s.replace(re,to); s=s.split(" ").map(w=>Object.prototype.hasOwnProperty.call(SHORT,w)?SHORT[w]:sing(w)).join(" "); for(const [re,to] of JOIN) s=s.replace(re,to); return s; };
   function base(name){ return deacc(String(name||"").toLowerCase()).replace(/\bw\//g,"with ").replace(/['’`]s\b/g,"").replace(/['’`]/g,"").replace(/&|\+/g," and ").replace(/\b\d+\s*[x×]\s*\d+(\s*[-–]\s*\d+)?\b/g," ").replace(/\b\d+(\.\d+)?\s*(kgs?|lbs?|reps?|sets?|secs?|seconds?|mins?|minutes?|km|m|miles?|%|deg(rees?)?)(?![a-z])/g," ").replace(/[^a-z0-9\u0400-\uffff]+/g," ").trim(); }
@@ -3284,8 +3296,8 @@ function renderLog(){
       ${ex.sets.map((s,si)=>`
         <div class="set-row ${A11Y().steppers?"st":""}">
           <span class="set-no">${si+1}</span>
-          ${(i=>A11Y().steppers?`<div class="stp"><button data-stp="w-${ei}-${si}--1" aria-label="Decrease set ${si+1} weight">−</button>${i}<button data-stp="w-${ei}-${si}-1" aria-label="Increase set ${si+1} weight">+</button></div>`:i)(`<input type="number" inputmode="decimal" min="0" step="0.5" placeholder="${lib&&lib.eq==="bw"?"BW":"0"}" value="${s.w===""?"":Math.round(toDisp(s.w)*10)/10}" data-w="${ei}-${si}" aria-label="Set ${si+1} weight">`)}
-          ${(i=>A11Y().steppers?`<div class="stp"><button data-stp="r-${ei}-${si}--1" aria-label="Decrease set ${si+1} reps">−</button>${i}<button data-stp="r-${ei}-${si}-1" aria-label="Increase set ${si+1} reps">+</button></div>`:i)(`<input type="number" inputmode="numeric" min="0" step="1" placeholder="${ex.lo?ex.lo+"–"+ex.hi:"0"}" value="${s.r}" data-r="${ei}-${si}" aria-label="Set ${si+1} reps">`)}
+          ${(i=>A11Y().steppers?`<div class="stp"><span class="stp-l">Weight (${unit})</span><button data-stp="w-${ei}-${si}--1" aria-label="Decrease set ${si+1} weight">−</button>${i}<button data-stp="w-${ei}-${si}-1" aria-label="Increase set ${si+1} weight">+</button></div>`:i)(`<input type="number" inputmode="decimal" min="0" step="0.5" placeholder="${lib&&lib.eq==="bw"?"BW":"0"}" value="${s.w===""?"":Math.round(toDisp(s.w)*10)/10}" data-w="${ei}-${si}" aria-label="Set ${si+1} weight">`)}
+          ${(i=>A11Y().steppers?`<div class="stp"><span class="stp-l">Reps</span><button data-stp="r-${ei}-${si}--1" aria-label="Decrease set ${si+1} reps">−</button>${i}<button data-stp="r-${ei}-${si}-1" aria-label="Increase set ${si+1} reps">+</button></div>`:i)(`<input type="number" inputmode="numeric" min="0" step="1" placeholder="${ex.lo?ex.lo+"–"+ex.hi:"0"}" value="${s.r}" data-r="${ei}-${si}" aria-label="Set ${si+1} reps">`)}
           <button class="icon-btn" data-delset="${ei}-${si}" aria-label="Remove set ${si+1}">${ICON_X}</button>
         </div>`).join("")}
       <button class="btn ghost" data-addset="${ei}">+ Add set</button>
@@ -4559,7 +4571,8 @@ const THEME_ICON={auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
   light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
 function applyA11y(a){ a=a||A11Y(); const h=document.documentElement; h.classList.toggle("hc",!!a.hc); h.classList.toggle("rm",!!a.rm); h.classList.toggle("af",!!a.font); h.classList.toggle("bt",!!a.big); h.classList.toggle("sp",!!a.spacing); h.classList.toggle("simple",!!a.simple); h.classList.toggle("cbm",!!a.cb);
-  document.body.style.zoom = (a.text||100)/100; }
+  document.body.style.zoom = (a.text||100)/100; h.classList.toggle("nar",innerWidth/((a.text||100)/100)<345); }
+addEventListener("resize",()=>document.documentElement.classList.toggle("nar",innerWidth/((A11Y().text||100)/100)<345));
 function applyTheme(acc,a11y){ if(theme==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=theme;
   applyA11y(a11y); document.documentElement.classList.toggle("dk", theme==="dark" || (theme==="auto" && window.matchMedia("(prefers-color-scheme: dark)").matches));
   { const dark = theme==="dark" || (theme==="auto" && window.matchMedia("(prefers-color-scheme: dark)").matches); const A=ACCENTS.purple; const p=dark?A.d:A.l; const st=document.documentElement.style;
