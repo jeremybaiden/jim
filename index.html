@@ -74,7 +74,7 @@
     { e: "💪", t: "Meet Jim, your personal coach", d: "Jim plans your week, tells you what weight to lift next, and keeps an eye on every muscle group." },
     { e: "📝", t: "Log a workout in seconds", d: "Start a session and Jim fills in the weights to use. A rest timer runs between sets, and every new PR gets celebrated." },
     { e: "📈", t: "See the work pay off", d: "Charts for your strength and weekly sets per muscle, plus body weight and private progress photos." },
-    { e: "🗓️", t: "Built around you", d: "Tell Jim where you train, what equipment you have and how much time you've got. Every session is built to fit, from 349+ exercises with info courtesy of MuscleWiki." },
+    { e: "🗓️", t: "Built around you", d: "Tell Jim where you train, what equipment you have and how much time you've got. Every session is built to fit, from 1,300+ exercises, with info courtesy of MuscleWiki and others." },
     { e: "📲", t: "Add Jim to your home screen", d: "Open Jim like an app, full screen, in one tap.", a2: true }
   ];
   function showIntro(done) {
@@ -804,7 +804,7 @@ html.simple .hits,html.simple [data-meta],html.simple [data-hint],html.simple .v
 .copy a{color:inherit;text-decoration:underline}
 .mw-credit{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:none}
 .mw-credit:hover{text-decoration:underline}
-.mw-src{font-size:12px;color:var(--muted)}.mw-src a{color:inherit}
+.jread{font-size:13px;color:var(--muted)}.jread b{color:var(--text-2)}.fixmus{padding:4px 0;font-size:13px}.mw-src{font-size:12px;color:var(--muted)}.mw-src a{color:inherit}
 .mw-banner{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.5;margin:4px 0 10px;color:var(--text-2)}
 .mw-banner a{color:var(--accent)}
 /* wide screens: use the space */
@@ -1125,7 +1125,7 @@ html[dir=rtl] .pv-tr i{border-radius:4px 0 0 4px}
       <button class="more-card" data-go="friends"><span class="mi">👥</span><b>Friends</b><span>Link up with friends, see each other's training and compete on a weekly leaderboard.</span></button>
       <button class="more-card" data-go="photos"><span class="mi">📸</span><b>Progress photos</b><span>Your own before-and-after photos, sorted by month. Compare any two side by side. Just for you.</span></button>
       <button class="more-card" data-go="bw"><span class="mi">⚖️</span><b>Body weight</b><span>Log your weight and see the trend, with a 7-day average that smooths out daily ups and downs.</span></button>
-      <button class="more-card" data-go="library"><span class="mi">🏋️</span><b>Exercise library</b><span>349+ exercises from MuscleWiki.com with the exact muscles each one hits. Filter by muscle, equipment, type and level.</span></button>
+      <button class="more-card" data-go="library"><span class="mi">🏋️</span><b>Exercise library</b><span>1,300+ exercises with the exact muscles each one hits. Filter by muscle, equipment, type and level.</span></button>
       <button class="more-card" data-go="guide"><span class="mi">📘</span><b>Training guide</b><span>Splits, sets per week, progressive overload, rest times, plyometrics and smart shopping.</span></button>
       <button class="more-card" data-go="settings"><span class="mi">⚙️</span><b>Settings</b><span>Your name, goals, set targets, rep ranges, theme, accessibility and account.</span></button>
       <button class="more-card" data-go="feedback"><span class="mi">💬</span><b>Feedback</b><span>Tell Jeremy what's working, what's broken and what you'd like Jim to do next.</span></button>
@@ -1271,8 +1271,8 @@ html[dir=rtl] .pv-tr i{border-radius:4px 0 0 4px}
   <section class="view" id="view-library">
     <button class="back-more" data-go="more">‹ More</button>
     <h2>Exercise library</h2>
-    <div class="mw-banner">Exercise information courtesy of <a href="https://musclewiki.com/" target="_blank" rel="noopener"><b>MuscleWiki.com</b></a>: exercise names, the muscles each one works, subgroups, level and type. Tap any exercise to see MuscleWiki's demo videos and instructions on their site.</div>
-    <p class="sub"> Tap a name to watch the demo. Each exercise shows its <b>main</b> muscles and the ones it <b>also works</b>, with the exact region (e.g. upper chest, side delts). Turn on <b>Advanced</b> to filter by subgroups like the medial head of the triceps.</p>
+    <div class="mw-banner">Exercise information courtesy of <a href="https://musclewiki.com/" target="_blank" rel="noopener"><b>MuscleWiki.com</b></a> for 349 exercises: names, muscles, subgroups, level and type. Tap one with a ↗ to see its demo on their site. The others come from the public-domain <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Free Exercise DB</a> and Jim's own list, with muscles worked out by Jim.</div>
+    <p class="sub"> Each exercise shows its <b>main</b> muscles and the ones it <b>also works</b>, with the exact region (e.g. upper chest, side delts). Turn on <b>Advanced</b> to filter by subgroups like the medial head of the triceps.</p>
     <div class="card" id="libFilters">
       <h3>Search &amp; filters</h3>
       <input type="search" id="libSearch" placeholder="Search exercises…" aria-label="Search exercises">
@@ -1311,7 +1311,7 @@ html[dir=rtl] .pv-tr i{border-radius:4px 0 0 4px}
       <div class="grow" style="min-width:200px"><b>Demo tutorial</b><div class="hint" style="margin:2px 0 0">A step-by-step tour of every tab using Jemima's sample data (2 upper days, 1 lower day a week). Your own log isn't touched.</div></div>
       <button class="btn primary" id="tourBtn">Start tutorial</button>
     </div>
-    <div class="card" id="langCard"><h3>🌐 Language</h3><p class="hint">Choose the language Jim uses. Exercise names stay in English so they match MuscleWiki.</p><div class="chips lang-chips" id="langChips" data-noi18n></div></div>
+    <div class="card" id="langCard"><h3>🌐 Language</h3><p class="hint">Choose the language Jim uses. Exercise names stay in English.</p><div class="chips lang-chips" id="langChips" data-noi18n></div></div>
     <div id="settingsBody"></div>
   </section>
 
@@ -1410,7 +1410,7 @@ html[dir=rtl] .pv-tr i{border-radius:4px 0 0 4px}
     <p class="sub">Link up with friends, see each other's training and compete every week.</p>
     <div id="frBody"></div>
   </section>
-  <footer class="copy">© <span id="copyYear">2026</span> Jeremy Baiden. All rights reserved. Jim, its name, logo, design and content may not be copied or reused without permission. <br>Exercise information (names, muscles worked, subgroups, level and type) courtesy of <a href="https://musclewiki.com/" target="_blank" rel="noopener">MuscleWiki.com</a>, used with credit for non-profit use. Exercise demos and videos are on MuscleWiki.com. Jim is not affiliated with MuscleWiki.</footer>
+  <footer class="copy">© <span id="copyYear">2026</span> Jeremy Baiden. All rights reserved. Jim, its name, logo, design and content may not be copied or reused without permission. <br>Exercise information for exercises linked to MuscleWiki (names, muscles worked, subgroups, level and type) courtesy of <a href="https://musclewiki.com/" target="_blank" rel="noopener">MuscleWiki.com</a>, used with credit for non-profit use. Exercise demos and videos are on MuscleWiki.com. Jim is not affiliated with MuscleWiki.</footer>
 </div>
 
 <nav class="tabs" aria-label="Sections">
@@ -1452,8 +1452,8 @@ html[dir=rtl] .pv-tr i{border-radius:4px 0 0 4px}
 const DEMO_ONLY = /*DEMO_ONLY*/false;
 /* ================= DATA ================= */
 const LIB_RAW = "Kettlebell Single Arm Forward Lunge|kb|quads,glutes|kettlebell-single-arm-forward-lunge\nKettlebell Step Up|kb|quads,glutes|kettlebell-step-up\nKettlebell Goblet Squat|kb|quads,glutes|kettlebell-goblet-squat\nKettlebell Lateral Lunge (Single)|kb|quads|kettlebell-lateral-lunge-single\nBarbell Bench Press|bb|chest|barbell-bench-press\nBarbell Incline Bench Press|bb|chest|barbell-incline-bench-press\nBarbell Floor Press|bb|chest|barbell-floor-press\nBarbell Hooklying Bench Press|bb|chest|barbell-hooklying-bench-press\nElevated Pike Press|bw|shoulders,traps|elevated-pike-press\nElevated Pike Shoulder Shrug|bw|traps|elevated-pike-shoulder-shrug\nBodyweight Pike Press|bw|shoulders,traps|bodyweight-pike-press\nBodyweight Pike Shrug|bw|traps|bodyweight-pike-shrug\nCable Pallof Press|cable|obliques|cable-pallof-press\nCable Wood Chopper|cable|obliques|cable-wood-chopper\nCable Half Kneeling High To Low Wood Chopper|cable|obliques|cable-half-kneeling-high-to-low-wood-chopper\nCable Half Kneeling Low To High Wood Chopper|cable|obliques|cable-half-kneeling-low-to-high-wood-chopper\nPush Up|bw|chest|push-up\nBox Dips|bw|chest,triceps|box-dips\nIncline Push Up|bw|chest,triceps|incline-push-up\nDecline Push Up|bw|chest,triceps|decline-push-up\nKettlebell Chest Press (Single)|kb|chest,triceps|kettlebell-chest-press-single\nKettlebell Single Arm Press|kb|chest,triceps|kettlebell-single-arm-press\nKettlebell Single Arm Chest Fly|kb|chest|kettlebell-single-arm-chest-fly\nKettlebell Walkover Pushup|kb|chest,triceps|kettlebell-walkover-pushup\nNeutral Chest Press|mach|chest,triceps|neutral-chest-press\nMachine Assisted Parallel Bar Dips|mach|chest,triceps|machine-assisted-parallel-bar-dips\nMachine Chest Press|mach|chest,triceps|machine-chest-press\nMachine Pec Fly|mach|chest|machine-pec-fly\nDumbbell Lateral Raise|db|shoulders|dumbbell-lateral-raise\nDumbbell Front Raise|db|shoulders|dumbbell-front-raise\nDumbbell Seated Rear Delt Fly|db|shoulders|dumbbell-seated-rear-delt-fly\nDumbbell Seated Overhead Press|db|shoulders|dumbbell-seated-overhead-press\nSmith Machine Upright Row|smith|shoulders,traps|smith-machine-upright-row\nSmith Machine Seated Overhead Press|smith|shoulders|smith-machine-seated-overhead-press\nMachine Seated Shrug|mach|traps|machine-seated-shrug\nMachine Standing Shrug|mach|traps|machine-standing-shrug\nKettlebell Calf Raise|kb|calves|kettlebell-calf-raise\nKettlebell Single Leg Calf Raise|kb|calves|kettlebell-single-leg-calf-raise\nKettlebell Seated Calf Raise|kb|calves|kettlebell-seated-calf-raise\nKettlebell Goblet Calf Raise|kb|calves|kettlebell-goblet-calf-raise\nBodyweight Squat|bw|quads,glutes|bodyweight-squat\nForward Lunges|bw|quads|forward-lunges\nBulgarian Split Squat|bw|quads|bulgarian-split-squat\nJump Squats|bw|quads|jump-squats\nDumbbell Incline Bench Press|db|chest|dumbbell-incline-bench-press\nDumbbell Incline Chest Flys|db|chest|dumbbell-incline-chest-flys\nDumbbell Bench Press|db|chest,triceps|dumbbell-bench-press\nDumbbell Chest Fly|db|chest|dumbbell-chest-fly\nCable Goblet Squat|cable|quads,glutes,lowerback|cable-goblet-squat\nCable Split Squat|cable|quads|cable-split-squat\nCable Standing Leg Extension|cable|quads|cable-standing-leg-extension\nCable Zercher Squat|cable|quads|cable-zercher-squat\nCable Chest Press|cable|chest|cable-chest-press\nCable Pec Fly|cable|chest|cable-pec-fly\nCable Incline Chest Fly|cable|chest|cable-incline-chest-fly\nCable Bench Chest Fly|cable|chest|cable-bench-chest-fly\nCable Rope Face Pulls|cable|shoulders|machine-face-pulls\nCable Overhead Press|cable|shoulders|cable-overhead-press\nCable Low Single Arm Lateral Raise|cable|shoulders|cable-low-single-arm-lateral-raise\nCable Upright Row|cable|shoulders,traps|cable-upright-row\nSmith Machine Guillotine Bench Press|smith|chest,triceps|smith-machine-guillotine-bench-press\nSmith Machine Bench Press|smith|chest|smith-machine-bench-press\nSmith Machine Incline Bench Press|smith|chest|smith-machine-incline-bench-press\nSmith Machine Pushup|smith|chest|smith-machine-pushup\nBand Pushup|band|chest,triceps|band-pushup\nBand Single Arm Pec Fly|band|chest|band-single-arm-pec-fly\nBand Chest Fly|band|chest|band-chest-fly\nBand Chest Press|band|chest|band-chest-press\nBand Bayesian Curl|band|biceps|band-bayesian-curl\nBand Row|band|lats,biceps|band-row\nBand Bayesian Hammer Curl|band|biceps,forearms|band-bayesian-hammer-curl\nBand Kneeling Single Arm Pulldown|band|lats,biceps|band-kneeling-single-arm-pulldown\nMachine Seated Cable Row|mach|traps-middle,lats,biceps|machine-seated-cable-row\nNarrow Pulldown|mach|lats,traps-middle,biceps|narrow-pulldown\nNeutral Pulldown|mach|traps-middle,biceps|neutral-pulldown\nMachine Plate Loaded Low Row|mach|traps-middle|machine-plate-loaded-low-row\nCable Bent Over Bar Pullover|cable|lats|cable-bent-over-bar-pullover\nCable Pull In|cable|lats,biceps|cable-pull-in\nCable Lat Prayer|cable|lats|cable-lat-prayer\nCable Archer Row|cable|lats|cable-archer-row\nMachine Roll Outs|mach|abdominals|machine-roll-outs\nRower Knee Tuck|mach|abdominals|rower-knee-tuck\nRower Pike|mach|abdominals|rower-pike\nMachine Crunch|mach|abdominals|machine-crunch\nDumbbell Bulgarian Split Squat|db|quads,glutes|dumbbell-bulgarian-split-squat\nDumbbell Hip Thrust|db|glutes|dumbbell-hip-thrust\nDumbbell Romanian Deadlift|db|hamstrings,glutes,lowerback|dumbbell-romanian-deadlift\nDumbbell Glute Bridge|db|glutes,hamstrings|dumbbell-glute-bridge\nKettlebell Upright Row|kb|shoulders,traps|kettlebell-upright-row\nKettlebell Front Raise|kb|shoulders|kettlebell-front-raise\nKettlebell Rear Delt Row|kb|shoulders|kettlebell-rear-delt-row\nKettlebell Long Lever Lateral Raise|kb|shoulders|kettlebell-long-lever-lateral-raise\nBand Pull Apart|band|shoulders,traps-middle|band-pull-apart\nBand Face Pull|band|shoulders|band-face-pull\nBand Front Raise|band|shoulders|band-front-raise\nBand High Face Pull|band|shoulders,traps-middle|band-high-face-pull\nCable Bar Romanian Deadlift|cable|hamstrings,glutes,lowerback|cable-bar-romanian-deadlift\nCable Single Leg Deadlift|cable|hamstrings,lowerback|cable-single-leg-deadlift\nCable Hamstring Curl|cable|hamstrings|cable-hamstring-curl\nCable Pull Through|cable|hamstrings|cable-pull-through\nBand Romanian Deadlift|band|hamstrings,glutes,lowerback|band-romanian-deadlift\nBand Good Morning|band|hamstrings,lowerback|band-good-morning\nBand Pullthrough|band|hamstrings,lowerback|band-pullthrough\nBand Standing Good Morning|band|lowerback|band-standing-good-morning\nChin Ups|bw|lats,biceps,forearms|chin-ups\nBodyweight Assisted Chin Up|bw|lats,biceps|bodyweight-assisted-chin-up\nBodyweight Assisted Pull Up|bw|lats,biceps|bodyweight-assisted-pull-up\nBodyweight Inverted Curl|bw|biceps|bodyweight-inverted-curl\nMachine Leg Press|mach|quads,glutes|machine-leg-press\nMachine Belt Squat|mach|glutes|machine-belt-squat\nVertical Leg Press|mach|glutes|vertical-leg-press\nGluteator|mach|glutes|gluteator\nKettlebell Goblet Curl|kb|biceps|kettlebell-goblet-curl\nKettlebell Single Arm Curl|kb|biceps|kettlebell-single-arm-curl\nKettlebell Preacher Curl|kb|biceps|kettlebell-preacher-curl\nKettlebell Concentration Curl|kb|biceps|kettlebell-concentration-curl\nBarbell Close Grip Bench Press|bb|triceps|barbell-close-grip-bench-press\nBarbell Laying Triceps Extensions|bb|triceps|barbell-laying-triceps-extensions\nBarbell Skullcrusher|bb|triceps|barbell-skullcrusher\nBarbell Overhead Tricep Extension|bb|triceps|barbell-overhead-tricep-extension\nCable Single Arm Bayesian Curl|cable|biceps|cable-single-arm-bayesian-curl\nCable Single Arm Hammer Curl|cable|biceps|cable-single-arm-hammer-curl\nCable Twisting Curl|cable|biceps|cable-twisting-curl\nBarbell Curl|bb|biceps|barbell-curl\nBarbell Bent Over Row|bb|lats,biceps,forearms|barbell-bent-over-row\nBarbell Reverse Curl|bb|biceps,forearms|barbell-reverse-curl\nBarbell Landmine Row|bb|traps-middle,biceps|barbell-landmine-row\nKettlebell Decline Skull Crusher|kb|triceps|kettlebell-decline-skull-crusher\nInverted Row|bw|lats,traps-middle,forearms|inverted-row\nBodyweight Overhand Inverted Row|bw|forearms,traps-middle|bodyweight-overhand-inverted-row\nBodyweight Standing Inverted Row|bw|forearms,traps-middle|bodyweight-standing-inverted-row\nMachine Cable V Bar Push Downs|mach|triceps|machine-cable-v-bar-push-downs\nCable Calve Raise|cable|calves|cable-calve-raise\nCable Bar Calve Raise|cable|calves|cable-bar-calve-raise\nCable Belt Calf Raise|cable|calves|cable-belt-calf-raise\nDiamond Push Ups|bw|triceps|diamond-push-ups\nPull Ups|bw|lats,traps-middle|pull-ups\nDumbbell Wrist Extension|db|forearms|dumbbell-wrist-extension\nDumbbell Wrist Curl|db|forearms|dumbbell-wrist-curl\nDumbbell Row Unilateral|db|lats,traps-middle,forearms|dumbbell-row-unilateral\nDumbbell Reverse Curl|db|forearms,biceps|dumbbell-reverse-curl\nCable Rope Pushdown|cable|triceps|cable-rope-pushdown\nCable Cross Pushdown|cable|triceps|cable-cross-pushdown\nCable Rope Skullcrusher|cable|triceps|cable-rope-skullcrusher\nCable Rope Overhead Tricep Extension|cable|triceps|cable-rope-overhead-tricep-extension\nKettlebell Farmers Carry|kb|forearms|kettlebell-farmers-carry\nKettlebell Wrist Curl|kb|forearms|kettlebell-wrist-curl\nKettlebell Wrist Extension|kb|forearms|kettlebell-wrist-extension\nKettlebell Row (Single)|kb|lats,traps-middle,forearms|kettlebell-row-single\nBand Pullover|band|lats|band-pullover\nBand Squat Hold Row|band|lats|band-squat-hold-row\nCable Silverback Shrug|cable|traps,traps-middle|cable-silverback-shrug\nCable 30 Degree Shrug|cable|traps|cable-30-degree-shrug\nCable Single Arm 30 Degree Shrug|cable|traps|cable-single-arm-30-degree-shrug\nBarbell Long Landmine Row|bb|lats|barbell-long-landmine-row\nBarbell Meadows Row|bb|lats|barbell-meadows-row\nBarbell Pronated Pendlay Row|bb|lats|barbell-pronated-pendlay-row\nDumbbell Row Bilateral|db|lats,traps-middle,lowerback|dumbbell-row-bilateral\nDumbbell Pullover|db|lats|dumbbell-pullover\nDumbbell Alternating Pendlay Row|db|lats|dumbbell-alternating-pendlay-row\nBand Horizontal Shrug|band|traps-middle,traps|band-horizontal-shrug\nBand Rear Delt Fly|band|traps-middle,shoulders|band-rear-delt-fly\nKettlebell Incline Shrug|kb|traps,traps-middle|kettlebell-incline-shrug\nKettlebell Silverback Shrug (Single)|kb|traps,traps-middle|kettlebell-silverback-shrug-single\nKettlebell Shrug (Single)|kb|traps|kettlebell-shrug-single\nBarbell Deadlift|bb|glutes,lowerback,traps-middle,hamstrings|barbell-deadlift\nBarbell High Pull|bb|traps-middle|barbell-high-pull\nBarbell Snatch Grip High Pull|bb|traps-middle|barbell-snatch-grip-high-pull\nDumbbell Goblet Good Morning|db|hamstrings,lowerback|dumbbell-goblet-good-morning\nDumbbell Superman|db|lowerback|dumbbell-superman\nSmith Machine Situp|smith|abdominals|smith-machine-situp\nSmith Machine Hanging Knee Tuck|smith|abdominals|smith-machine-hanging-knee-tuck\nSmith Machine Reverse Crunch Hip Raise|smith|abdominals|smith-machine-reverse-crunch-hip-raise\nBand Crunch|band|abdominals|band-crunch\nBand High To Low Pallof Press Wood Chopper|band|obliques,abdominals|band-high-to-low-pallof-press-wood-chopper\nBand Low To High Pallof Press Wood Chopper|band|obliques,abdominals|band-low-to-high-pallof-press-wood-chopper\nMini Band Around The World Plank|band|abdominals|mini-band-around-the-world-plank\nKettlebell Russian Twist|kb|obliques,abdominals|kettlebell-russian-twist\nKettlebell Windmill|kb|obliques,abdominals|kettlebell-windmill\nKettlebell Wood Chopper|kb|obliques|kettlebell-wood-chopper\nKettlebell Gorilla Row|kb|obliques,lats|kettlebell-gorilla-row\nKettlebell Single Arm Row|kb|lats|kettlebell-single-arm-row\nKettlebell Pullover|kb|lats|kettlebell-pullover\nKettlebell Shoulder Extension|kb|lats|kettlebell-shoulder-extension\nKettlebell Staggered Deadlift (Single)|kb|hamstrings,lowerback|kettlebell-staggered-deadlift-single\nKettlebell Swing|kb|hamstrings,glutes,lowerback|kettlebell-swing\nKettlebell Goblet Good Morning|kb|hamstrings,lowerback|kettlebell-goblet-good-morning\nKettlebell Single Leg Deadlift|kb|hamstrings,lowerback|kettlebell-single-leg-deadlift\nBarbell Squat|bb|quads,glutes|barbell-squat\nBarbell Step Up|bb|quads|barbell-step-up\nBarbell Sumo Deadlift|bb|quads,glutes,lowerback|barbell-sumo-deadlift\nBarbell High Bar Squat|bb|quads|barbell-high-bar-squat\nSmith Machine Skullcrusher|smith|triceps|smith-machine-skullcrusher\nSmith Machine Close Grip Bench Press|smith|triceps|smith-machine-close-grip-bench-press\nSmith Machine Bodyweight Skullcrusher|smith|triceps|smith-machine-bodyweight-skullcrusher\nBarbell Romanian Deadlift|bb|hamstrings,lowerback|barbell-romanian-deadlift\nBarbell Stiff Leg Deadlifts|bb|hamstrings|barbell-stiff-leg-deadlifts\nBarbell Staggered Deadlift|bb|hamstrings|barbell-staggered-deadlift\nBarbell Low Bar Good Morning|bb|hamstrings|barbell-low-bar-good-morning\nUnderhand Pulldown|mach|lats,biceps|underhand-pulldown\nCable Row Bar Standing Row|cable|traps-middle|cable-row-bar-standing-row\nCable Single Arm Underhand Grip Row|cable|traps-middle|cable-single-arm-underhand-grip-row\nCable Single Arm Neutral Grip Row|cable|traps-middle|cable-single-arm-neutral-grip-row\nBarbell Roll Outs|bb|abdominals|barbell-roll-outs\nBarbell Situp|bb|abdominals|barbell-situp\nBarbell Front Squat Olympic|bb|quads,abdominals|barbell-front-squat-olympic\nBarbell Larsen Bench Press|bb|chest,abdominals|barbell-larsen-bench-press\nCable Standing Straight Leg Glute Kickback|cable|glutes|cable-standing-straight-leg-glute-glute-kickback\nCable Standing Hip Abduction|cable|glutes|cable-standing-hip-abduction\nWalking Calf Raises|bw|calves|walking-calf-raises\nTip Toe Walking|bw|calves|tip-toe-walking\nCalf Raises|bw|calves|calf-raises\nBodyweight Donkey Calf Raise|bw|calves|bodyweight-donkey-calf-raise\nBarbell Overhead Press|bb|shoulders|barbell-overhead-press\nBarbell Front Raise|bb|shoulders|barbell-front-raise\nBarbell Upright Row|bb|shoulders,traps|barbell-upright-row\nBarbell Z Press|bb|shoulders,traps|barbell-z-press\nBarbell Landmine Side Bend|bb|obliques|barbell-landmine-side-bend\nBarbell Suitcase Deadlift|bb|obliques|barbell-suitcase-deadlift\nLandmine Alternating Lunge And Twist|bb|obliques|landmine-alternating-lunge-and-twist\nLandmine Kneeling Twist|bb|obliques|landmine-kneeling-twist\nSmith Machine Calf Raise|smith|calves|smith-machine-calf-raise\nSmith Machine Seated Calf Raise|smith|calves|smith-machine-seated-calf-raise\nBarbell Wrist Curl|bb|forearms|barbell-wrist-curl\nBarbell Behind The Back Wrist Curl|bb|forearms|barbell-behind-the-back-wrist-curl\nBand Pallof Press|band|obliques|band-pallof-press\nBand Wood Chopper|band|obliques|band-wood-chopper\nDumbbell Goblet Squat|db|quads|dumbbell-goblet-squat\nDumbbell Goblet Lateral Lunge|db|quads|dumbbell-goblet-lateral-lunge\nSmith Machine Staggered Deadlift|smith|hamstrings,glutes,lowerback|smith-machine-staggered-deadlift\nSmith Machine Romanian Deadlift|smith|hamstrings|smith-machine-romanian-deadlift\nSmith Machine Sumo Romanian Deadlift|smith|hamstrings,lowerback|smith-machine-sumo-romanian-deadlift\nSmith Machine Glute Kickback|smith|glutes|smith-machine-glute-kickback\nSmith Machine Leg Press|smith|quads,glutes|smith-machine-leg-press\nSmith Machine Single Leg Hip Thrust|smith|glutes|smith-machine-single-leg-hip-thrust\nDumbbell Silverback Shrug|db|traps,traps-middle|dumbbell-silverback-shrug\nDumbbell Rear Delt Row|db|traps-middle,shoulders,biceps|dumbbell-rear-delt-row\nSmith Machine Assisted Pullup|smith|lats,traps-middle|smith-machine-assisted-pullup\nSmith Machine Inverted Row|smith|lats,traps-middle,forearms|smith-machine-inverted-row\nBand Squat|band|quads,glutes|band-squat\nBand Leg Press|band|quads,glutes|band-leg-press\nBand Spanish Squat|band|quads|band-spanish-squat\nBand Leg Extension|band|quads|band-leg-extension\nBand Glute Kickback|band|glutes|band-glute-kickback\nMachine Seated Calf Raises|mach|calves|machine-seated-calf-raises\nMachine Standing Calf Raises|mach|calves|machine-standing-calf-raises\nMachine Horizontal Leg Press Calf Jump|mach|calves|machine-horizontal-leg-press-calf-jump\nMachine Horizontal Leg Press Calf Raise|mach|calves|machine-horizontal-leg-press-calf-raise\nGlute Bridge|bw|glutes|glute-bridge\nKickbacks|bw|glutes|kickbacks\nSingle Legged Romanian Deadlifts|bw|hamstrings,glutes,lowerback|single-legged-romanian-deadlifts\nKettlebell Hip Thrust|kb|glutes|kettlebell-hip-thrust\nGlute Ham Raise|mach|hamstrings|glute-ham-raise\nMachine Hamstring Curl|mach|hamstrings|machine-hamstring-curl\nSeated Leg Curl|mach|hamstrings|seated-leg-curl\nMachine Seated Leg Curl|mach|hamstrings|machine-seated-leg-curl\nKettlebell Situp|kb|abdominals|kettlebell-situp\nKettlebell Front Rack Curtsy Lunge (Double)|kb|quads,abdominals|kettlebell-front-rack-curtsy-lunge-double\nSmith Machine Underhand Row|smith|lats,biceps,lowerback|smith-machine-underhand-row\nSmith Machine Overhand Row|smith|lats,biceps,lowerback|smith-machine-overhand-row\nDumbbell Leg Curl|db|hamstrings|dumbbell-leg-curl\nBackward Arm Circle|bw|shoulders|backward-arm-circle\nForward Arm Circle|bw|shoulders|forward-arm-circle\nDumbbell Curl|db|biceps|dumbbell-curl\nDumbbell Hammer Curl|db|biceps,forearms|dumbbell-hammer-curl\nBand Bayesian Reverse Curl|band|forearms|band-bayesian-reverse-curl\nBand High Reverse Curl|band|forearms|band-high-reverse-curl\nBand Reverse Curl|band|forearms|band-reverse-curl\nSmith Machine Drag Curl|smith|biceps|smith-machine-drag-curl\nMachine Leg Extension|mach|quads|machine-leg-extension\nMachine Goblet Sissy Squat|mach|quads|machine-goblet-sissy-squat\nMachine Sissy Squat|mach|quads|machine-sissy-squat\nCrunches|bw|abdominals|crunches\nLaying Leg Raises|bw|abdominals|laying-leg-raises\nLong Lever Plank|bw|abdominals|long-lever-plank\nHanging Knee Raises|bw|abdominals|hanging-knee-raises\nBarbell Silverback Shrug|bb|traps|barbell-silverback-shrug\nBarbell Shrug|bb|traps|barbell-shrug\nBand Calf Raise|band|calves|band-calf-raise\nCable Wrist Extension|cable|forearms|cable-wrist-extension\nCable Wrist Curl|cable|forearms|cable-wrist-curl\nCable Single Arm Reverse Curl|cable|forearms|cable-single-arm-reverse-curl\nCable Bar Reverse Grip Curl|cable|forearms|cable-bar-reverse-grip-curl\nDumbbell Russian Twist|db|obliques,abdominals|dumbbell-russian-twist\nDumbbell Wood Chopper|db|obliques|dumbbell-wood-chopper\nDumbbell Half Kneeling Wood Chopper|db|obliques|dumbbell-half-kneeling-wood-chopper\nDumbbell Kneeling Wood Chopper|db|obliques|dumbbell-kneeling-wood-chopper\nBarbell Hip Thrust|bb|glutes|barbell-hip-thrust\nKettlebell Deadlift (Single)|kb|traps-middle,hamstrings|kettlebell-deadlift-single\nBand Leg Curl|band|hamstrings|band-leg-curl\nDumbbell Skullcrusher|db|triceps|dumbbell-skullcrusher\nDumbbell Seated Overhead Tricep Extension|db|triceps|dumbbell-seated-overhead-tricep-extension\nDumbbell Decline Skullcrusher|db|triceps|dumbbell-decline-skullcrusher\nBodyweight Russian Twist|bw|obliques|bodyweight-russian-twist\nSide Plank Up Down|bw|obliques|side-plank-up-down\nSide Plank Reach Through|bw|obliques|side-plank-reach-through\nElbow Side Plank|bw|obliques|elbow-side-plank\nDumbbell Shrug|db|traps|dumbbell-shrug\nDumbbell Seated Shrug|db|traps|dumbbell-seated-shrug\nDumbbell Laying 30 Degree Shrug|db|traps|dumbbell-laying-30-degree-shrug\nMachine 45 Degree Back Extension|mach|lowerback|machine-45-degree-back-extension\nMachine Back Extension|mach|lowerback|machine-back-extension\nMachine Reverse Hyperextension|mach|lowerback|machine-reverse-hyperextension\nBand Shrug|band|traps|band-shrug\nBand Upright Row|band|traps|band-upright-row\nGood Mornings|bw|hamstrings,lowerback|good-mornings\nSupermans|bw|lowerback|supermans\nBodyweight Staggered Waiters Bow|bw|lowerback|bodyweight-staggered-waiters-bow\nBarbell Calf Raises|bb|calves|barbell-calf-raises\nBarbell Calf Jump|bb|calves|barbell-calf-jump\nBarbell Seated Calf Raise|bb|calves|barbell-seated-calf-raise\nBarbell Toes Up Calf Raise|bb|calves|barbell-toes-up-calf-raise\nSmith Machine Oblique Crunch|smith|obliques|smith-machine-oblique-crunch\nSmith Machine Side Bend|smith|obliques|smith-machine-side-bend\nSmith Machine Side Plank Up Down|smith|obliques|smith-machine-side-plank-up-down\nNordic Hamstring Curl|bw|hamstrings|nordic-hamstring-curl\nBodyweight Reverse Lunge|bw|hamstrings,quads|bodyweight-reverse-lunge\nBarbell Low Bar Squat|bb|quads,glutes,lowerback|barbell-low-bar-squat\nBand Skullcrusher|band|triceps|band-skullcrusher\nBand Overhead Tricep Extension|band|triceps|band-overhead-tricep-extension\nBand Rapunzel Pushdown|band|triceps|band-rapunzel-pushdown\nSmith Machine Squat|smith|quads|smith-machine-squat\nSmith Machine Sissy Squat|smith|quads|smith-machine-sissy-squat\nSmith Machine Split Squat|smith|quads|smith-machine-split-squat\nMachine Pulldown|mach|lats|machine-pulldown\nCable Row Bar Kneeling Crunch|cable|abdominals|cable-row-bar-kneeling-crunch\nCable Standing Crunch|cable|abdominals|cable-standing-crunch\nCable Rope Kneeling Crunch|cable|abdominals|cable-rope-kneeling-crunch\nCable Rope Kneeling Oblique Crunch|cable|abdominals,obliques|cable-rope-kneeling-oblique-crunch\nDumbbell Situp|db|abdominals|dumbbell-situp\nDumbbell Plank Pullthrough|db|abdominals|dumbbell-plank-pullthrough\nDumbbell Hollow Hold|db|abdominals|dumbbell-hollow-hold\nDumbbell Calf Raise|db|calves|dumbbell-calf-raise\nDumbbell Seated Calf Raise|db|calves|dumbbell-seated-calf-raise\nDumbbell Single Leg Calf Raise|db|calves|dumbbell-single-leg-calf-raise\nBox Jump|bw|quads,glutes|box-jump\nSingle Leg Box Jump|bw|quads,glutes|single-leg-box-jump\nDepth Jump|bw|quads,glutes|depth-jump\nSeated Box Jump|bw|quads,glutes|seated-box-jump\nBurpee|bw|abdominals,chest|burpee\nJump Rope|bw|calves|jump-rope\nButt Kick|bw|hamstrings|butt-kick\nMedicine Ball Chest Press Slam|mb|chest,triceps|chest-press-slam\nMedicine Ball Chest Press Toss|mb|chest,triceps|chest-press-toss\nMedicine Ball Rainbow Slam|mb|obliques|rainbow-slam\nMedicine Ball Clean And Press Slam|mb|glutes,quads|clean-and-press-slam\nMedicine Ball Lateral Lunge Slam|mb|glutes,quads|medicine-ball-lateral-lunge-slam\nMedicine Ball Partner Side Toss|mb|obliques|partner-side-toss\nMedicine Ball Press Jack|mb|shoulders|press-jack\n";
-const EQ = {bw:"Bodyweight",band:"Band",db:"Dumbbells",kb:"Kettlebell",mb:"Medicine ball",bb:"Barbell",cable:"Cables",mach:"Machine",smith:"Smith machine",cardio:"Cardio machines"};
-const EQ_ORDER = ["bw","band","db","kb","mb","bb","cable","mach","smith","cardio"];
+const EQ = {bw:"Bodyweight",band:"Band",db:"Dumbbells",kb:"Kettlebell",mb:"Medicine ball",bb:"Barbell",cable:"Cables",mach:"Machine",smith:"Smith machine",other:"Other gear",cardio:"Cardio machines"};
+const EQ_ORDER = ["bw","band","db","kb","mb","bb","cable","mach","smith","other","cardio"];
 const MUSCLE = {chest:"Chest",shoulders:"Shoulders",lats:"Lats","traps-middle":"Upper back",traps:"Traps",biceps:"Biceps",triceps:"Triceps",forearms:"Forearms",abdominals:"Abs",obliques:"Obliques",lowerback:"Lower back",quads:"Quads",hamstrings:"Hamstrings",glutes:"Glutes",calves:"Calves"};
 const MUSCLE_ORDER = ["chest","shoulders","lats","traps-middle","traps","biceps","triceps","forearms","abdominals","obliques","lowerback","quads","hamstrings","glutes","calves"];
 // volume groups (for weekly set counting)
@@ -1523,21 +1523,1302 @@ const CARDIO = [
  {name:"Hill or Stair Intervals",slug:"ll-hill-intervals",eq:"bw",note:"Walk or run up a hill or stairs fast, walk back down slowly. Repeat."}
 ];
 CARDIO.forEach(a=>{ Object.assign(a,{ll:true,cardio:true,diff:"",mech:"",hits:{}}); NOTES[a.slug]=a.note; BASE_LIB.push(a); });
-const isCardio = name => !!(BY_NAME[(name||"").trim().toLowerCase()]||{}).cardio;
+/* ================= EXERCISE RECOGNITION =================
+   Works out which muscles an exercise trains from its name, so variations, short forms, typos and
+   exercises that aren't in the library still count. EXB.norm() cleans a name, EXB.read() reads the movement. */
+const EXB=(function(){
+  const GC={C:"Chest",B:"Back",S:"Shoulders",T:"Traps",b:"Biceps",t:"Triceps",F:"Forearms",A:"Core",L:"Lower back",Q:"Quads",H:"Hamstrings",G:"Glutes",V:"Calves"};
+  const RC={C:{u:"Upper chest",m:"Mid & lower chest"},B:{l:"Lats",m:"Mid traps",w:"Lower traps"},S:{f:"Front delts",s:"Side delts",r:"Rear delts"},T:{u:"Upper traps"},b:{l:"Long head",s:"Short head"},
+    t:{l:"Long head",a:"Lateral head",m:"Medial head"},F:{f:"Wrist flexors",e:"Wrist extensors",g:"Grip"},A:{u:"Upper abs",l:"Lower abs",o:"Obliques"},L:{},Q:{r:"Rectus femoris",i:"Inner quad",o:"Outer quad",t:"Inner thigh"},
+    H:{i:"Inner hamstrings",o:"Outer hamstrings"},G:{x:"Glute max",d:"Glute med"},V:{g:"Gastrocnemius",s:"Soleus"}};
+  // "C.m ~t.am" → chest (mid & lower) is a main muscle, triceps (lateral, medial) also works
+  function hits(str){ const o={}; (str||"").split(" ").filter(Boolean).forEach(p=>{ const also=p[0]==="~"; if(also) p=p.slice(1); const g=GC[p[0]]; const rs=[...(p.split(".")[1]||"")].map(r=>RC[p[0]][r]);
+    const h=o[g]||(o[g]={role:also?"also":"main",regions:[]}); if(!also) h.role="main"; rs.forEach(r=>{ if(!h.regions.includes(r)) h.regions.push(r); }); }); return o; }
+
+  /* ---- clean a name ---- */
+  const SHORT={db:"dumbbell",dbs:"dumbbell",dbell:"dumbbell",bb:"barbell",bbell:"barbell",kb:"kettlebell",kbs:"kettlebell",mb:"medicine ball",bw:"bodyweight",sm:"smith",rdl:"romanian deadlift",rdls:"romanian deadlift",sldl:"stiff leg deadlift",
+    dl:"deadlift",ohp:"overhead press",ohe:"overhead extension",cgbp:"close grip bench press",bp:"bench press",bss:"bulgarian split squat",rfess:"bulgarian split squat",bor:"bent over row",hspu:"handstand pushup",ghr:"glute ham raise",ghd:"glute ham raise",
+    ttb:"toe to bar",t2b:"toe to bar",k2e:"knee to elbow",tke:"terminal knee extension",tgu:"turkish getup",sa:"single arm",sl:"single leg",incl:"incline",inc:"incline",decl:"decline",alt:"alternating",alternate:"alternating",rev:"reverse",oh:"overhead",mil:"military",mp:"military press",
+    ext:"extension",exts:"extension",tri:"triceps",tris:"triceps",tricep:"triceps",bi:"biceps",bis:"biceps",bicep:"biceps",delts:"delt",deltoid:"delt",deltoids:"delt",hammy:"hamstring",hammies:"hamstring",hams:"hamstring",ham:"hamstring",quadricep:"quad",quadriceps:"quad",pecs:"pec",pectoral:"pec",
+    abs:"ab",abdominal:"ab",abdominals:"ab",calves:"calf",calve:"calf",calfs:"calf",lats:"lat",mach:"machine",med:"medicine",lying:"lying",laying:"lying",supine:"lying",unilateral:"single arm",olympic:"barbell",cg:"close grip",wg:"wide grip",ng:"neutral grip",narrow:"close",shoulders:"shoulder",
+    ups:"up",pres:"press",booty:"glute",butts:"butt",press:"press",presses:"press",cross:"cross",biceps:"biceps",triceps:"triceps",crunches:"crunch",benches:"bench",flies:"fly",flye:"fly",flyes:"fly",flys:"fly",flyers:"fly",pushes:"push",lunges:"lunge",raises:"raise",reaches:"reach",touches:"touch",twists:"twist",circles:"circle",legged:"leg",armed:"arm",handed:"arm",
+    glutes:"glute",gluteal:"glute",obliques:"oblique",trx:"suspended",suspension:"suspended",ring:"ring",rings:"ring",swiss:"exercise",stability:"exercise",physio:"exercise",weighted:"weighted",dumbells:"dumbbell",dumbell:"dumbbell",dumbel:"dumbbell",dumbels:"dumbbell",barbel:"barbell",kettleball:"kettlebell",adductors:"adductor",abductors:"abductor",isometric:"iso",bi_:"",hyper:"hyperextension",hypers:"hyperextension",seal:"seal",overhand:"overhand",pronated:"overhand",supinated:"underhand",resistance:"band",banded:"band",minibands:"band",miniband:"band",mini:"band"};
+  const JOIN=[[/\b(push|press)[ ]?ups?\b/g,"pushup"],[/\bpull[ ]?ups?\b/g,"pullup"],[/\bchin[ ]?ups?\b/g,"chinup"],[/\bsit[ ]?ups?\b/g,"situp"],[/\bstep[ ]?ups?\b/g,"stepup"],[/\bstep[ ]?downs?\b/g,"stepdown"],[/\bmuscle[ ]?ups?\b/g,"muscleup"],[/\bget[ ]?ups?\b/g,"getup"],
+    [/\bpull[ ]?downs?\b/g,"pulldown"],[/\b(push|press)[ ]?downs?\b/g,"pushdown"],[/\bpull[ ]?overs?\b/g,"pullover"],[/\bkick[ ]?backs?\b/g,"kickback"],[/\bdead[ ]?lifts?\b/g,"deadlift"],[/\bpull[ ]?aparts?\b/g,"pullapart"],[/\bpull[ ]?throughs?\b/g,"pullthrough"],
+    [/\broll[ ]?outs?\b/g,"rollout"],[/\bwalk[ ]?outs?\b/g,"walkout"],[/\bskull[ ]?crush(er|ers|es)?\b/g,"skullcrusher"],[/\bgood[ ]?mornings?\b/g,"goodmorning"],[/\bcross[ ]?overs?\b/g,"crossover"],[/\bwood[ ]?chop(s|per|pers)?\b/g,"woodchop"],[/\bchops?\b/g,"woodchop"],
+    [/\bt[ ]?bars?\b/g,"tbar"],[/\bv[ ]?ups?\b/g,"vup"],[/\be[ ]?z[ ]?(curl[ ]?)?bars?\b/g,"ez bar"],[/\bez curl\b/g,"ez bar curl"],[/\b(pec|peck|peg)[ ]?(deck|dec)k?\b/g,"pecdeck"],[/\b(hyper[ ]?extensions?|back[ ]?raises?)\b/g,"hyperextension"],[/\bdead[ ]?bugs?\b/g,"deadbug"],[/\bdead[ ]?hangs?\b/g,"deadhang"],
+    [/\bbird[ ]?dogs?\b/g,"birddog"],[/\bclam[ ]?shells?\b/g,"clamshell"],[/\bbody[ ]?weight(ed)?\b/g,"bodyweight"],[/\bband[ ]?ed\b/g,"band"],[/\bsmith[ ]?machine\b/g,"smith"],[/\bmed(icine)?[ ]?balls?\b/g,"medicine ball"],[/\bslam[ ]?balls?\b/g,"medicine ball slam"],[/\b(bosu|stability|swiss|exercise|yoga|gym|physio)[ ]?balls?\b/g,"exercise ball"],[/\bphysioball\b/g,"exercise ball"],
+    [/\b(1|one|single)[ ]?(arm|hand|handed|armed|arms)\b/g,"single arm"],[/\b(1|one|single)[ ]?(leg|legged|legs)\b/g,"single leg"],[/\b(2|two|double)[ ]?(arm|arms|hand|handed|dumbbell)\b/g,"$2"],[/\bstiff[ ]?(leg|legged|legs)\b/g,"stiff leg"],[/\bcalve?s?[ ]raises?\b/g,"calf raise"],[/\blat pulls?\b(?! ?down)/g,"lat pulldown"],
+    [/\bjump[ ]?rop(e|es|ing)\b|\brope jump(ing|s)?\b|\bskipping( rope)?\b|\bskip rope\b|\bdouble unders?\b/g,"jump rope"],[/\b(ab|abs) (roller|wheel)\b/g,"ab wheel rollout"],[/\bmountain ?climbers?\b/g,"mountain climber"],[/\bstair ?(master|climber|climbers|stepper|mill)\b/g,"stair climber"],[/\bbattl(e|ing)[ ]?ropes?\b/g,"battle rope"],
+    [/\bside to side\b/g,"side"],[/\bbehind (the |my )?(neck|head)\b/g,"behind neck"],[/\bhip[ ]?thrust(s|er|ers)?\b/g,"hip thrust"],[/\bsuper[ ]?mans?\b/g,"superman"],[/\bbent[ ]?over\b/g,"bent over"],[/\bheel[ ]?tap(s)?\b|\bheel touch(er|ers|es)?\b/g,"heel touch"],[/\bwide[ ]?(hand|stance|grip)\b/g,"wide $1"],[/\bnarrow\b/g,"close"],[/\btriceps? press(es)?\b(?! ?down)/g,"triceps extension"],[/\bbicycles?\b/g,"bicycle"]];
+  const FILL=new Set(["the","a","an","of","with","on","in","at","for","my","your","using","and","style","exercise","version","variation"]);
+  const KEEP_S=new Set(["press","biceps","triceps","cross","gorilla","iso","sissy","bus","across","plus","prowess","abs","dynamis","less","tibialis"]);
+  const deacc=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  function sing(w){ if(w.length<4||KEEP_S.has(w)||/ss$/.test(w)||!/s$/.test(w)) return w; if(/(ch|sh|x|ss)es$/.test(w)) return w.slice(0,-2); if(/[^aeiou]ies$/.test(w)&&w.length>5) return w.slice(0,-3)+"y"; return w.slice(0,-1); }
+  let vocab=new Map();               // known words → how common they are (for typo fixing)
+  function dist(a,b,max){ if(Math.abs(a.length-b.length)>max) return 9; let p2=[],p=[...Array(b.length+1).keys()],c=[]; for(let i=1;i<=a.length;i++){ c=[i]; for(let j=1;j<=b.length;j++){ c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) c[j]=Math.min(c[j],p2[j-2]+1); } p2=p; p=c; } return p[b.length]; }
+  function fix(w){ if(w.length<4||!vocab.size||vocab.has(w)||/\d/.test(w)) return w; const max=w.length>=8?2:1; let best=w,bd=max+1,bn=0;
+    for(const [v,n] of vocab){ if(v.length<4||v[0]!==w[0]&&w.length<6) continue; const d=dist(w,v,max); if(d<bd||(d===bd&&d<=max&&n>bn)){ best=v; bd=d; bn=n; } } return best; }
+  const words=(s,join)=>{ for(const [re,to] of JOIN) s=s.replace(re,to); s=s.split(" ").map(w=>Object.prototype.hasOwnProperty.call(SHORT,w)?SHORT[w]:sing(w)).join(" "); for(const [re,to] of JOIN) s=s.replace(re,to); return s; };
+  function base(name){ return deacc(String(name||"").toLowerCase()).replace(/\bw\//g,"with ").replace(/['’`]s\b/g,"").replace(/['’`]/g,"").replace(/&|\+/g," and ").replace(/\b\d+\s*[x×]\s*\d+(\s*[-–]\s*\d+)?\b/g," ").replace(/\b\d+(\.\d+)?\s*(kgs?|lbs?|reps?|sets?|secs?|seconds?|mins?|minutes?|km|m|miles?|%|deg(rees?)?)(?![a-z])/g," ").replace(/[^a-z0-9\u0400-\uffff]+/g," ").trim(); }
+  function norm(name,noFix){ let s=words(base(name)); if(!noFix){ const f=s.split(" ").map(fix).join(" "); if(f!==s) s=words(f); } return s.replace(/\s+/g," ").trim(); }
+  // same words in any order = same exercise (order is kept when there's a "to", e.g. low to high)
+  const key=n=>{ const w=n.split(" ").filter(x=>x&&!FILL.has(x)); return / to /.test(" "+n+" ")?w.join(" "):[...new Set(w)].sort().join(" "); };
+  function learn(names){ vocab=new Map(); const add=(w,n)=>{ if(w.length>2) vocab.set(w,(vocab.get(w)||0)+n); };
+    names.forEach(n=>norm(n,true).split(" ").forEach(w=>add(w,1))); Object.keys(SHORT).forEach(w=>add(w,0.1));
+    R.forEach(x=>(x.re.source.replace(/\\[a-z]/g," ").match(/[a-z]{4,}/g)||[]).forEach(w=>add(w,1)));
+    ("dumbbell barbell kettlebell cable machine smith bodyweight band bench press overhead shoulder military squat deadlift romanian lunge curl hammer preacher triceps biceps extension pushdown pulldown pullup chinup pushup row raise lateral front rear reverse calf thigh hip thrust glute hamstring quad chest incline decline fly crossover crunch situp plank oblique twist shrug kickback skullcrusher bulgarian split goblet pendulum hack sissy abductor adductor abduction adduction treadmill elliptical running walking swimming cycling rowing hiking jogging boxing "+
+     "stretch mobility seated standing kneeling lying single arm leg close wide neutral grip underhand overhand weighted assisted rope pullover landmine viking zercher copenhagen nordic hyperextension goodmorning superman woodchop pallof rollout hanging knee toe stiff sumo trap bar farmer carry sled push drag jump box burpee snatch clean jerk thruster swing wrist forearm finger neck delt pecdeck yoga pilates basketball soccer tennis hockey climbing "+
+     "lower upper back body half full drill workout stair walk run machine plate special finisher warm giant super drop pause tempo slow fast heavy light left right side high low flat floor wall chair door towel ball strap handle angle hold work move thing test custom routine core power speed strength day new old good best final").split(" ").forEach(w=>add(w,3)); }
+
+  /* ---- read the movement ---- first rule that matches wins. h: muscles, m: C compound / I isolation */
+  const R=[];
+  const r=(id,re,h,m,x)=>R.push({id,re,h,m,...(x||{})});
+  const I="I",C="C";
+  r("stretch",/\b(stretch|stretching|foam roll|foam roller|foam rolling|mobility|smr|massage|cooldown|warmup|yoga|pilates|child pose|cat cow|breathing|meditation|sauna)\b|\b(neck|head) (curl|extension|flexion|harness|resistance|raise|bridge|tilt|exercise)\b|\bhead harness\b|\bankle circle\b/,"",I,{none:1});
+  // cardio (logged in minutes)
+  r("cardio",/\b(treadmill|elliptical|stair climber|step mill|jog|jogging|cycling|bicycling|spinning|spin class|spin bike|bike|airdyne|swimming|swim|hike|hiking|rucking|ruck|ski ?erg|rowerg|concept2|zumba|aerobic|kickboxing|boxing|shadow boxing|dancing|dance|cardio|hiit|assault runner|curve runner|basketball|soccer|football|tennis|hockey|badminton|volleyball|squash|skating|shuttle run|jumping jack|high knee|marathon|5k|10k)\b(?!.*\b(crunch|curl|press|squat|lunge|row|calf|slam|sprint start)\b)|^(running|run|walk|walking|rowing|rower|rowing machine|erg)( (outside|outdoor|indoor|stationary|water|intervals?|trail|easy|long|slow|fast|tempo|incline|uphill|brisk|power|machine|and|walking|running))*$|\btrail (running|walking)\b|\b(hill|stair) (or \w+ )?interval\b|^(outdoor|indoor|stationary|trail|easy|long|tempo|incline|brisk|power|morning|evening|power|interval) (run|running|walk|walking|rowing|rower)$/,"","",{cardio:1,not:/hip hike/});
+  // full-body lifts
+  r("swing",/\bswing\b/,"G H ~L",C,{not:/sledge|hammer|bat/});
+  r("getup",/\bgetup\b/,"S A ~G ~Q",C);
+  r("thruster",/\bthruster\b|\bwall ball\b|\bsquat (to|and|into) (overhead |shoulder )?press\b|\bcluster\b/,"Q G S.f ~t",C);
+  r("cleanpress",/\bclean (to|and|into) (push |overhead |shoulder )?(press|jerk)\b|\bdevil press\b|\bman ?maker\b/,"G Q S.f ~H ~T ~t",C);
+  r("burpee",/\bburpee\b/,"A C ~Q",C,{plyo:1});
+  r("highpull",/\bhigh pull\b|\b(clean|snatch) pull\b/,"T G B.m L ~H",C);
+  r("snatchdl",/\b(snatch|clean)( grip)? (deadlift)\b/,"G H L ~B.m ~Q",C);
+  r("jumpshrug",/\b(clean|snatch|jump) shrug\b/,"T.u",I);
+  r("jerk",/\bjerk\b|\bpush press\b|\brack delivery\b/,"S.fs ~t ~Q",C);
+  r("snatchbal",/\bsnatch balance\b|\boverhead (kettlebell |dumbbell |barbell |single arm )*squat\b|\bjerk balance\b/,"Q G ~S",C);
+  r("snatch",/\bsnatch\b/,"G H Q ~T ~S",C,{not:/deadlift/});
+  r("clean",/\bclean\b(?!.*\bsquat\b)/,"G H Q ~T.u ~L",C);
+  // strongman, carries, throws
+  r("carrysuit",/\b(suitcase|single arm|offset) (\w+ )?(carry|walk|farmer)\b/,"A.o F.g ~T",C);
+  r("carryoh",/\b(overhead|waiter|rack|front rack|bottom up) (\w+ )?(carry|walk)\b/,"S A",C);
+  r("yoke",/\byoke\b/,"Q G ~T ~A",C);
+  r("carry",/\bcarry\b|\bfarmer\b|\bcarries\b/,"F.fg ~T ~A",C);
+  r("sledback",/\b(backward|reverse) (sled )?(sled|drag|pull|walk)\b|\bsled (backward|reverse) (drag|walk|pull)\b/,"Q ~V",C,{not:/fly|treadmill|triceps/});
+  r("sledpush",/\bsled (push|drag|sprint|march)\b|\bprowler\b|\bforward drag\b|\bbear crawl sled\b|\bconan wheel\b/,"Q G ~V ~H",C);
+  r("sledpull",/\bsled (pull|row|rope pull)\b/,"B.lm ~b ~H",C);
+  r("tire",/\btire\b/,"G H Q ~L ~B",C);
+  r("stone",/\b(atlas|stone|sandbag|keg)\b(?!.*\b(row|squat|lunge|curl|press|carry|deadlift)\b)/,"G H L ~Q ~B ~F",C);
+  r("rope",/\bbattle rope\b|\brope (wave|slam)\b/,"S ~A ~F",C);
+  r("sledge",/\bsledge ?hammer\b/,"A.o ~B.l ~S",C,{plyo:1});
+  r("rotthrow",/\b(rotational|rotation|side|rainbow|twisting) (\w+ )*(throw|toss|slam)\b|\bmedicine ball (full )?twist\b/,"A.o ~S",C,{plyo:1});
+  r("chestthrow",/\bchest (press )?(pass|push|throw|slam|toss)\b|\bheavy bag thrust\b|\breturn push\b|\bbench (press )?throw\b/,"C.m ~t ~S.f",C,{plyo:1});
+  r("scoop",/\b(scoop|backward|granny|underhand) (\w+ )*(throw|toss)\b/,"G S.f ~H ~Q",C,{plyo:1});
+  r("throw",/\b(slam|throw|toss)\b/,"A B.l ~S",C,{plyo:1});
+  r("crawl",/\bbear crawl\b|\binchworm\b|\bcrab walk\b|\bbear plank\b|\bspider crawl\b/,"A S ~Q",C);
+  r("climber",/\bmountain climber\b/,"A ~Q",C);
+  // jumps & sprints
+  r("jumprope",/\bjump rope\b|\bpogo\b|\bankle hop\b|\bcalf (jump|hop)\b/,"V.g",I,{plyo:1});
+  r("sprint",/\bsprint\b|\bacceleration\b|\bclaw series\b|\bstart technique\b|\bpower stair\b/,"H G.x ~Q ~V",C,{plyo:1});
+  r("latjump",/\b(skater|lateral|side) (\w+ )*(jump|hop|bound|leap|shuffle|push off)\b|\blateral (bound|shuffle)\b|\bcarioca\b|\bskater\b/,"G.d Q ~V",C,{plyo:1,not:/squat|raise/});
+  r("jump",/\b(jump|jumping|hop|bound|leap|plyometric|depth drop|skip|box skip)\b/,"Q G.x ~V",C,{plyo:1,not:/pullup|pushup|shrug|calf|press/});
+  // hips: abductors & adductors
+  r("adductor",/\b(adduct\w*|copenhagen|inner thigh|groin)\b|\b(ball|thigh|knee) squeeze\b/,"Q.t",I);
+  r("abductor",/\b(abduct\w*|clamshell|fire hydrant|monster walk|outer thigh|hip hike|side step|hip drop|gluteus medius|glute med)\b|\b(band|lateral band|x) (side |lateral )?walk\b|\b(side|lateral|side lying|standing side) (lying )?(leg|hip) (raise|lift)\b/,"G.d",I);
+  r("buttkick",/\bbutt kick(er)?\b/,"H ~V",C);
+  // glutes
+  r("glutekick",/\b(glute|donkey|hip|leg|quadruped|ankle|smith|cable|band|machine|butt|rear leg|straight leg|hamstring) (\w+ ){0,2}kickback\b|\bdonkey kick\b|\bkickback (machine|glute)\b|\brear leg raise\b|\bquadruped hip extension\b|\bgluteator\b|\bglute (machine|drive kick)\b|\bleg lift\b(?=$)|\bhip extension\b/,"G",I,{not:/triceps|lying leg lift/});
+  r("pullthrough",/\bpullthrough\b/,"G.x H.o ~L",C,{not:/plank/});
+  r("bridge",/\b(hip thrust|glute drive|frog pump|kas glute|hip bridge|hip lift|glute bridge|glute pushup|butt lift)\b|\bbridge\b/,"G.x ~H",C,{not:/side|neck|triceps|crunch|raise/});
+  // lower back & hinges
+  r("jeffcurl",/\bjefferson curl\b/,"L H",C);
+  r("revhyper",/\breverse hyperextension\b/,"G.x L ~H",C);
+  r("hyperglute",/\b(glute|hamstring) (focused |focus |biased )?(hyperextension|back extension)\b/,"G.x H ~L",C);
+  r("birddog",/\bbirddog\b/,"L A ~G",I);
+  r("hyper",/\b(hyperextension|back extension|superman|roman chair|lower back|swimmer hold)\b/,"L ~G ~H",I,{not:/situp|crunch|leg raise|knee raise/});
+  r("gm",/\bgoodmorning\b|\bwaiter bow\b/,"H.o G.x ~L",C);
+  r("rackpull",/\brack pull\b|\bblock pull\b/,"L B.m ~G ~H ~T",C);
+  r("rdl",/\b(romanian|stiff leg|straight leg|single leg|b stance|staggered|kickstand|deficit romanian) (\w+ ){0,3}deadlift\b|\bdeadlift (single leg|stiff leg|romanian)\b|\bhip hinge\b|\bsingle leg hinge\b|\bstiff leg\b/,"G.x H.o ~L",C,{not:/curl|bridge/});
+  r("sumodl",/\bsumo (\w+ )*deadlift\b/,"G ~Q ~H ~L",C);
+  r("trapdl",/\b(trap|hex) bar\b(?!.*\b(row|shrug|press|carry|squat|jump)\b)|\b(car|rickshaw|leverage|machine) deadlift\b/,"Q G ~H ~L ~T",C);
+  r("suitdl",/\bsuitcase deadlift\b|\bsingle arm (side )?deadlift\b|\bside deadlift\b/,"G H A.o ~L ~F.g",C);
+  r("deadlift",/\bdeadlift\b/,"G H L ~B.m ~Q",C);
+  // hamstring curls
+  r("revnordic",/\breverse nordic\b/,"Q.r",I);
+  r("legcurl",/\b(leg|hamstring|nordic|hip lift) (\w+ ){0,2}curl\b|\bnordic\b|\bglute hamstring\b|\bglute ham\b|\bhamstring (slide|walkout|bridge|curl machine|raise|machine|fallout)\b|\brazor curl\b|\b(ball|slider|towel) (leg|hamstring) curl\b|\bprone manual hamstring\b|\bplatform hamstring\b/,"H.i",I);
+  // calves
+  r("tib",/\btibialis\b|\btib (bar )?(raise|curl)\b|\btoe raise\b|\breverse calf\b/,"V",I);
+  r("calfseat",/\b(seated|bent knee|sitting) (\w+ ){0,3}(calf|heel)\b|\bcalf raise seated\b|\bsoleus\b/,"V.s",I);
+  r("calf",/\bcalf\b|\bheel raise\b|\btip toe\b|\bgastroc\w*\b/,"V.g",I,{not:/shrug/});
+  // quads
+  r("legext",/\b(leg|knee|quad) extension\b|\bterminal knee\b/,"Q",I);
+  r("sissy",/\bsissy\b/,"Q.r ~G",C);
+  r("hipflex",/\bhip (flexion|flexor)\b|\bpsoas\b|\bstanding knee (raise|drive|lift)\b|\bstanding (leg|knee) raise\b|\bknee drive\b/,"Q.r ~A.l",I);
+  r("wallsit",/\bwall sit\b|\bwall squat\b/,"Q ~G",I);
+  // combinations of a leg move and an arm move are handled by read()
+  r("legpress",/\bleg press\b/,"Q G",C);
+  r("lunget",/\blunge (\w+ )*(twist|rotation)\b/,"A.o Q G",C);
+  r("latlunge",/\b(lateral|side|curtsy) (\w+ )*lunge\b/,"G.d Q.t",C);
+  r("cossack",/\bcossack\b/,"Q.t G",C);
+  r("lunge",/\b(lunge|split squat|bulgarian|stepup|step up|stepdown|pistol|skater squat|shrimp squat)\b|\bknee drive stepup\b/,"Q G",C);
+  r("frontsq",/\b(front|hack|cyclist|heel elevated|pendulum|frankenstein|v) (\w+ ){0,3}squat\b|\bsquat (heel elevated)\b/,"Q ~G",C,{not:/leg press/});
+  r("sumosq",/\b(sumo|plie|wide stance) (\w+ ){0,3}squat\b/,"G Q.t",C);
+  r("squat",/\bsquat\b/,"Q G",C,{not:/thrust jump/});
+  // forearms
+  r("wristext",/\b(wrist extension|reverse wrist|wrist curl reverse|palm down \w*\s?wrist|finger extension)\b|\bpalm down\b.*\bwrist\b/,"F.e",I);
+  r("hang",/\bdeadhang\b|\b(bar|towel|passive|active|flexed arm) hang\b/,"F.g ~B.l",I);
+  r("wrist",/\b(wrist|forearm|finger|gripper|pinch|grip (crush|squeeze|hold|train\w*|strength)|hand squeeze|pronation|supination|ulnar|radial)\b|\bplate (pinch|hold)\b|^grip\b/,"F.fg",I,{not:/stretch|plank/});
+  // lateral & rear shoulders
+  r("lowtrap",/\b(ytw|y raise|t raise|i raise|prone y|prone t|prone i|trap raise|trap 3|lower trap|ywt|ytwl|tyi|y t w)\b/,"B.w ~S.r",I);
+  r("reardelt",/\b(rear|posterior) (delt|shoulder|lateral|raise|fly)\b|\breverse (\w+ ){0,2}(fly|pecdeck|crossover|butterfly)\b|\bface pull\b|\bpullapart\b|\bbent over (\w+ ){0,4}(lateral|raise|fly)\b|\bback fly\b|\bpowell raise\b|\bw raise\b|\brear (\w+ ){0,2}(raise|fly)\b/,"S.r ~B.m",I);
+  r("latraise",/\b(lateral|side) (\w+ ){0,3}raise\b|\braise lateral\b|\bside lateral\b|\bside delt\b|\blateral delt\b|\bmiddle delt\b|\blat raise\b|\bscaption\b|\blu raise\b|\bdelt raise\b|\bpower partial\b|\bcrucifix\b|\begyptian\b|\blateral (machine|fly)\b|^lateral$/,"S.s",I,{not:/leg|hip|knee|front delt/});
+  r("frontraise",/\b(front|plate) (\w+ ){0,4}raise\b|\bfront delt\b|\bsteering wheel\b|\b(bus|car) driver\b|\banterior delt\b|\bshoulder raise\b|\b(dumbbell|barbell|cable|plate|kettlebell|straight) raise\b/,"S.f",I,{not:/leg|calf|knee/});
+  r("armcircle",/\barm circle\b/,"S",I);
+  r("shext",/\bshoulder extension\b/,"B.l",I);
+  r("cuff",/\b(external|internal) rotation\b|\brotator cuff\b/,"S.r",I,{not:/hip/});
+  r("upright",/\bupright (\w+ )*row\b|\brow upright\b/,"S.s ~T.u",C);
+  r("cuban",/\bcuban\b/,"S ~T",C);
+  // traps
+  r("midshrug",/\b(incline|chest supported|prone|silverback|horizontal|middle back|seal|kelso) (\w+ ){0,3}shrug\b|\bkelso\b/,"B.m ~T",I);
+  r("scappull",/\bscap\w* (pullup|pulldown|pull)\b/,"B.lw",I);
+  r("scappush",/\bscap\w* pushup\b|\bserratus\b/,"C ~S",I);
+  r("shrug",/\bshrug\b/,"T.u",I);
+  // oblique & core (before generic presses and raises)
+  r("pallof",/\bpallof\b|\banti rotation\b/,"A.o",I);
+  r("bentpress",/\bbent press\b/,"S A.o",C);
+  r("bicycle",/\bbicycle\b|\b(cross body|elbow to knee|knee to elbow) (\w+ )?crunch\b|\belbow to knee\b|\bair bicycle\b/,"A.uo",I);
+  r("oblique",/\b(oblique|russian twist|twist|woodchop|windmill|heel touch|windshield|landmine 180|torso rotation|trunk rotation|rainbow|teapot|spell caster|judo flip|cable lift|halo chop|figure 8|side jackknife|starfish)\b|\bside (\w+ ){0,3}(plank|bend|crunch|bridge|situp|dip)\b|\b(landmine|cable|band|seated|standing|core|plank|torso) (\w+ )?rotation\b|\bplank (\w+ ){0,2}(dip|twist|rotation)\b|\bhip dip\b|\bstar plank\b|\bspiderman plank\b/,"A.o",I,{not:/curl|press|fly|incline (inner|twist)/});
+  r("lowerabs",/\b(leg|knee|hip) (\w+ )?(raise|lower|lowering|lift|drop|tuck|pull in)\b|\breverse crunch\b|\btoe to bar\b|\bknee to (elbow|chest)\b|\b(flutter|scissor) kick\b|\bflutter\b|\bscissor\b|\bbutt up\b|\bbottom up\b(?!.*press)|\bdeadbug\b|\bstomach vacuum\b|\bhanging (pike|leg|knee|crunch)\b|\bpull in\b|\bcaptain chair\b|\bknee tuck\b|\blondon bridge\b/,"A.l",I);
+  r("allabs",/\b(vup|jackknife|hollow|dragon flag|l sit|lsit|plank|rollout|ab wheel|fallout|body saw|stir the pot|walkout|copenhagen|cocoon|tuck crunch|pike|renegade plank|core|bodysaw)\b/,"A.ul",I,{not:/press|pushup/});
+  r("upperabs",/\b(crunch|situp|curl up|curlup|toe touch|ab machine|ab curl|ab|rope crunch|frog situp|otis up|leg up situp)\b/,"A.u",I);
+  // arms
+  r("curlpress",/\bcurl (to|and|into) (\w+ )?press\b/,"b S.fs ~t",C);
+  r("revcurl",/\breverse (\w+ ){0,4}curl\b|\b(zottman|overhand grip|overhand) (\w+ ){0,2}curl\b|\bcurl (reverse|overhand)\b|\bzottman\b/,"b ~F.ef",I);
+  r("hammercurl",/\b(hammer|cross body|neutral grip|rope|pinwheel) (\w+ ){0,3}curl\b|\bcurl hammer\b|\bhammer$/,"b ~F",I);
+  r("preacher",/\b(preacher|spider|concentration|scott|high bench|prone incline) (\w+ ){0,3}curl\b|\bcurl (\w+ )?preacher\b|\bpreacher\b/,"b.s",I);
+  r("longcurl",/\b(incline|bayesian|behind (the )?back|drag) (\w+ ){0,3}curl\b/,"b.l",I);
+  r("curl",/\bcurl\b|\bbiceps\b|\b21s?\b/,"b",I);
+  r("tridip",/\b(bench|triceps|chair|korean|machine|seated|close grip|straight bar) (\w+ ){0,2}dip\b|\bdip (machine|triceps|bench)\b|\bdip\b.*\btriceps\b/,"t ~C ~S.f",C);
+  r("tripush",/\b(diamond|close|close grip|triceps|sphinx|cobra|tiger bend) (\w+ ){0,3}pushup\b|\bpushup (\w+ ){0,2}(close|triceps|diamond)\b|\btiger bend\b/,"t.am ~C ~S.f",C);
+  r("cgbench",/\bclose grip (\w+ ){0,4}(press|bench)\b|\b(jm press|board press|pin press|lockout|close (\w+ )?(dumbbell |bench )press)\b|\bbench press close\b|\breverse triceps bench\b/,"t.am ~C ~S.f",C,{not:/chest/});
+  r("trioh",/\b(overhead|behind neck|french|seated) (\w+ ){0,5}(triceps|extension)\b|\btriceps (\w+ ){0,2}(overhead|behind neck)\b|\bfrench press\b|\boverhead extension\b/,"t.l",I,{not:/leg|back|kickback|dip|pushdown|bent over/});
+  r("skull",/\b(skullcrusher|nose breaker|rolling (\w+ )?extension|pjr|tate press|lying (\w+ ){0,5}(triceps|extension))\b/,"t.l",I,{not:/leg|back/});
+  r("pushdown",/\bpushdown\b|\btriceps pulldown\b/,"t.am",I);
+  r("tri",/\btriceps\b|\bkickback\b|\belbow extension\b|\bbody up\b/,"t",I);
+  // chest
+  r("dipc",/\bdip\b/,"C.m ~t ~S.f",C,{not:/hip/});
+  r("hspu",/\b(handstand|pike|wall walk)\b/,"S.fs ~t",C);
+  r("pushupdecl",/\b(decline|feet elevated|elevated) (\w+ ){0,3}pushup\b|\bpushup (\w+ ){0,2}feet (elevated|exercise ball)\b/,"C.u ~t ~S.f",C);
+  r("pushup",/\bpushup\b|\bdrop push\b/,"C.m ~t ~S.f",C);
+  r("flyinc",/\b(incline|low|low to high|upper chest) (\w+ ){0,4}(fly|crossover)\b/,"C.u ~S.f",I,{not:/high to low/});
+  r("fly",/\b(fly|pecdeck|crossover|butterfly|svend|chest squeeze|plate press|plate squeeze|around the world|iron cross|pec machine|machine pec)\b|\b(hex|squeeze) press\b/,"C.m",I);
+  r("pullover",/\bpullover\b/,"B.l ~C ~t.l",I);
+  // rows
+  r("renegade",/\brenegade\b/,"B.lm A ~b",C);
+  r("row",/\brow\b|\browing\b|\bbench pull\b|\blow pull\b/,"B.lm ~b",C);
+  // overhead pressing
+  r("landpress",/\b(landmine|jammer|angled|viking) (\w+ ){0,3}(press|jammer)\b|\bjammer\b|\blandmine press\b/,"S.f ~C.u ~t",C);
+  r("inclpress",/\b(incline|low incline|upper chest|reverse grip|underhand) (\w+ ){0,6}(press|bench)\b|\b(bench press|press) (incline|reverse grip)\b/,"C.u ~S.f ~t",C);
+  r("floorpressdb",/\b(dumbbell|kettlebell)\b.*\bfloor press\b|\bfloor press\b.*\b(dumbbell|kettlebell)\b/,"C.m ~t ~S.f",C);
+  r("floorpress",/\bfloor press\b/,"t ~C ~S.f",C);
+  r("ohp",/\b(overhead|shoulder|military|arnold|z|viking|strict|standing|seesaw|see saw|bradford|behind neck|log|para|bottom up|circus|scott|axle|kneeling|anti gravity|rocky|high incline|w) (\w+ ){0,5}(press|bell|lift)\b|\b(shoulder|overhead) (machine|push)\b|\bpress (overhead|shoulder|behind neck)\b|\bseated (\w+ ){0,3}press\b|\bpress seated\b|\bpress standing\b|\b(military|arnold|bradford|seesaw)\b|\bhalo\b|\bpirate ship\b|\bkettlebell press\b/,"S.fs ~t",C,{not:/bench press|chest|leg|calf|tricep/});
+  // chest pressing
+  r("bench",/\b(bench|chest|decline|flat|guillotine|neck|larsen|spoto|machine|cable|chain|hammer strength|iso lateral|converging|dumbbell|barbell|band|smith|single arm|lying) (\w+ ){0,4}(press|push)\b|\bbench\b|\bpress\b/,"C.m ~t ~S.f",C);
+  // back
+  r("muscleup",/\bmuscleup\b/,"B.l ~C ~t ~b",C);
+  r("straightarm",/\b(straight arm|stiff arm|lat prayer|lat pushdown|arm extension)\b|\blat prayer\b/,"B.l",I);
+  r("pullup",/\b(pullup|chinup|chin|rope climb|lat hang)\b/,"B.lm ~b",C,{not:/chin tuck/});
+  r("pulldown",/\bpulldown\b|\blat (machine|pull)\b/,"B.l ~b",C);
+  r("latpull",/\blat\b/,"B.l",C);
+  r("ext",/\bextension\b/,"t",I,{not:/leg|knee|hip|back|ankle|thoracic|shoulder/});
+  // if only a muscle is named
+  r("w-chest",/\b(chest|pec)\b/,"C","",{word:1}); r("w-shoulder",/\b(shoulder|delt)\b/,"S","",{word:1}); r("w-trap",/\btrap\b/,"T","",{word:1});
+  r("w-glute",/\b(glute|butt|booty)\b/,"G","",{word:1}); r("w-ham",/\bhamstring\b/,"H","",{word:1}); r("w-quad",/\bquad\b/,"Q","",{word:1}); r("w-back",/\bback\b/,"B","",{word:1});
+
+  const EQR=[["smith",/\bsmith\b/],["cable",/\b(cable|pulley|crossover|pushdown|pallof)\b/],["band",/\bband\b/],["mb",/\bmedicine ball\b|\bwall ball\b/],["kb",/\bkettlebell\b/],["db",/\bdumbbell\b|\bgoblet\b|\barnold\b|\bhammer curl\b/],
+    ["other",/\b(sled|prowler|tire|sandbag|atlas|stone|keg|yoke|battle rope|sledge ?hammer|exercise ball|suspended|ring|ab wheel|plate|slider)\b/],["mach",/\b(machine|pecdeck|leverage|hammer strength|leg press|hack squat|pendulum|pulldown|leg extension|leg curl|iso lateral|plate loaded|assisted)\b/],["bb",/\b(barbell|ez bar|trap bar|hex bar|landmine|tbar|axle|bench press|deadlift|clean|snatch|jerk|goodmorning|skullcrusher|safety bar)\b/],
+    ["bw",/\b(bodyweight|pushup|pullup|chinup|dip|plank|situp|crunch|muscleup|burpee|pistol|handstand|hanging|leg raise|knee raise|superman|birddog|deadbug|jump|hop|nordic|wall sit|hollow|bridge|climber|crawl|lunge|vup|flutter kick)\b/]];
+  function equip(n){ const e=EQR.find(([,re])=>re.test(n)); return e?e[0]:""; }
+  const find=n=>R.find(x=>x.re.test(n)&&!(x.not&&x.not.test(n)));
+  const JOINER=/ (?:to|and|into|plus) /;
+  const PLACE=/^((the |a |flat |low |high )?(bench|bar|chin|head|box|floor|chest|neck|knee|side|wall|hip|forehead|nose|failure))$/;   // "squat to bench" isn't a bench press
+  const SOLO=new Set(["thruster","cleanpress","curlpress","cardio","stretch","lunget","rdl"]);
+  function read(name,pre){ const n=pre||norm(name); if(!n) return null; const f=find(n); if(!f) return null;
+    const out={id:f.id,hits:hits(f.h),mech:f.m,eq:f.cardio?"cardio":equip(n),plyo:!!f.plyo,cardio:!!f.cardio,none:!!f.none,word:!!f.word,n};
+    // "lunge to curl", "deadlift and row": count both halves
+    if(!SOLO.has(f.id)&&JOINER.test(n)){ const parts=n.split(JOINER); const fs=parts.map((p,i)=>{ if(PLACE.test(p)) return null; const q=/^(overhead |shoulder )?press$/.test(p)&&i?"overhead press":p; const y=find(q); return y&&!y.word&&!y.cardio&&!y.none?y:null; });
+      if(fs.every(Boolean)&&new Set(fs.map(x=>x.id)).size===fs.length){ const h={}; fs.forEach(x=>{ for(const [g,v] of Object.entries(hits(x.h))){ const c=h[g]||(h[g]={role:v.role,regions:[]}); if(v.role==="main") c.role="main"; v.regions.forEach(q=>{ if(!c.regions.includes(q)) c.regions.push(q); }); } }); out.hits=h; out.id=fs.map(x=>x.id).join("+"); out.mech="C"; } }
+    return out; }
+  // plain gym names → the library exercise people mean by them
+  const ALIAS={};
+  `Barbell Squat=squat,back squat,bb squat,weighted squat,barbell back squat
+Barbell Bench Press=bench,bench press,flat bench,flat bench press,flat barbell bench press,bb bench
+Barbell Incline Bench Press=incline bench,incline bench press,incline barbell press
+Barbell Decline Bench Press=decline bench,decline bench press
+Dumbbell Bench Press=dumbbell press,flat dumbbell press,dumbbell chest press,flat dumbbell bench press,dumbbell flat bench
+Dumbbell Incline Bench Press=incline dumbbell press,incline dumbbell bench,dumbbell incline press
+Barbell Deadlift=deadlift,conventional deadlift,regular deadlift
+Barbell Sumo Deadlift=sumo deadlift
+Barbell Romanian Deadlift=romanian deadlift
+Barbell Stiff Leg Deadlifts=stiff leg deadlift
+Single Legged Romanian Deadlifts=single leg romanian deadlift
+Barbell Overhead Press=overhead press,military press,barbell shoulder press,standing military press,strict press,barbell military press,barbell strict press,standing barbell press,shoulder press barbell
+Dumbbell Seated Overhead Press=seated dumbbell press,seated dumbbell shoulder press,dumbbell shoulder press,shoulder press,dumbbell overhead press
+Machine Pulldown=lat pulldown,pulldown,lat pulldown machine,cable lat pulldown,machine lat pulldown
+Machine Seated Cable Row=seated row,seated cable row,cable row,cable seated row
+Barbell Bent Over Row=barbell row,bent over row
+Dumbbell Row Unilateral=dumbbell row,single arm dumbbell row,single arm row,one arm row
+Machine Leg Press=leg press,leg press machine
+Machine Leg Extension=leg extension,leg extension machine
+Machine Hamstring Curl=leg curl,lying leg curl,hamstring curl,lying hamstring curl,leg curl machine,machine leg curl,machine lying leg curl
+Seated Leg Curl=seated hamstring curl,seated leg curl machine
+Barbell Hip Thrust=hip thrust
+Machine Standing Calf Raises=standing calf raise,standing calf raise machine,calf raise machine
+Machine Seated Calf Raises=seated calf raise,seated calf raise machine
+Machine Horizontal Leg Press Calf Raise=calf press,leg press calf raise,calf press leg press machine
+Dumbbell Curl=biceps curl,curl,dumbbell biceps curl,dumbbell alternating biceps curl,alternating dumbbell curl,alternating biceps curl,standing dumbbell curl
+Dumbbell Hammer Curl=hammer curl,alternating hammer curl
+Dumbbell Lateral Raise=lateral raise,side raise,side lateral raise,lat raise,dumbbell side raise,dumbbell side lateral raise,standing lateral raise
+Dumbbell Front Raise=front raise
+Cable Rope Face Pulls=face pull,cable face pull,rope face pull
+Cable Rope Pushdown=triceps pushdown,pushdown,rope pushdown,triceps rope pushdown,cable triceps pushdown,cable pushdown,triceps pulldown
+Cable Rope Overhead Tricep Extension=overhead cable extension,overhead cable triceps extension,overhead rope extension,cable overhead extension,cable overhead triceps extension
+Dumbbell Seated Overhead Tricep Extension=overhead triceps extension,overhead extension,triceps extension,dumbbell overhead triceps extension,french press
+Barbell Skullcrusher=skullcrusher,ez bar skullcrusher
+Barbell Close Grip Bench Press=close grip bench,close grip bench press
+Dumbbell Shrug=shrug
+Machine Pec Fly=pecdeck,pec fly,chest fly machine,machine fly,machine chest fly,pecdeck fly,pecdeck machine,pec fly machine,butterfly machine
+Dumbbell Chest Fly=chest fly,dumbbell fly,flat dumbbell fly,fly
+Cable Pec Fly=cable fly,cable crossover,cable chest fly,crossover
+Dumbbell Incline Chest Flys=incline fly,incline dumbbell fly
+Machine Chest Press=chest press,chest press machine,seated chest press
+Dumbbell Goblet Squat=goblet squat
+Dumbbell Bulgarian Split Squat=bulgarian,bulgarians,dumbbell bulgarian
+Dumbbell Seated Rear Delt Fly=rear delt fly,reverse fly,dumbbell rear delt fly,rear delt raise,bent over rear delt fly
+Kettlebell Swing=swing
+Cable Rope Kneeling Crunch=cable crunch,rope crunch,kneeling cable crunch
+Barbell Upright Row=upright row
+Barbell Front Squat Olympic=front squat
+Barbell Curl=ez bar curl,standing barbell curl
+Barbell Reverse Curl=reverse curl
+Kettlebell Farmers Carry=farmer walk,farmer carry
+Cable Pallof Press=pallof press
+Cable Pull Through=pullthrough,pull through
+Bodyweight Russian Twist=russian twist
+Machine Back Extension=back extension machine
+Dumbbell Wrist Curl=wrist curl
+Cable Wood Chopper=woodchop
+Rowing Machine=rower,rowing,row machine cardio,erg
+Stationary Bike=bike,exercise bike,indoor cycling,cycling machine
+Elliptical=elliptical machine,elliptical trainer,cross trainer
+Outdoor Run=run,running
+Outdoor Walk=walk,walking
+Treadmill Run=treadmill,running treadmill
+Incline Treadmill Walk=incline walk,treadmill incline walk,incline treadmill`.split("\n").forEach(l=>{ const [to,from]=l.split("="); from.split(",").forEach(f=>{ ALIAS[f]=to; }); });
+  let AK=null;
+  const alias=n=>{ if(!AK){ AK=new Map(); for(const k in ALIAS) AK.set(key(norm(k,true)),ALIAS[k]); } return AK.get(key(n))||null; };
+  return {norm,key,read,learn,hits,alias,FILL,GC,RC};
+})();
+/* more exercises: names, equipment and level from the public-domain Free Exercise DB plus everyday gym variations written for Jim.
+   name|equipment|level|type (C compound, I isolation, p plyo)|muscles (see EXB.hits; * = cardio) */
+const MORE_RAW=`Hack Squat Machine|mach|B|C|Q ~G
+Pendulum Squat|mach|I|C|Q ~G
+Machine V-Squat|mach|B|C|Q ~G
+Smith Machine Hack Squat|smith|I|C|Q ~G
+Heel-Elevated Goblet Squat|db|B|C|Q ~G
+Dumbbell Sumo Squat|db|B|C|G Q.t
+Kettlebell Sumo Squat|kb|B|C|G Q.t
+Barbell Pause Squat|bb|I|C|Q G
+Barbell Tempo Squat|bb|I|C|Q G
+Safety Bar Squat|bb|I|C|Q G
+Anderson Squat|bb|A|C|Q G
+Landmine Squat|bb|B|C|Q G
+Landmine Goblet Squat|bb|B|C|Q G
+Landmine Hack Squat|bb|I|C|Q ~G
+Cyclist Squat|db|I|C|Q ~G
+Cossack Squat|bw|I|C|Q.t G
+Pistol Squat|bw|A|C|Q G
+Shrimp Squat|bw|A|C|Q G
+Box Pistol Squat|bw|I|C|Q G
+Wall Sit|bw|B|I|Q ~G
+Reverse Nordic Curl|bw|I|I|Q.r
+Dumbbell Front Squat|db|B|C|Q ~G
+Dumbbell Box Squat|db|B|C|Q G
+Single-Leg Leg Press|mach|B|C|Q G
+Wide-Stance Leg Press|mach|B|C|G Q.t ~H
+High-Foot Leg Press|mach|B|C|G H ~Q
+Barbell Bulgarian Split Squat|bb|I|C|Q G
+Kettlebell Bulgarian Split Squat|kb|I|C|Q G
+Smith Machine Bulgarian Split Squat|smith|I|C|Q G
+Cable Bulgarian Split Squat|cable|I|C|Q G
+Front-Foot-Elevated Split Squat|db|I|C|Q G
+Barbell Split Squat|bb|I|C|Q G
+Dumbbell Walking Lunge|db|B|C|Q G
+Kettlebell Walking Lunge|kb|B|C|Q G
+Dumbbell Reverse Lunge|db|B|C|Q G
+Barbell Reverse Lunge|bb|I|C|Q G
+Smith Machine Reverse Lunge|smith|B|C|Q G
+Smith Machine Lunge|smith|B|C|Q G
+Cable Reverse Lunge|cable|B|C|Q G
+Deficit Reverse Lunge|db|I|C|Q G
+Dumbbell Lateral Lunge|db|B|C|G.d Q.t
+Bodyweight Lateral Lunge|bw|B|C|G.d Q.t
+Barbell Lateral Lunge|bb|I|C|G.d Q.t
+Dumbbell Curtsy Lunge|db|B|C|G.d Q.t
+Bodyweight Curtsy Lunge|bw|B|C|G.d Q.t
+Landmine Reverse Lunge|bb|I|C|Q G
+Bodyweight Step-Up|bw|B|C|Q G
+Lateral Step-Up|bw|B|C|G.d Q
+Step-Down|bw|B|C|Q ~G
+Poliquin Step-Up|db|I|C|Q ~G
+Terminal Knee Extension|band|B|I|Q
+Hip Adduction (Ball Squeeze)|other|B|I|Q.t
+Copenhagen Plank|bw|I|I|Q.t ~A.o
+Side-Lying Hip Adduction|bw|B|I|Q.t
+Side-Lying Hip Abduction|bw|B|I|G.d
+Clamshell|bw|B|I|G.d
+Band Clamshell|band|B|I|G.d
+Fire Hydrant|bw|B|I|G.d
+Band Lateral Walk|band|B|I|G.d
+Band Standing Hip Abduction|band|B|I|G.d
+Band Seated Hip Abduction|band|B|I|G.d
+Hip Hike|bw|B|I|G.d
+Donkey Kick|bw|B|I|G
+Cable Donkey Kick|cable|B|I|G
+Glute Kickback Machine|mach|B|I|G
+Cable Glute Kickback|cable|B|I|G
+Hip Thrust Machine|mach|B|C|G.x ~H
+Smith Machine Hip Thrust|smith|B|C|G.x ~H
+Single-Leg Hip Thrust|bw|I|C|G.x ~H
+Dumbbell Single-Leg Hip Thrust|db|I|C|G.x ~H
+B-Stance Hip Thrust|bb|I|C|G.x ~H
+Band Hip Thrust|band|B|C|G.x ~H
+Barbell KAS Glute Bridge|bb|I|C|G.x ~H
+Frog Pump|bw|B|C|G.x ~H
+Dumbbell Frog Pump|db|B|C|G.x ~H
+Band Glute Bridge|band|B|C|G.x ~H
+Marching Glute Bridge|bw|B|C|G.x ~H
+Barbell B-Stance Romanian Deadlift|bb|I|C|G.x H.o ~L
+Dumbbell B-Stance Romanian Deadlift|db|I|C|G.x H.o ~L
+Dumbbell Single-Leg Romanian Deadlift|db|I|C|G.x H.o ~L
+Barbell Single-Leg Romanian Deadlift|bb|A|C|G.x H.o ~L
+Landmine Romanian Deadlift|bb|B|C|G.x H.o ~L
+Landmine Single-Leg Romanian Deadlift|bb|I|C|G.x H.o ~L
+Cable Romanian Deadlift|cable|B|C|G.x H.o ~L
+Kettlebell Romanian Deadlift|kb|B|C|G.x H.o ~L
+Trap Bar Romanian Deadlift|bb|I|C|G.x H.o ~L
+Snatch-Grip Romanian Deadlift|bb|A|C|G.x H.o ~L
+Dumbbell Deadlift|db|B|C|G H L ~B.m ~Q
+Dumbbell Sumo Deadlift|db|B|C|G ~Q ~H ~L
+Kettlebell Sumo Deadlift|kb|B|C|G ~Q ~H ~L
+Smith Machine Deadlift|smith|B|C|G H L ~B.m ~Q
+Block Pull|bb|I|C|L B.m ~G ~H ~T
+Paused Deadlift|bb|A|C|G H L ~B.m ~Q
+Snatch-Grip Deadlift|bb|A|C|G H L ~B.m ~Q
+Jefferson Curl|bb|A|C|L H
+Dumbbell Good Morning|db|B|C|H.o G.x ~L
+Smith Machine Good Morning|smith|I|C|H.o G.x ~L
+Glute-Focused Back Extension|mach|B|C|G.x H ~L
+Weighted Back Extension|mach|I|I|L ~G ~H
+Single-Leg Back Extension|mach|A|I|L H ~G
+Bird Dog|bw|B|I|L A ~G
+Slider Leg Curl|other|I|I|H ~G
+Single-Leg Seated Leg Curl|mach|B|I|H.i
+Single-Leg Lying Leg Curl|mach|B|I|H.i
+Standing Single-Leg Leg Curl|mach|B|I|H.i
+Hamstring Walkout|bw|I|I|H ~G
+Assisted Nordic Curl|band|I|I|H.i
+Tibialis Raise|bw|B|I|V
+Single-Leg Calf Raise|bw|B|I|V.g
+Single-Leg Leg Press Calf Raise|mach|B|I|V.g
+Smith Machine Single-Leg Calf Raise|smith|I|I|V.g
+Landmine Calf Raise|bb|B|I|V.g
+Hack Squat Machine Calf Raise|mach|B|I|V.g
+Bent-Knee Calf Raise|bw|B|I|V.s
+Barbell Paused Bench Press|bb|I|C|C.m ~t ~S.f
+Spoto Press|bb|A|C|C.m ~t ~S.f
+Barbell Decline Bench Press|bb|I|C|C.m ~t ~S.f
+Smith Machine Floor Press|smith|B|C|t ~C ~S.f
+Smith Machine Reverse-Grip Bench Press|smith|I|C|C.u ~S.f ~t
+Barbell Reverse-Grip Bench Press|bb|A|C|C.u ~S.f ~t
+Dumbbell Hex Press|db|B|I|C ~t
+Incline Dumbbell Hex Press|db|B|I|C.u ~t
+Low-Incline Dumbbell Press|db|B|C|C.u ~S.f ~t
+Alternating Dumbbell Bench Press|db|I|C|C.m ~t ~S.f
+Dumbbell Around the World|db|I|I|C ~S
+Machine Incline Chest Press|mach|B|C|C.u ~S.f ~t
+Machine Decline Chest Press|mach|B|C|C.m ~t ~S.f
+Iso-Lateral Chest Press|mach|B|C|C.m ~t ~S.f
+Iso-Lateral Incline Chest Press|mach|B|C|C.u ~S.f ~t
+Single-Arm Machine Chest Press|mach|B|C|C.m ~t ~S.f
+Cable Single-Arm Chest Press|cable|B|C|C.m ~t ~S.f
+Cable Incline Bench Press|cable|I|C|C.u ~S.f ~t
+Low-to-High Cable Fly|cable|B|I|C.u ~S.f
+High-to-Low Cable Fly|cable|B|I|C.m
+Single-Arm Cable Fly|cable|B|I|C.m
+Seated Cable Fly|cable|B|I|C.m
+Single-Arm Pec Deck Fly|mach|B|I|C.m
+Landmine Chest Press|bb|B|C|C.u ~S.f ~t
+Landmine Fly|bb|A|I|C ~S.f
+Knee Push-Up|bw|B|C|C.m ~t ~S.f
+Wide Push-Up|bw|B|C|C.m ~t ~S.f
+Archer Push-Up|bw|A|C|C.m ~t ~S.f
+Pseudo Planche Push-Up|bw|A|C|C.m S.f ~t
+Hindu Push-Up|bw|I|C|C S.f ~t
+Weighted Push-Up|other|I|C|C.m ~t ~S.f
+Deficit Push-Up|bw|I|C|C.m ~t ~S.f
+Spiderman Push-Up|bw|I|C|C.m A.o ~t ~S.f
+T Push-Up|bw|I|C|C.m ~A.o ~S ~t
+Ring Push-Up|other|I|C|C.m ~t ~S.f
+Ring Fly|other|A|I|C.m
+Scapular Push-Up|bw|B|I|C ~S
+Weighted Dips|other|I|C|C.m ~t ~S.f
+Assisted Dip Machine|mach|B|C|C.m t ~S.f
+Dumbbell Arnold Press|db|I|C|S.fs ~t
+Dumbbell Standing Shoulder Press|db|B|C|S.fs ~t
+Dumbbell Z Press|db|A|C|S.fs ~t
+Barbell Seated Overhead Press|bb|I|C|S.fs ~t
+Behind-the-Neck Press|bb|A|C|S.fs ~t
+Landmine Press|bb|B|C|S.f ~C.u ~t
+Single-Arm Landmine Press|bb|B|C|S.f ~C.u ~t
+Half-Kneeling Landmine Press|bb|B|C|S.f ~C.u ~t
+Viking Press|bb|I|C|S.f ~C.u ~t
+Iso-Lateral Shoulder Press|mach|B|C|S.fs ~t
+Smith Machine Shoulder Press|smith|B|C|S.fs ~t
+Kettlebell Bottoms-Up Press|kb|A|C|S.fs ~t
+Dumbbell Push Press|db|I|C|S.fs ~t ~Q
+Dumbbell Thruster|db|I|C|Q G S.f ~t
+Barbell Thruster|bb|I|C|Q G S.f ~t
+Wall Ball|mb|I|C|Q G S.f ~t
+Wall Walk|bw|A|C|S.fs ~A ~t
+Handstand Hold|bw|A|C|S ~T ~A
+Pike Push-Up|bw|I|C|S.fs ~t
+Cable Lateral Raise|cable|B|I|S.s
+Behind-the-Back Cable Lateral Raise|cable|B|I|S.s
+Leaning Cable Lateral Raise|cable|I|I|S.s
+Leaning Dumbbell Lateral Raise|db|I|I|S.s
+Dumbbell Seated Lateral Raise|db|B|I|S.s
+Dumbbell Single-Arm Lateral Raise|db|B|I|S.s
+Chest-Supported Lateral Raise|db|B|I|S.s
+Machine Lateral Raise|mach|B|I|S.s
+Lu Raise|db|I|I|S.s ~T.u
+Partial Lateral Raise|db|B|I|S.s
+Cable Y Raise|cable|I|I|S.s B.w
+Incline Y Raise|db|B|I|B.w ~S.r
+Prone Y-T-W Raise|bw|B|I|B.w ~S.r
+Cable Front Raise|cable|B|I|S.f
+Rope Front Raise|cable|B|I|S.f
+Plate Bus Driver|other|B|I|S.f
+Reverse Pec Deck|mach|B|I|S.r ~B.m
+Single-Arm Reverse Pec Deck|mach|B|I|S.r ~B.m
+Reverse Cable Crossover|cable|B|I|S.r ~B.m
+Single-Arm Cable Rear Delt Fly|cable|B|I|S.r ~B.m
+Chest-Supported Rear Delt Fly|db|B|I|S.r ~B.m
+Chest-Supported Rear Delt Row|db|B|I|S.r ~B.m
+Kneeling Face Pull|cable|B|I|S.r ~B.m
+Lying Face Pull|cable|I|I|S.r ~B.m
+Dumbbell Upright Row|db|B|C|S.s ~T.u
+EZ-Bar Upright Row|bb|B|C|S.s ~T.u
+Smith Machine Shrug|smith|B|I|T.u
+Trap Bar Shrug|bb|B|I|T.u
+Overhead Shrug|bb|A|I|T.u
+Chest-Supported Shrug|db|B|I|B.m ~T
+Kelso Shrug|db|I|I|B.m ~T
+Close-Grip Lat Pulldown|mach|B|C|B.l ~b
+Neutral-Grip Lat Pulldown|mach|B|C|B.l ~b
+Reverse-Grip Lat Pulldown|mach|B|C|B.l ~b
+Single-Arm Lat Pulldown|cable|B|C|B.l ~b
+Half-Kneeling Single-Arm Lat Pulldown|cable|B|C|B.l ~b
+Iso-Lateral Lat Pulldown|mach|B|C|B.l ~b
+Band Lat Pulldown|band|B|C|B.l ~b
+Single-Arm Straight-Arm Pulldown|cable|B|I|B.l
+Machine Lat Pullover|mach|B|I|B.l ~C ~t.l
+Cable Lat Pullover|cable|B|I|B.l ~C ~t.l
+Assisted Pull-Up Machine|mach|B|C|B.lm ~b
+Assisted Chin-Up Machine|mach|B|C|B.lm ~b
+Negative Pull-Up|bw|B|C|B.lm ~b
+Neutral-Grip Pull-Up|bw|I|C|B.lm ~b
+Wide-Grip Pull-Up|bw|I|C|B.lm ~b
+Close-Grip Pull-Up|bw|I|C|B.lm ~b
+Commando Pull-Up|bw|I|C|B.lm ~b
+Archer Pull-Up|bw|A|C|B.lm ~b
+L-Sit Pull-Up|bw|A|I|B.lm A.l ~b
+Weighted Chin-Up|other|I|C|B.lm ~b
+Towel Pull-Up|bw|A|C|B.lm F.g ~b
+Ring Row|other|B|C|B.lm ~b
+T-Bar Row|bb|I|C|B.lm ~b
+Chest-Supported T-Bar Row|mach|B|C|B.lm ~b
+Chest-Supported Dumbbell Row|db|B|C|B.lm ~b
+Chest-Supported Machine Row|mach|B|C|B.lm ~b
+Seal Row|bb|I|C|B.lm ~b
+Dumbbell Seal Row|db|I|C|B.lm ~b
+Helms Row|db|I|C|B.lm ~b
+Kroc Row|db|A|C|B.lm ~b
+Dumbbell Single-Arm Row on Bench|db|B|C|B.lm ~b
+Dumbbell Renegade Row|db|A|C|B.lm A ~b
+Iso-Lateral High Row|mach|B|C|B.lm ~b
+Iso-Lateral Low Row|mach|B|C|B.lm ~b
+Iso-Lateral Row|mach|B|C|B.lm ~b
+Machine High Row|mach|B|C|B.lm ~b
+Machine Row|mach|B|C|B.lm ~b
+Wide-Grip Seated Cable Row|cable|B|C|B.m S.r ~b
+Close-Grip Seated Cable Row|cable|B|C|B.lm ~b
+Single-Arm Seated Cable Row|cable|B|C|B.lm ~b
+Kneeling Cable Row|cable|B|C|B.lm ~b
+Yates Row|bb|I|C|B.lm ~b
+Pendlay Row|bb|I|C|B.lm ~b
+Landmine Single-Arm Row|bb|I|C|B.lm ~b
+Dead Hang|bw|B|I|F.g ~B.l
+Towel Hang|bw|I|I|F.g ~B.l
+Flexed-Arm Hang|bw|I|I|B.l b ~F.g
+Cable Biceps Curl|cable|B|I|b
+Cable Rope Hammer Curl|cable|B|I|b ~F
+Cable Bayesian Curl|cable|B|I|b.l
+Cable High Curl|cable|B|I|b
+Machine Preacher Curl|mach|B|I|b.s
+Dumbbell Preacher Curl|db|B|I|b.s
+EZ-Bar Preacher Curl|bb|B|I|b.s
+EZ-Bar Spider Curl|bb|B|I|b.s
+Dumbbell Spider Curl|db|B|I|b.s
+Dumbbell Drag Curl|db|I|I|b.l
+Dumbbell Waiter Curl|db|B|I|b
+Incline Hammer Curl|db|B|I|b ~F
+Seated Hammer Curl|db|B|I|b ~F
+Pinwheel Curl|db|B|I|b ~F
+EZ-Bar Reverse Curl|bb|B|I|b ~F.ef
+Barbell 21s Curl|bb|I|I|b
+Band Curl|band|B|I|b
+Band Hammer Curl|band|B|I|b ~F
+Dumbbell Curl to Press|db|B|C|b S.fs ~t
+Kettlebell Hammer Curl|kb|B|I|b ~F
+TRX Biceps Curl|other|B|I|b
+Triceps Pushdown (Straight Bar)|cable|B|I|t.am
+Single-Arm Triceps Pushdown|cable|B|I|t.am
+Band Triceps Pushdown|band|B|I|t.am
+Cross-Body Cable Triceps Extension|cable|B|I|t
+Katana Triceps Extension|cable|I|I|t.l
+Single-Arm Overhead Cable Triceps Extension|cable|B|I|t.l
+Cable Triceps Kickback|cable|B|I|t
+Band Triceps Kickback|band|B|I|t
+Dumbbell Single-Arm Overhead Triceps Extension|db|B|I|t.l
+Dumbbell Floor Skullcrusher|db|B|I|t.l
+EZ-Bar Overhead Triceps Extension|bb|B|I|t.l
+Incline Skullcrusher|bb|I|I|t.l
+PJR Pullover|db|I|I|t.l
+Seated Dip Machine|mach|B|C|t ~C ~S.f
+Korean Dip|bw|A|C|t ~C ~S.f
+TRX Triceps Extension|other|I|I|t
+Sphinx Push-Up|bw|I|C|t.am ~C ~S.f
+Barbell Reverse Wrist Curl|bb|B|I|F.e
+Behind-the-Back Cable Wrist Curl|cable|B|I|F.fg
+Hand Gripper|other|B|I|F.fg
+Barbell Hold|bb|B|C|F.g ~T
+Radial Deviation|db|B|I|F.fg
+Ulnar Deviation|db|B|I|F.fg
+Dumbbell Farmer's Carry|db|B|C|F.fg ~T ~A
+Trap Bar Farmer's Carry|bb|B|C|F.fg ~T ~A
+Dumbbell Suitcase Carry|db|B|C|A.o F.g ~T
+Kettlebell Suitcase Carry|kb|B|C|A.o F.g ~T
+Dumbbell Overhead Carry|db|I|C|S A
+Kettlebell Overhead Carry|kb|I|C|S A
+Kettlebell Front Rack Carry|kb|B|C|A ~S ~T
+High Plank|bw|B|I|A.ul
+RKC Plank|bw|I|I|A.ul ~G
+Plank Shoulder Taps|bw|B|I|A ~S
+Plank Jacks|bw|B|I|A ~G.d
+Plank Hip Dips|bw|B|I|A.o
+Weighted Plank|other|I|I|A.ul
+Side Plank with Leg Lift|bw|I|I|A.o G.d
+Bear Crawl|bw|B|C|A S ~Q
+Hollow Body Hold|bw|I|I|A.ul
+Hollow Rock|bw|I|I|A.ul
+V-Up|bw|I|I|A.ul
+Single-Leg V-Up|bw|B|I|A.ul
+Dragon Flag|bw|A|I|A.ul
+L-Sit|bw|A|I|A.l ~Q.r ~t
+Toes to Bar|bw|A|I|A.l
+Hanging Oblique Knee Raise|bw|I|I|A.lo
+Captain's Chair Knee Raise|mach|B|I|A.l
+Captain's Chair Leg Raise|mach|I|I|A.l
+Bicycle Crunch|bw|B|I|A.uo
+Windshield Wipers|bw|A|I|A.o ~A.l
+Weighted Decline Sit-Up|other|I|I|A.u
+Decline Sit-Up|bw|B|I|A.u
+Weighted Russian Twist|other|B|I|A.o
+Machine Torso Rotation|mach|B|I|A.o
+Cable Oblique Twist|cable|B|I|A.o
+Cable Low-to-High Wood Chop|cable|B|I|A.o
+Cable High-to-Low Wood Chop|cable|B|I|A.o
+Landmine Rotation|bb|I|I|A.o
+Half-Kneeling Pallof Press|cable|B|I|A.o
+Stir the Pot|other|I|I|A.ul
+Body Saw|other|I|I|A.ul
+TRX Pike|other|I|I|A.ul
+TRX Knee Tuck|other|B|I|A.l
+Medicine Ball Slam|mb|B|Cp|A B.l ~S
+Medicine Ball Rotational Throw|mb|I|Cp|A.o ~S
+Kettlebell Goblet Reverse Lunge|kb|B|C|Q G
+Kettlebell Clean and Press|kb|I|C|G Q S.f ~H ~T ~t
+Kettlebell American Swing|kb|I|C|G H S.f ~L
+Kettlebell Single-Arm Swing|kb|I|C|G H ~L
+Dumbbell Swing|db|B|C|G H ~L
+Dumbbell Snatch|db|I|C|G H Q ~T ~S
+Dumbbell Clean and Press|db|I|C|G Q S.f ~H ~T ~t
+Devil Press|db|A|C|G Q S.f ~H ~T ~t
+Man Maker|db|A|C|S.f B Q ~C ~A
+Dumbbell Lunge to Curl|db|B|C|Q G b
+Dumbbell Squat to Press|db|B|C|Q G S.f ~t
+Broad Jump to Burpee|bw|A|Cp|Q G ~C ~A
+Jumping Lunge|bw|I|Cp|Q G.x ~V
+Squat Jack|bw|B|C|Q G.d ~V
+Lateral Skater Hop|bw|B|Cp|G.d Q ~V
+Single-Leg Hop|bw|I|Cp|Q G.x ~V
+Drop Jump|bw|A|Cp|Q G.x ~V
+Bear Crawl Sled Drag|other|A|C|Q G ~V ~H
+Backward Sled Drag|other|B|C|Q ~V
+Sled Rope Pull|other|I|C|B.lm ~b ~H
+Outdoor Cycling|bw|B||*
+Outdoor Walk|bw|B||*
+Spin Class|cardio|B||*
+Ski Erg|cardio|B||*
+Curved Treadmill Run|cardio|I||*
+Boxing|bw|B||*
+Kickboxing|bw|B||*
+Dance Workout|bw|B||*
+Basketball|bw|B||*
+Soccer|bw|B||*
+Hockey|bw|B||*
+Tennis|bw|B||*
+3/4 Sit-Up|bw|B|I|A.u
+Ab Crunch Machine|mach|I|I|A.u
+Ab Wheel Rollout|other|I|I|A.ul
+Advanced Kettlebell Windmill|kb|I|I|A.o
+Alternate Heel Touchers|bw|B|I|A.o
+Alternate Incline Dumbbell Curl|db|B|I|b.l
+Alternate Leg Diagonal Bound|bw|B|Cp|G.d Q ~V
+Alternating Cable Shoulder Press|cable|B|C|S.fs ~t
+Alternating Deltoid Raise|db|B|I|S.s
+Alternating Floor Press|kb|B|C|C.m ~t
+Alternating Hang Clean|kb|I|C|G H Q ~T.u ~L
+Alternating Kettlebell Press|kb|I|C|S.fs ~t
+Alternating Kettlebell Row|kb|I|C|B.lm ~b
+Alternating Renegade Row|kb|A|C|B.lm A ~b
+Anti-Gravity Press|bb|B|C|S.fs ~t
+Aqua Jogging|bw|B||*
+Around The Worlds|db|I|I|C ~S
+Assault Runner|cardio|B||*
+Atlas Stone Trainer|other|I|C|G H L ~Q ~B ~F
+Atlas Stones|other|A|C|G H L ~Q ~B ~F
+Axle Deadlift|other|I|C|G H L ~B.m ~Q
+Band Back Fly|band|B|I|S.r ~B.m
+Backward Drag|other|B|C|Q ~V
+Backward Medicine Ball Throw|mb|B|Cp|G S.f ~H ~Q
+Ball Leg Curl|other|B|I|H ~G ~V
+Band Assisted Pull-Up|bw|B|C|B.lm ~b
+Band Hip Adductions|band|B|I|Q.t
+Barbell Ab Rollout|bb|I|I|A.ul
+Kneeling Barbell Ab Rollout|bb|A|I|A.ul
+Barbell Curls Lying Against An Incline|bb|B|I|b
+Barbell Full Squat|bb|I|C|Q G
+Barbell Glute Bridge|bb|I|C|G.x ~H
+Barbell Guillotine Bench Press|bb|I|C|C.m ~t ~S.f
+Barbell Hack Squat|bb|I|C|Q ~G
+Barbell Incline Shoulder Raise|bb|B|I|S.f ~C.u
+Barbell Lunge|bb|I|C|Q G
+Barbell Rear Delt Row|bb|B|I|S.r ~B.m
+Barbell Rollout from Bench|bb|I|I|A.ul
+Barbell Shrug Behind The Back|bb|B|I|T.u
+Barbell Side Bend|bb|B|I|A.o
+Barbell Side Split Squat|bb|B|C|Q G
+Barbell Squat To A Bench|bb|A|C|Q G
+Barbell Walking Lunge|bb|B|C|Q G
+Battling Ropes|other|B|C|S ~A ~F
+Bench Dips|bw|B|C|t ~C ~S.f
+Bench Jump|bw|I|Cp|Q G.x ~V
+Band-Resisted Bench Press|bb|B|C|C.m ~t ~S.f
+Bench Press with Chains|bb|A|C|C.m ~t ~S.f
+Bent-Arm Barbell Pullover|bb|I|I|B.l ~C ~t.l
+Bent-Arm Dumbbell Pullover|db|I|I|B.l ~C ~t.l
+Bent-Knee Hip Raise|bw|B|I|A.l
+Bent Over Dumbbell Rear Delt Raise With Head On Bench|db|B|I|S.r ~B.m
+Bent Over Low-Pulley Side Lateral|cable|B|I|S.r ~B.m
+One-Arm Long Bar Row|bb|B|C|B.lm ~b
+Bent Over T-Bar Row|bb|I|C|B.lm ~b
+Bent Over Two-Dumbbell Row|db|B|C|B.lm ~b
+Bent Over Two-Dumbbell Row With Palms In|db|B|C|B.lm ~b
+Bent Press|kb|A|C|S A.o
+Board Press|bb|I|C|t.am ~C ~S.f
+Bodyweight Triceps Press|bw|B|I|t
+Bodyweight Walking Lunge|bw|B|C|Q G
+Bosu Ball Cable Crunch with Side Bend|cable|B|I|A.o
+Bottoms-Up Leg Raise|bw|B|I|A.l
+Box Squat|bb|I|C|Q G
+Box Squat with Bands|bb|A|C|Q G
+Box Squat with Chains|bb|A|C|Q G
+Bradford Press|bb|B|C|S.fs ~t
+Butt-Ups|bw|B|I|A.l
+Butt Lift Bridge|bw|B|C|G.x ~H
+Butterfly Machine (Pec Deck)|mach|B|I|C.m
+Cable Deadlifts|cable|B|C|G H L ~B.m ~Q
+Cable Hip Adduction|cable|B|I|Q.t
+Cable Incline Triceps Extension|cable|B|I|t
+Cable Internal Rotation|cable|B|I|S.r
+Cable Iron Cross|cable|B|I|C.m
+Cable Judo Flip|cable|B|I|A.o ~S
+Cable Lying Triceps Extension|cable|B|I|t.l
+Cable One Arm Triceps Extension|cable|B|I|t
+Cable Preacher Curl|cable|B|I|b.s
+Cable Rear Delt Fly|cable|B|I|S.r ~B.m
+Cable Reverse Crunch|cable|B|I|A.l
+Cable Rope Rear-Delt Rows|cable|B|I|S.r ~B.m
+Cable Russian Twists|cable|B|I|A.o
+Cable Seated Crunch|cable|B|I|A.u
+Cable Seated Lateral Raise|cable|B|I|S.s
+Cable Shoulder Press|cable|B|C|S.fs ~t
+Calf-Machine Shoulder Shrug|mach|B|I|T.u
+Band Standing Calf Raise|band|B|I|V.g
+Car Deadlift|other|I|C|Q G ~H ~L ~T
+Carioca Quick Step|bw|B|Cp|G.d Q ~V
+Catch and Overhead Throw|mb|B|Cp|B.l A ~S
+Chain Press|bb|I|C|C.m ~t ~S.f
+Chest Push from 3 point stance|mb|B|Cp|C.m ~t ~S.f
+Circus Bell|other|A|C|S.fs G ~t ~Q
+Clean|bb|I|C|G H Q ~T.u ~L
+Clean Deadlift|bb|B|C|G H L ~B.m ~Q
+Clean Pull|bb|I|C|T G B.m L ~H
+Clean Shrug|bb|B|I|T.u
+Clean and Jerk|bb|A|C|G Q S.f ~H ~T ~t
+Clean and Press|bb|I|C|G Q S.f ~H ~T ~t
+Clean from Blocks|bb|I|C|G H Q ~T.u ~L
+Clock Push-Up|bw|I|C|C.m ~t ~S.f
+Close-Grip Dumbbell Press|db|B|C|t.am ~C ~S.f
+Close-Grip EZ-Bar Curl with Band|bb|B|I|b
+Close-Grip EZ-Bar Press|bb|B|C|t.am ~C ~S.f
+Close-Grip EZ Bar Curl|bb|B|I|b
+Close-Grip Front Lat Pulldown|cable|B|C|B.l ~b
+Close-Grip Push-Up off of a Dumbbell|bw|I|C|t.am ~C ~S.f
+Close-Grip Standing Barbell Curl|bb|B|I|b
+Cocoons|bw|B|I|A.ul
+Concentration Curls|db|B|I|b.s
+Cross-Body Crunch|bw|B|I|A.uo
+Cross Body Hammer Curl|db|B|I|b ~F
+Band Crossover|band|B|I|C.m
+Crucifix|other|B|I|S.s
+Overhead Crunch|bw|B|I|A.u
+Crunch with Legs on Exercise Ball|other|B|I|A.u
+Cuban Press|db|I|C|S ~T
+Dead Bug|bw|B|I|A.ul
+Deadlift with Bands|bb|A|C|G H L ~B.m ~Q
+Deadlift with Chains|bb|A|C|G H L ~B.m ~Q
+Decline Close-Grip Bench To Skull Crusher|bb|I|C|t ~C
+Decline Crunch|bw|I|I|A.u
+Decline Dumbbell Bench Press|db|B|C|C.m ~t ~S.f
+Decline Dumbbell Fly|db|B|I|C.m
+Decline Dumbbell Triceps Extension|db|B|I|t
+Decline EZ Bar Triceps Extension|bb|B|I|t
+Decline Oblique Crunch|bw|B|I|A.o
+Decline Reverse Crunch|bw|B|I|A.l
+Decline Smith Press|smith|B|C|C.m ~t ~S.f
+Deficit Deadlift|bb|I|C|G H L ~B.m ~Q
+Depth Jump Leap|bw|B|Cp|Q G.x ~V
+Dip Machine|mach|B|C|t ~C ~S.f
+Chest Dips|bw|I|C|C.m ~t ~S.f
+Triceps Dips|bw|B|C|t ~C ~S.f
+Donkey Calf Raises|other|I|I|V.g
+Double Kettlebell Alternating Hang Clean|kb|I|C|G H Q ~T.u ~L
+Double Kettlebell Jerk|kb|I|C|S.fs ~t ~Q
+Double Kettlebell Push Press|kb|I|C|S.fs ~t ~Q
+Double Kettlebell Snatch|kb|A|C|G H Q ~T ~S
+Double Kettlebell Windmill|kb|I|I|A.o
+Drag Curl|bb|I|I|b.l
+Dumbbell Bench Press with Neutral Grip|db|B|C|C.m ~t ~S.f
+Dumbbell Clean|db|I|C|G H Q ~T.u ~L
+Dumbbell Floor Press|db|I|C|C.m ~t ~S.f
+Dumbbell Incline Row|db|B|C|B.lm ~b
+Dumbbell Incline Shoulder Raise|db|B|I|S.f ~C.u
+Dumbbell Lunges|db|B|C|Q G
+Dumbbell Lying One-Arm Rear Lateral Raise|db|I|I|S.r ~B.m
+Dumbbell Lying Pronation|db|I|I|F
+Dumbbell Lying Rear Lateral Raise|db|I|I|S.r ~B.m
+Dumbbell Lying Supination|db|I|I|F
+Dumbbell One-Arm Shoulder Press|db|I|C|S.fs ~t
+Dumbbell One-Arm Triceps Extension|db|I|I|t
+Dumbbell One-Arm Upright Row|db|I|C|S.s ~T.u
+Dumbbell Prone Incline Curl|db|I|I|b.s
+Dumbbell Rear Lunge|db|I|C|Q G
+Dumbbell Scaption|db|B|I|S.s
+Dumbbell Seated Box Jump|db|I|Cp|Q G.x ~V
+Dumbbell Seated One-Leg Calf Raise|db|B|I|V.s
+Dumbbell Side Bend|db|B|I|A.o
+Dumbbell Squat|db|B|C|Q G
+Dumbbell Squat To A Bench|db|I|C|Q G
+Dumbbell Step Ups|db|I|C|Q G
+Dumbbell Pronated-Grip Triceps Extension|db|B|I|t
+Elbow to Knee|bw|B|I|A.uo
+Elevated Back Lunge|bb|I|C|Q G
+Elevated Cable Rows|cable|I|C|B.lm ~b
+Exercise Ball Crunch|other|B|I|A.u
+Extended Range One-Arm Kettlebell Floor Press|kb|B|C|C.m ~t ~S.f
+Dumbbell External Rotation|db|B|I|S.r
+External Rotation with Band|band|B|I|S.r
+External Rotation with Cable|cable|B|I|S.r
+Fan Bike (Air Bike)|cardio|B||*
+Finger Curls|bb|B|I|F.fg
+Flat Bench Cable Fly|cable|I|I|C.m
+Flat Bench Leg Pull-In|bw|B|I|A.l
+Flat Bench Lying Leg Raise|bw|B|I|A.l
+Floor Glute-Ham Raise|bw|I|I|H.i
+Floor Press with Chains|bb|I|C|t ~C ~S.f
+Flutter Kicks|bw|B|I|A.l
+Frankenstein Squat|bb|I|C|Q ~G
+Frog Hops|bw|I|Cp|Q G.x ~V
+Frog Sit-Ups|bw|I|I|A.u
+Front Barbell Squat To A Bench|bb|A|C|Q ~G
+Front Box Jump|bw|B|Cp|Q G.x ~V
+Front Cone Hops|bw|B|Cp|Q G.x ~V
+Front Incline Dumbbell Raise|db|B|I|S.f
+Front Plate Raise|other|I|I|S.f
+Front Raise And Pullover|bb|B|C|C.u S.f ~B.l
+Clean-Grip Front Squat|bb|I|C|Q ~G
+Front Squats With Two Kettlebells|kb|I|C|Q ~G
+Full Range-Of-Motion Lat Pulldown|cable|I|C|B.l ~b
+Gironda Sternum Chins|bw|I|C|B.lm ~b
+Good Morning off Pins|bb|I|C|H.o G.x ~L
+Gorilla Chin-Up Crunch|bw|I|I|A.u
+Hack Squat|mach|B|C|Q ~G
+Hammer Grip Incline Dumbbell Bench Press|db|B|C|C.u ~S.f ~t
+Handstand Push-Ups|bw|A|C|S.fs ~t
+Hang Clean|bb|I|C|G H Q ~T.u ~L
+Hang Clean from Below the Knees|bb|I|C|G H Q ~T.u ~L
+Hang Snatch|bb|A|C|G H Q ~T ~S
+Hang Snatch from Below the Knees|bb|A|C|G H Q ~T ~S
+Hanging Leg Raise|bw|A|I|A.l
+Hanging Pike|bw|A|I|A.l
+Heaving Snatch Balance|bb|I|C|Q G ~S
+High Knees|bw|B||*
+Hiking|bw|B||*
+Hip Extension with Bands|band|B|I|G
+Hip Flexion with Band|band|B|I|Q.r ~A.l
+Hip Lift with Band|band|B|C|G.x ~H
+Hurdle Hops|bw|B|Cp|Q G.x ~V
+Back Extension (Hyperextension)|bw|B|I|L ~G ~H
+Hyperextensions With No Hyperextension Bench|bw|I|I|L ~G ~H
+Incline Barbell Triceps Extension|bb|I|I|t
+Incline Bench Pull|bb|B|C|B.lm ~b
+Incline Cable Chest Press|cable|B|C|C.u ~S.f ~t
+Incline Cable Fly|cable|I|I|C.u ~S.f
+Incline Dumbbell Bench With Palms Facing In|db|B|C|C.u ~S.f ~t
+Incline Dumbbell Curl|db|B|I|b.l
+Incline Dumbbell Fly with Twist|db|B|I|C.u ~S.f
+Incline Inner Biceps Curl|db|B|I|b.l
+Incline Push-Up Close-Grip|bw|B|C|t.am ~C ~S.f
+Incline Push-Up Depth Jump|bw|B|Cp|C.m ~t ~S.f
+Incline Push-Up Medium|bw|B|C|C.m ~t ~S.f
+Incline Push-Up Reverse Grip|bw|B|C|C.m ~t ~S.f
+Incline Push-Up Wide|bw|B|C|C.m ~t ~S.f
+Internal Rotation with Band|band|B|I|S.r
+Inverted Row with Straps|bw|B|C|B.lm ~b
+Isometric Chest Squeezes|bw|B|Ip|C.m
+JM Press|bb|B|C|t.am ~C ~S.f
+Jackknife Sit-Up|bw|B|I|A.ul
+Janda Sit-Up|bw|B|I|A.u
+Jefferson Squats|bb|I|C|Q G
+Jerk Balance|bb|I|C|S.fs ~t ~Q
+Treadmill Jog|cardio|B||*
+Jumping Jacks|bw|B||*
+Keg Load|other|I|C|G H L ~Q ~B ~F
+Kettlebell Arnold Press|kb|I|C|S.fs ~t
+Kettlebell Dead Clean|kb|I|C|G H Q ~T.u ~L
+Kettlebell Figure 8|kb|I|I|A.o ~G ~F.g
+Kettlebell Halo|kb|B|C|S ~A ~T
+Kettlebell Halo with Overhead Extension|kb|I|I|S t.l ~A
+Kettlebell Hang Clean|kb|I|C|G H Q ~T.u ~L
+Kettlebell Overhead Triceps Extension|kb|B|I|t.l
+Kettlebell Pirate Ships|kb|B|C|S.f ~A
+Kettlebell Pistol Squat|kb|A|C|Q G
+Kettlebell Seated Press|kb|I|C|S.fs ~t
+Kettlebell Seesaw Press|kb|I|C|S.fs ~t
+Kettlebell Sumo High Pull|kb|I|C|T G B.m L ~H
+Kettlebell Thruster|kb|I|C|Q G S.f ~t
+Kettlebell Turkish Get-Up|kb|I|C|S A ~G ~Q
+Kettlebell Squat-Style Turkish Get-Up|kb|I|C|S A ~G ~Q
+Kickboard Swimming|bw|B||*
+Kipping Muscle Up|bw|I|C|B.l ~C ~t ~b
+Knee Raise on Parallel Bars|bw|B|I|A.l
+Knee Tuck Jump|bw|B|Cp|Q G.x ~V
+Kneeling Cable Crunch With Alternating Oblique Twists|cable|B|I|A.o
+Kneeling Cable Triceps Extension|cable|I|I|t
+Kneeling High Pulley Row|cable|B|C|B.lm ~b
+Kneeling Jump Squat|bb|A|Cp|G.x Q
+Kneeling Single-Arm High Pulley Row|cable|B|C|B.lm ~b
+Landmine 180's|bb|B|I|A.o ~S
+Landmine Linear Jammer|bb|I|C|S.f ~C.u ~t
+Lateral Bound|bw|B|Cp|G.d Q ~V
+Lateral Box Jump|bw|B|Cp|G.d Q ~V
+Lateral Cone Hops|bw|B|Cp|G.d Q ~V
+Band Lateral Raise|band|B|I|S.s
+Leg-Over Floor Press|kb|I|C|C.m ~t
+Leg Pull-In|bw|B|I|A.l
+Leverage Chest Press|mach|B|C|C.m ~t ~S.f
+Leverage Deadlift|mach|B|C|Q G ~H ~L ~T
+Leverage Decline Chest Press|mach|B|C|C.m ~t ~S.f
+Leverage High Row|mach|B|C|B.lm ~b
+Leverage Incline Chest Press|mach|B|C|C.u ~S.f ~t
+Leverage Iso Row|mach|B|C|B.lm ~b
+Leverage Shoulder Press|mach|B|C|S.fs ~t
+Leverage Shrug|mach|B|I|T.u
+Linear Depth Jump|bw|I|Cp|Q G.x ~V
+Log Lift|other|I|C|S.fs ~t
+Low Cable Crossover|cable|B|I|C.u ~S.f
+Low Cable Triceps Extension|cable|B|I|t
+Lunge Pass Through|kb|I|C|Q G ~A
+Lying Cable Curl|cable|I|I|b
+Lying Cambered Barbell Row|bb|B|C|B.lm ~b
+Lying Close-Grip Bar Curl On High Pulley|cable|B|I|b
+Lying Close-Grip Barbell Triceps Extension Behind The Head|bb|I|I|t.l
+Lying Close-Grip Barbell Triceps Press To Chin|bb|I|I|t.l
+Lying Dumbbell Triceps Extension|db|I|I|t.l
+Lying High Bench Barbell Curl|bb|I|I|b
+Lying Machine Squat|mach|I|C|Q G
+Lying One-Arm Lateral Raise|db|I|I|S.s
+Lying Rear Delt Raise|db|I|I|S.r ~B.m
+Lying Supine Dumbbell Curl|db|B|I|b
+Lying T-Bar Row|mach|I|C|B.lm ~b
+Lying Triceps Press|bb|I|I|t.l
+Machine Bench Press|mach|B|C|C.m ~t ~S.f
+Machine Bicep Curl|mach|B|I|b
+Machine Shoulder Press|mach|B|C|S.fs ~t
+Machine Triceps Extension|mach|B|I|t
+Medicine Ball Chest Pass|mb|B|Cp|C.m ~t ~S.f
+Medicine Ball Full Twist|mb|B|Cp|A.o ~S
+Medicine Ball Scoop Throw|mb|B|Cp|G S.f ~H ~Q ~A
+Monster Walk|band|B|I|G.d
+Mountain Climbers|bw|B|Cp|A ~Q
+Muscle Snatch|bb|I|C|S T G ~H
+Muscle Up|bw|I|C|B.l ~C ~t ~b
+Narrow Stance Hack Squats|mach|I|C|Q ~G
+Narrow Stance Leg Press|mach|I|C|Q G
+Narrow Stance Squats|bb|I|C|Q G
+Natural Glute-Ham Raise|bw|I|I|H.i
+Neck Press|bb|I|C|C.u ~S.f ~t
+Oblique Crunches|bw|B|I|A.o
+One-Arm Flat Bench Dumbbell Fly|db|B|I|C.m
+One-Arm High-Pulley Cable Side Bends|cable|B|I|A.o
+One-Arm Incline Lateral Raise|db|B|I|S.s
+One-Arm Kettlebell Clean|kb|I|C|G H Q ~T.u ~L
+One-Arm Kettlebell Clean and Jerk|kb|I|C|G Q S.f ~H ~T ~t
+One-Arm Kettlebell Floor Press|kb|I|C|C.m ~t ~S.f
+One-Arm Kettlebell Jerk|kb|I|C|S.fs ~t ~Q
+One-Arm Kettlebell Military Press To The Side|kb|I|C|S.fs ~t
+One-Arm Kettlebell Para Press|kb|I|C|S.fs ~t
+One-Arm Kettlebell Push Press|kb|I|C|S.fs ~t ~Q
+One-Arm Kettlebell Snatch|kb|A|C|G H Q ~T ~S
+One-Arm Kettlebell Split Jerk|kb|I|C|S.fs ~t ~Q
+One-Arm Kettlebell Split Snatch|kb|A|C|G H Q ~T ~S
+One-Arm Medicine Ball Slam|mb|B|Cp|A B.l ~S
+One-Arm Open Palm Kettlebell Clean|kb|I|C|G H Q ~T.u ~L
+One-Arm Overhead Kettlebell Squats|kb|A|C|Q G ~S
+One-Arm Side Deadlift|bb|A|C|G H A.o ~L ~F.g
+One-Arm Side Laterals|db|B|I|S.s
+One-Legged Cable Kickback|cable|I|I|G
+One Arm Chin-Up|bw|A|C|B.lm ~b
+One Arm Dumbbell Bench Press|db|B|C|C.m ~t ~S.f
+One Arm Dumbbell Preacher Curl|db|B|I|b.s
+One Arm Floor Press|bb|I|C|t ~C ~S.f
+One Arm Pronated Dumbbell Triceps Extension|db|B|I|t
+One Arm Supinated Dumbbell Triceps Extension|db|B|I|t
+One Leg Barbell Squat|bb|A|C|Q G
+Open Palm Kettlebell Clean|kb|A|C|G H Q ~T.u ~L
+Overhead Cable Curl|cable|I|I|b
+Overhead Slam|mb|B|Cp|A B.l ~S
+Overhead Squat|bb|A|C|Q G ~S
+Pallof Press With Rotation|cable|B|I|A.o
+Palms-Down Dumbbell Wrist Curl Over A Bench|db|B|I|F.e
+Palms-Down Wrist Curl Over A Bench|bb|B|I|F.e
+Palms-Up Barbell Wrist Curl Over A Bench|bb|B|I|F.fg
+Palms-Up Dumbbell Wrist Curl Over A Bench|db|B|I|F.fg
+Parallel Bar Dip|bw|B|C|C.m ~t ~S.f
+Physioball Hip Bridge|other|B|C|G.x ~H
+Pin Presses|bb|I|C|t.am C ~S.f
+Plank|bw|B|I|A.ul
+Plate Pinch|other|I|I|F.fg
+Plate Twist|other|I|I|A.o
+Platform Hamstring Slides|other|B|I|H.i
+Plie Dumbbell Squat|db|B|C|G Q.t
+Plyo Kettlebell Pushups|kb|A|C|C.m ~t ~S.f
+Plyometric Push-Up|bw|B|Cp|C.m ~t ~S.f
+Power Clean|bb|I|C|G H Q ~T.u ~L
+Power Jerk|bb|A|C|S.fs ~t ~Q
+Power Partials|db|B|I|S.s
+Power Snatch|bb|A|C|G H Q ~T ~S
+Power Snatch from Blocks|bb|I|C|G H Q ~T ~S
+Preacher Curl|bb|B|I|b.s
+Preacher Hammer Dumbbell Curl|db|B|I|b ~F
+Press Sit-Up|bb|A|I|A.u ~S.f
+Close-Grip Push-Up|bw|I|C|t.am ~C ~S.f
+Push-Ups With Feet On An Exercise Ball|other|I|C|C.m ~t ~S.f
+Push Press|bb|A|C|S.fs ~t ~Q
+Behind-the-Neck Push Press|bb|I|C|S.fs ~t ~Q
+Push Up to Side Plank|bw|B|C|C.m ~t ~S.f A.o
+Rack Pull with Bands|bb|I|C|L B.m ~G ~H ~T
+Rack Pulls|bb|I|C|L B.m ~G ~H ~T
+Recumbent Bike|cardio|B||*
+Reverse Band Bench Press|bb|I|C|C.m ~t ~S.f
+Reverse Band Box Squat|bb|I|C|Q G
+Reverse Band Deadlift|bb|A|C|G H L ~B.m ~Q
+Reverse Band Power Squat|bb|A|C|Q G
+Reverse Band Sumo Deadlift|bb|A|C|G ~Q ~H ~L
+Reverse Barbell Preacher Curls|bb|I|I|b ~F.ef
+Reverse Cable Curl|cable|B|I|b ~F.ef
+Reverse Crunch|bw|B|I|A.l
+Dumbbell Reverse Fly|db|B|I|S.r ~B.m
+Reverse Fly With External Rotation|db|I|I|S.r ~B.m
+Reverse Grip Bent-Over Rows|bb|I|C|B.lm ~b
+Reverse Grip Triceps Pushdown|cable|B|I|t.am
+Reverse Hyperextension|mach|I|C|G.x L ~H
+Machine Reverse Fly|mach|B|I|S.r ~B.m
+Reverse Plate Curls|other|B|I|b F.e
+Reverse Triceps Bench Press|bb|I|C|t.am ~C ~S.f
+Rickshaw Carry|other|I|C|F.fg ~T ~A
+Rickshaw Deadlift|other|I|C|Q G ~H ~L ~T
+Ring Dips|other|I|C|C.m ~t ~S.f
+Rocking Standing Calf Raise|bb|B|I|V.g
+Romanian Deadlift from Deficit|bb|I|C|G.x H.o ~L
+Rope Climb|other|I|C|B.lm ~b
+Rope Straight-Arm Pulldown|cable|B|I|B.l
+Rowing (On Water)|bw|I||*
+Rucking|bw|I||*
+Outdoor Run|bw|B||*
+Treadmill Run|cardio|B||*
+Sandbag Load|other|B|C|G H L ~Q ~B ~F
+Scapular Pull-Up|bw|B|I|B.lw
+Scissors Jump|bw|B|Cp|Q G.x ~V
+Seated Band Hamstring Curl|other|B|I|H.i
+Seated Barbell Military Press|bb|I|C|S.fs ~t
+Seated Barbell Twist|bb|B|I|A.o
+Seated Bent-Over One-Arm Dumbbell Triceps Extension|db|B|I|t
+Seated Bent-Over Rear Delt Raise|db|I|I|S.r ~B.m
+Seated Bent-Over Two-Arm Dumbbell Triceps Extension|db|I|I|t
+Seated Cable Shoulder Press|cable|B|C|S.fs ~t
+Seated Close-Grip Concentration Barbell Curl|bb|I|I|b.s
+Seated Dumbbell Curl|db|B|I|b
+Seated Dumbbell Inner Biceps Curl|db|B|I|b
+Seated Dumbbell Palms-Down Wrist Curl|db|B|I|F.e
+Seated Dumbbell Palms-Up Wrist Curl|db|B|I|F.fg
+Seated Flat Bench Leg Pull-In|bw|B|I|A.l
+Seated Good Mornings|bb|I|C|H.o G.x ~L
+Seated Leg Tucks|bw|B|I|A.l
+Seated One-Arm Dumbbell Palms-Down Wrist Curl|db|I|I|F.e
+Seated One-Arm Dumbbell Palms-Up Wrist Curl|db|B|I|F.fg
+Seated One-arm Cable Pulley Rows|cable|I|C|B.lm ~b
+Seated Palm-Up Barbell Wrist Curl|bb|B|I|F.fg
+Seated Palms-Down Barbell Wrist Curl|bb|B|I|F.e
+Seated Side Lateral Raise|db|B|I|S.s
+Seated Triceps Press|db|B|I|t.l
+Seated Two-Arm Palms-Up Low-Pulley Wrist Curl|cable|B|I|F.fg
+See-Saw Press|db|I|C|S.fs ~t
+Shadow Boxing|bw|B||*
+Shotgun Row|cable|B|C|B.l ~b
+Band Shoulder Press|band|B|C|S.fs ~t
+Shuttle Runs|bw|I||*
+Side Bridge|bw|B|I|A.o
+Side Jackknife|bw|B|I|A.o
+Side Laterals to Front Raise|db|B|C|S.sf
+Side To Side Chins|bw|I|C|B.lm ~b
+Side to Side Box Shuffle|bw|B|Cp|G.d Q ~V
+Single-Arm Cable Crossover|cable|B|I|C.m
+Single-Arm Linear Jammer|bb|I|C|S.f ~C.u ~t
+Single-Arm Push-Up|bw|I|C|C.m ~t ~S.f
+Single-Leg High Box Squat|bw|B|C|Q G
+Single-Leg Lateral Hop|other|B|Cp|G.d Q ~V
+Single-Leg Leg Extension|mach|B|I|Q
+Single Leg Glute Bridge|bw|B|C|G.x ~H
+Sit-Up|bw|B|I|A.u
+Inline Skating|bw|I||*
+Harness Sled Drag|other|B|C|Q G ~V ~H
+Sled Overhead Backward Walk|other|B|C|S ~Q ~V
+Sled Overhead Triceps Extension|other|B|I|t.l
+Sled Push|other|B|C|Q G ~V ~H
+Sled Reverse Fly|other|B|I|S.r ~B.m
+Sled Row|other|B|C|B.lm ~b ~H
+Sledgehammer Swings|other|B|Cp|A.o ~B.l ~S
+Smith Incline Shoulder Raise|smith|B|I|S.f ~C.u
+Smith Machine Behind the Back Shrug|smith|B|I|T.u
+Smith Machine Bent Over Row|smith|B|C|B.lm ~b
+Smith Machine Hang Power Clean|smith|I|C|G H Q ~T.u ~L
+Smith Machine Hip Raise|smith|B|I|A.l
+Smith Machine One-Arm Upright Row|smith|B|C|S.s ~T.u
+Smith Machine Overhead Shoulder Press|smith|B|C|S.fs ~t
+Smith Machine Pistol Squat|smith|I|C|Q G
+Smith Machine Reverse Calf Raises|smith|B|I|V
+Smith Machine Stiff-Legged Deadlift|smith|B|C|G.x H.o ~L
+Smith Machine Single-Leg Split Squat|smith|B|C|Q G
+Snatch|bb|I|C|G H Q ~T ~S
+Snatch Balance|bb|I|C|Q G ~S
+Snatch Deadlift|bb|I|C|G H L ~B.m ~Q
+Snatch Pull|bb|I|C|T G B.m L ~H
+Snatch Shrug|bb|I|I|T.u
+Snatch from Blocks|bb|A|C|G H Q ~T ~S
+Speed Band Overhead Triceps|band|B|I|t.l
+Speed Box Squat|bb|I|C|Q G
+Speed Squats|bb|A|C|Q G
+Spell Caster|db|B|I|A.o
+Spider Crawl|bw|B|C|A.o ~Q ~S
+Spider Curl|bb|B|I|b.s
+Split Clean|bb|I|C|G H Q ~T.u ~L
+Split Jerk|bb|I|C|S.fs ~t ~Q
+Split Jump|bw|B|Cp|Q G.x ~V
+Split Snatch|bb|A|C|G H Q ~T ~S
+Split Squat with Dumbbells|db|B|C|Q G
+Alternating Split Squat Jumps|bw|I|Cp|Q G.x ~V
+Squat Jerk|bb|A|C|S.fs ~t ~Q
+Squat with Chains|bb|I|C|Q G
+Band-Resisted Squat|band|B|C|Q G
+Standing Alternating Dumbbell Press|db|B|C|S.fs ~t
+Standing Barbell Calf Raise|bb|B|I|V.g
+Standing Barbell Press Behind Neck|bb|I|C|S.fs ~t
+Standing Bent-Over One-Arm Dumbbell Triceps Extension|db|B|I|t
+Standing Bent-Over Two-Arm Dumbbell Triceps Extension|db|B|I|t
+Standing Biceps Cable Curl|cable|B|I|b
+Standing Bradford Press|bb|B|C|S.fs ~t
+Standing Cable Chest Press|cable|B|C|C.m ~t ~S.f
+Standing Cable Lift|cable|B|I|A.o ~S
+Standing Cable Wood Chop|cable|B|I|A.o
+Standing Concentration Curl|db|B|I|b.s
+Standing Dumbbell Calf Raise|db|I|I|V.g
+Standing Dumbbell Press|db|B|C|S.fs ~t
+Standing Dumbbell Reverse Curl|db|I|I|b ~F.ef
+Standing Dumbbell Straight-Arm Front Delt Raise Above Head|db|I|I|S.f
+Standing Dumbbell Triceps Extension|db|B|I|t
+Standing Dumbbell Upright Row|db|B|C|S.s ~T.u
+Standing Front Barbell Raise Over Head|bb|I|I|S.f
+Standing Inner-Biceps Curl|db|I|I|b
+Standing Leg Curl|mach|B|I|H.i
+Standing Long Jump|bw|B|Cp|Q G.x ~V
+Standing Low-Pulley Deltoid Raise|cable|B|I|S.s
+Standing Low-Pulley One-Arm Triceps Extension|cable|I|I|t
+Standing One-Arm Cable Curl|cable|I|I|b
+Standing One-Arm Dumbbell Curl Over Incline Bench|db|B|I|b
+Standing One-Arm Dumbbell Triceps Extension|db|B|I|t
+Standing Overhead Barbell Triceps Extension|bb|B|I|t.l
+Standing Palm-In One-Arm Dumbbell Press|db|B|C|S.fs ~t
+Standing Palms-In Dumbbell Press|db|I|C|S.fs ~t
+Standing Palms-Up Barbell Behind The Back Wrist Curl|bb|B|I|F.fg
+Standing Rope Crunch|cable|B|I|A.u
+Standing Towel Triceps Extension|bw|B|I|t
+Standing Two-Arm Overhead Throw|mb|B|Cp|B.l A ~S
+Star Jump|bw|B|Cp|Q G.x ~V
+Step-up with Knee Raise|bw|B|C|Q G
+Stiff-Legged Dumbbell Deadlift|db|B|C|G.x H.o ~L
+Stiff Leg Barbell Good Morning|bb|B|C|H.o G.x ~L
+Straight-Arm Dumbbell Pullover|db|I|I|B.l ~C ~t.l
+Straight-Arm Pulldown|cable|B|I|B.l
+Straight-Bar Bench Row|bb|B|C|B.lm ~b
+Straight Raises on Incline Bench|bb|B|I|S.f ~B.w
+Sumo Deadlift with Bands|bb|I|C|G ~Q ~H ~L
+Sumo Deadlift with Chains|bb|I|C|G ~Q ~H ~L
+Supine Chest Throw|mb|B|Cp|C.m t ~S.f
+Supine One-Arm Overhead Throw|mb|B|Cp|B.l A ~S
+Supine Two-Arm Overhead Throw|mb|B|Cp|B.l A ~S
+Suspended Fallout|other|I|I|A.ul
+Suspended Push-Up|other|B|C|C.m ~t ~S.f
+Suspended Reverse Crunch|other|B|I|A.l
+Suspended Row|other|B|C|B.lm ~b
+Suspended Split Squat|other|I|C|Q G
+Svend Press|other|B|I|C.m
+Backstroke Swimming|bw|I||*
+Breaststroke Swimming|bw|I||*
+Butterfly Swimming|bw|A||*
+Freestyle Swimming|bw|I||*
+T-Bar Row with Handle|bb|B|C|B.lm ~b
+Tate Press|db|I|I|t.am
+Hip Abduction Machine|mach|B|I|G.d
+Hip Adduction Machine|mach|B|I|Q.t
+Tire Flip|other|I|C|G H Q ~L ~B
+Trap Bar Deadlift|bb|B|C|Q G ~H ~L ~T
+Triceps Dumbbell Kickback|db|B|I|t
+Triceps Overhead Extension with Rope|cable|B|I|t.l
+Triceps Pushdown (V-Bar)|cable|B|I|t.am
+Tuck Crunch|bw|B|I|A.ul
+Two-Arm Dumbbell Preacher Curl|db|B|I|b.s
+Two-Arm Kettlebell Clean|kb|I|C|G H Q ~T.u ~L
+Two-Arm Kettlebell Jerk|kb|I|C|S.fs ~t ~Q
+Two-Arm Kettlebell Military Press|kb|I|C|S.fs ~t
+Two-Arm Kettlebell Row|kb|I|C|B.lm ~b
+Underhand Cable Pulldowns|cable|B|C|B.l ~b
+V-Bar Pulldown|cable|I|C|B.l ~b
+V-Bar Pullup|bw|B|C|B.lm ~b
+Vertical Swing|db|B|Cp|G H ~L
+Treadmill Walk|cardio|B||*
+Weighted Ball Hyperextension|other|I|I|L ~G ~H
+Weighted Ball Side Bend|other|I|I|A.o
+Weighted Bench Dip|other|I|C|t ~C ~S.f
+Weighted Crunches|mb|B|I|A.u
+Weighted Jump Squat|bb|I|Cp|Q G.x ~V
+Weighted Pull Ups|other|I|C|B.lm ~b
+Weighted Sissy Squat|bb|A|C|Q.r ~G
+Band-Resisted Sit-Up|other|I|I|A.u
+Wide-Grip Barbell Bench Press|bb|I|C|C.m ~t ~S.f
+Wide-Grip Decline Barbell Bench Press|bb|I|C|C.m ~t ~S.f
+Wide-Grip Decline Barbell Pullover|bb|I|I|B.l ~C ~t.l
+Wide-Grip Lat Pulldown|cable|B|C|B.l ~b
+Wide-Grip Pulldown Behind The Neck|cable|I|C|B.l ~b
+Wide-Grip Rear Pull-Up|bw|I|C|B.lm ~b
+Wide-Grip Standing Barbell Curl|bb|B|I|b
+Wide Stance Barbell Squat|bb|I|C|G Q.t
+Wide Stance Stiff Legs|bb|I|C|G.x H.o ~L
+Alternating Hanging Knee Raises|bw|B|I|A.l
+Wrist Roller|other|B|I|F.fg
+Wrist Rotations with Straight Bar|bb|B|I|F.fg
+Yoke Walk|other|I|C|Q G ~T ~A
+Zercher Squats|bb|A|C|Q G
+Zottman Curl|db|I|I|b ~F.ef
+Zottman Preacher Curl|db|I|I|b ~F.ef`;
+const LEVEL={B:"Beginner",I:"Intermediate",A:"Advanced"};
+MORE_RAW.split("\n").forEach(l=>{ const [n,e,d,m,h]=l.split("|"); const c=h==="*"; BASE_LIB.push({name:n,eq:e,slug:"jx-"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),hits:c?{}:EXB.hits(h),diff:LEVEL[d]||"",mech:c?"":m[0],open:true,...(c?{cardio:true}:{}),...(m.includes("p")?{plyo:true}:{})}); });
+const isCardio = name => !!(libOf((name||"").trim())||{}).cardio;
 // how a planned exercise reads: "3×8–12" or "15–20 min" for cardio
 const prescr = x => isCardio(x.name) ? (x.lo===x.hi||!x.hi ? `${x.lo||x.hi||15} min` : `${x.lo}–${x.hi} min`) : `${x.sets}×${x.lo}–${x.hi}`;
 const PLYO = new Set(["jump-squats","box-jump","single-leg-box-jump","depth-jump","seated-box-jump","burpee","jump-rope","chest-press-slam","chest-press-toss","rainbow-slam","clean-and-press-slam","medicine-ball-lateral-lunge-slam","partner-side-toss","press-jack","kettlebell-swing",...AUTHORED.map(a=>a.slug)]);
 BASE_LIB.forEach(x=>{ if(PLYO.has(x.slug)) x.plyo=true; });
 Object.assign(NOTES,{"box-jump":"Use a sturdy box, step or bench. Step down instead of jumping down.","depth-jump":"Step off a low box (30–45 cm), then jump up the instant you land. Advanced: do these after a few months of other jumps.","single-leg-box-jump":"Start with a low box. Land softly on the same leg.","jump-rope":"Needs a jump rope. Good warm-up and calf conditioning."});
-const linkable = x => x && !x.custom && !x.ll;
-let LIB=BASE_LIB, BY_SLUG={}, BY_NAME={};
+const linkable = x => x && !x.custom && !x.ll && !x.open;
+let LIB=BASE_LIB, BY_SLUG={}, BY_NAME={}, NAMED=new Map(), libSig=null;
 function rebuildLib(list){
   const customs = (list||[]).filter(x=>x.type==="exercise");
   const over = Object.fromEntries(customs.filter(c=>c.overrides).map(c=>[c.overrides,c]));
-  LIB = BASE_LIB.map(x=> over[x.slug] ? {...x, hits:over[x.slug].hits, customId:over[x.slug].id, edited:true} : x)
+  const own = new Set(customs.filter(c=>!c.overrides).map(c=>(c.name||"").toLowerCase()));
+  LIB = BASE_LIB.filter(x=>!(x.open&&own.has(x.name.toLowerCase()))).map(x=> over[x.slug] ? {...x, hits:over[x.slug].hits, customId:over[x.slug].id, edited:true} : x)
     .concat(customs.filter(c=>!c.overrides).map(c=>({name:c.name,eq:c.eq||"bw",slug:"custom-"+c.id,hits:c.hits||{},custom:true,customId:c.id,diff:"",mech:"",plyo:!!c.plyo})));
   BY_SLUG = Object.fromEntries(LIB.map(x=>[x.slug,x]));
   BY_NAME = Object.fromEntries(LIB.map(x=>[x.name.toLowerCase(),x]));
+  const sig=JSON.stringify(customs.map(c=>[c.id,c.name,c.eq,c.overrides,c.hits,c.plyo])); if(sig!==libSig){ libSig=sig; NAMED=new Map(); libIdx=null; }
+}
+/* the library entry for a name. If it isn't in the library by that exact name: same exercise under another name (short forms,
+   word order, typos) → {matched}; otherwise read from the movement in the name → {guess}; nothing usable → undefined */
+let libIdx=null, exbReady=false;
+const libWords=x=>x._w||(x._w=EXB.norm(x.name,true));
+function libIndex(){
+  if(!exbReady){ exbReady=true; EXB.learn(BASE_LIB.map(x=>x.name)); }
+  if(!libIdx){ const keys=new Map(), df=new Map(); [...LIB].sort((a,b)=>(b.custom?1:0)-(a.custom?1:0)).forEach(x=>{ const k=EXB.key(libWords(x)); if(k&&!keys.has(k)) keys.set(k,x); new Set(libWords(x).split(" ")).forEach(w=>df.set(w,(df.get(w)||0)+1)); }); libIdx={keys,df}; }
+  return libIdx;
+}
+const mainsOf=x=>Object.entries(x.hits||{}).filter(h=>h[1].role==="main").map(h=>h[0]);
+// closest library exercise by words (rare words count more), optionally only ones that train the same main muscle
+function nearestEx(n,mains){
+  const {df}=libIndex(); const W=w=>EXB.FILL.has(w)?0:Math.log(1+LIB.length/(df.get(w)||1)); const q=new Set(n.split(" ")); const qs=[...q].reduce((a,w)=>a+W(w),0); let best=null,bs=0;
+  for(const x of LIB){ if(x.cardio) continue; const ws=new Set(libWords(x).split(" ")); let both=0,ts=0; ws.forEach(w=>{ const v=W(w); ts+=v; if(q.has(w)) both+=v; }); if(!both) continue; if(mains&&!mainsOf(x).some(m=>mains.includes(m))) continue; const s=both/(qs+ts-both); if(s>bs+1e-9||(s>bs-1e-9&&best&&best.open&&!x.open)){ bs=s; best=x; } }
+  return best&&{x:best,s:bs};
+}
+function libOf(name){
+  const k=(name||"").trim().toLowerCase(); if(!k) return undefined;
+  if(Object.prototype.hasOwnProperty.call(BY_NAME,k)) return BY_NAME[k];
+  if(NAMED.has(k)) return NAMED.get(k);
+  let out; try{ out=recognize(k); }catch(e){ out=undefined; }
+  if(NAMED.size>3000) NAMED.clear(); NAMED.set(k,out); return out;
+}
+function recognize(k){
+  const {keys}=libIndex(); const n=EXB.norm(k); if(!n) return undefined;
+  const same=keys.get(EXB.key(n)); if(same&&same.custom) return {...same,matched:same.name};
+  const al=EXB.alias(n); const hit=(al&&BY_NAME[al.toLowerCase()])||same; if(hit) return {...hit,matched:hit.name};
+  const g=EXB.read(k,n); const mk=o=>({name:k,slug:"",eq:"",hits:{},diff:"",mech:"",custom:true,guess:true,...o});
+  if(g&&g.none) return mk({untracked:true});
+  if(g&&g.cardio) return mk({cardio:true,eq:"cardio"});
+  if(g&&!g.word){ const near=nearestEx(n,Object.entries(g.hits).filter(h=>h[1].role==="main").map(h=>h[0])); return mk({hits:g.hits,mech:g.mech,plyo:g.plyo,eq:g.eq||(near&&near.x.eq)||"other",near:near&&near.s>=.3?near.x.name:""}); }
+  const near=nearestEx(n); if(near&&near.s>=.6) return mk({hits:near.x.hits,mech:near.x.mech,eq:near.x.eq,near:near.x.name});
+  return g ? mk({hits:g.hits,eq:g.eq||"other"}) : undefined;
 }
 rebuildLib([]);
 function hitsHTML(x, compact){
@@ -1690,7 +2971,7 @@ let libTarget = null; // "log" | "tpl" | null
 const workouts = () => items.filter(x=>x.type==="workout");
 const templates = () => items.filter(x=>x.type==="template").sort((a,b)=>(a.order??a.createdAt??0)-(b.order??b.createdAt??0));
 
-function availEq(l){ const k=LOCS[l||loc]?(l||loc):"gym"; const own=S().locEq&&S().locEq[k]; return new Set(Array.isArray(own)?["bw",...own]:LOCS[k].eq); }
+function availEq(l){ const k=LOCS[l||loc]?(l||loc):"gym"; const own=S().locEq&&S().locEq[k]; return new Set(Array.isArray(own)?["bw",...own,...(k==="gym"&&own.includes("mach")&&!own.includes("-other")?["other"]:[])]:LOCS[k].eq); }   // gym lists saved before "Other gear" existed get it too
 /* ---- tailoring: equipment swaps and time fitting ---- */
 const SLUG2PAT={}; for(const p in PATTERNS) for(const s of PATTERNS[p].l) if(!SLUG2PAT[s]) SLUG2PAT[s]=p;
 // time per workout is a range you type: from lo to hi minutes (either can be left empty)
@@ -1705,9 +2986,9 @@ function rangeInputs(r,key,label){ return `<div class="trange" data-trange="${ke
 </div>`; }
 // swap any exercise that needs equipment you don't have for one that trains the same movement
 function tailorEquip(exs){
-  const av=availEq(), used=new Set(exs.map(x=>(BY_NAME[(x.name||"").toLowerCase()]||{}).slug).filter(Boolean)); const out=[], swaps=[], dropped=[];
+  const av=availEq(), used=new Set(exs.map(x=>(libOf((x.name||""))||{}).slug).filter(Boolean)); const out=[], swaps=[], dropped=[];
   for(const x of exs){
-    const lib=BY_NAME[(x.name||"").toLowerCase()];
+    const lib=libOf((x.name||""));
     if(!lib||lib.custom||av.has(lib.eq)){ out.push(x); continue; }
     const pat=SLUG2PAT[lib.slug]; const alt=pat&&pick(pat,used);
     if(alt){ used.add(alt.slug); const bw=alt.eq==="bw"; const y={...x,name:alt.name,slug:alt.slug}; if(bw&&!PATTERNS[pat].p&&!PATTERNS[pat].k&&(y.hi||0)<12){ y.lo=Math.max(y.lo||8,8); y.hi=Math.max(y.hi||15,15); } out.push(y); swaps.push([x.name,alt.name]); }
@@ -1718,7 +2999,7 @@ function tailorEquip(exs){
 // trim (or top up) a session so it fits the minutes you have; returns a new exercise list
 function tailorTime(exs,minutes,superset,atLeast){
   let E=exs.map(x=>({...x})); atLeast=+atLeast||0; if(!minutes&&!atLeast) return {exs:E,changed:false};
-  const est=()=>estMinutes({exercises:E,superset}); const isComp=x=>{ const l=BY_NAME[(x.name||"").toLowerCase()]; const p=l&&SLUG2PAT[l.slug]; return p?!!(PATTERNS[p].c||PATTERNS[p].p):x.lo<10; };
+  const est=()=>estMinutes({exercises:E,superset}); const isComp=x=>{ const l=libOf((x.name||"")); const p=l&&SLUG2PAT[l.slug]; return p?!!(PATTERNS[p].c||PATTERNS[p].p):x.lo<10; };
   const start=est(); let guard=0;
   const setsDown=(min,compToo)=>{ while(minutes&&est()>minutes&&guard++<200){ const i=E.map((x,k)=>[x,k]).filter(([x])=>x.sets>min&&!isCardio(x.name)&&(compToo||!isComp(x))).sort((a,b)=>isComp(a[0])-isComp(b[0])||b[0].sets-a[0].sets||b[1]-a[1])[0]; if(!i) break; E[i[1]].sets--; } };
   const restTo=(c,a)=>{ if(minutes&&est()>minutes) E.forEach(x=>{ x.rest=Math.min(x.rest||90,isComp(x)?c:a); }); };
@@ -1842,7 +3123,7 @@ const down5=kg=>{ const st=STEP(), cur=dispR(kg); let v=Math.round(cur*0.9/st)*s
 const fmt5=kg=>(Math.round(toDisp(kg)*10)/10).toString();
 function coach(ex, excludeId){
   const name=(ex.name||"").trim(); if(!name) return null;
-  const lib=BY_NAME[name.toLowerCase()];
+  const lib=libOf(name);
   const hist=sessionsFor(name).filter(s=>s.wid!==excludeId);
   const lastEx = (()=>{ for(const w of sortedW()){ if(w.id===excludeId) continue; const e=w.exercises.find(e=>e.name.toLowerCase()===name.toLowerCase()); if(e) return e; } return null; })();
   const isoX = lib?.mech==="I";
@@ -1890,7 +3171,7 @@ function overloadTip(ex,excludeId){ const c=coach(ex,excludeId); return c?c.text
 function workoutVolume(w){ return w.exercises.reduce((t,e)=>t+e.sets.reduce((a,s)=>a+s.w*s.r,0),0); }
 function weekStart(ds){ const d=new Date(ds+"T12:00"); const day=(d.getDay()-(S().weekStart??1)+7)%7; d.setDate(d.getDate()-day); return isoD(d); }
 /* weekly set credit: main muscle = 1 set, secondary = 0.5 set (fractional counting) */
-function creditFor(name){ const e=BY_NAME[name.toLowerCase()]; if(!e) return {}; const o={}; for(const [g,h] of Object.entries(e.hits)) o[g]=h.role==="main"?1:0.5; return o; }
+function creditFor(name){ const e=libOf(name); if(!e) return {}; const o={}; for(const [g,h] of Object.entries(e.hits)) o[g]=h.role==="main"?1:0.5; return o; }
 function estMinutes(t){
   let sec=300; const ex=t.exercises;
   for(let i=0;i<ex.length;i++){
@@ -1908,7 +3189,7 @@ const ADVISE_GROUPS=["Chest","Back","Shoulders","Biceps","Triceps","Quads","Hams
 function groupAdvice(g,v,doneNames){
   const T=tgt(g); if(v>=T.lo&&v<=T.hi) return "";
   const mine=[...new Set(doneNames)].filter(n=>creditFor(n)[g]===1);
-  const pickFor=()=>{ for(const p of GROUP_PATS[g]||[]){ const e=pick(p,new Set(mine.map(n=>BY_NAME[n.toLowerCase()]?.slug))); if(e) return e.name; } return null; };
+  const pickFor=()=>{ for(const p of GROUP_PATS[g]||[]){ const e=pick(p,new Set(mine.map(n=>libOf(n)?.slug))); if(e) return e.name; } return null; };
   if(v<T.lo){ const need=Math.ceil(T.lo-v); const add=pickFor();
     if(mine.length){ const two=mine.slice(0,2); return `<b>Add about ${need} set${need>1?"s":""} a week.</b> Easiest: +1 set on ${two.join(" and ")}${need>two.length&&add?`, or add ${add} (3 sets)`:""}.`; }
     return add ? `<b>Barely trained.</b> Add ${add} for 3 sets, twice a week, to reach ${need}+ sets.` : `<b>Add about ${need} sets a week.</b>`; }
@@ -1966,7 +3247,7 @@ function renderLog(){
   renderQuick();
   const list=$("#exList"); list.innerHTML="";
   draft.exercises.forEach((ex,ei)=>{
-    const lib=BY_NAME[ex.name.toLowerCase()];
+    const lib=libOf(ex.name);
     const card=document.createElement("div"); card.className="card ex-card";
     card.innerHTML=`
       <div class="ex-head">
@@ -1999,26 +3280,38 @@ function renderLog(){
   });
   if(!draft.exercises.length) list.innerHTML=`<div class="card empty"><b>No exercises yet</b>Start a session above, add one, or browse the library.</div>`;
 }
-function metaHTML(ex,lib){
+// what Jim made of a name that isn't in the library word for word (at: which button to use, "log" or "tpl" + row)
+function readNote(name,lib,at,typing){
+  const fix=t=>`<button class="linkbtn fixmus" data-fixmus="${at}">${t}</button>`;
+  if(!lib) return typing||(name||"").trim().length<2 ? "" : `<br><span class="jread"><span>Jim doesn't know this one yet, so it isn't counted for any muscle.</span> ${fix("Choose its muscles")}</span>`;
+  if(lib.untracked) return `<br><span class="jread"><span>Stretching and neck work aren't counted in your weekly sets.</span> ${fix("Choose its muscles")}</span>`;
+  if(lib.matched&&!typing) return `<br><span class="jread"><span>Counted as</span> <b data-noi18n>${esc(lib.matched)}</b></span>`;
+  if(lib.guess&&!lib.cardio) return `<br><span class="jread"><span>Jim worked this out from the name.</span>${lib.near?` <span>Closest match:</span> <b data-noi18n>${esc(lib.near)}</b>`:""} ${fix("Not right? Change muscles")}</span>`;
+  return "";
+}
+function fixMuscles(name,back){ const l=libOf(name); libTarget=null; exForm={id:null,name:name.trim(),eq:(l&&l.eq&&l.eq!=="cardio"&&l.eq)||"other",hits:l?JSON.parse(JSON.stringify(l.hits)):{},back}; showTab("library"); renderExForm(); $("#exForm").scrollIntoView({block:"start"}); }
+function metaHTML(ex,lib,typing){
   const parts=[]; if(ex.lo) parts.push(lib&&lib.cardio?`<b>Target ${prescr(ex)}</b>`:`<b>Target ${ex.lo}–${ex.hi} reps</b>`); if(linkable(lib)) parts.push(`<a href="${mwUrl(lib.slug)}" target="_blank" rel="noopener">How to do it on MuscleWiki.com ↗</a>`);
-  return parts.join(" · ")+(lib&&Object.keys(lib.hits).length?`<br>Works: ${hitsHTML(lib,true)}${linkable(lib)?` <span class="mw-src">(muscle info: MuscleWiki)</span>`:""}`:"");
+  return parts.join(" · ")+(lib&&Object.keys(lib.hits).length?`<br>Works: ${hitsHTML(lib,true)}${linkable(lib)?` <span class="mw-src">(muscle info: MuscleWiki)</span>`:""}`:"")+readNote(ex.name,lib,"log-"+draft.exercises.indexOf(ex),typing);
 }
 function tipHTML(ex){ const c=coach(ex,editingId); const i=draft.exercises.indexOf(ex); return c?`<span class="coach-k ${c.k}">${c.label}</span><span class="grow">${esc(c.text)}</span>`:""; }
-function refreshExMeta(ei){
-  const ex=draft.exercises[ei]; const lib=BY_NAME[ex.name.toLowerCase()];
+function refreshExMeta(ei,typing){
+  const ex=draft.exercises[ei]; const lib=libOf(ex.name);
   const h=$(`[data-hint="${ei}"]`); if(h) h.textContent=lastSessionText(ex.name,editingId);
   const t=$(`[data-tip="${ei}"]`); if(t){ t.style.display=ex.name?"":"none"; t.innerHTML=tipHTML(ex); }
-  const m=$(`[data-meta="${ei}"]`); if(m) m.innerHTML=metaHTML(ex,lib);
+  const m=$(`[data-meta="${ei}"]`); if(m) m.innerHTML=metaHTML(ex,lib,typing);
 }
 $("#exList").addEventListener("input",e=>{
   const t=e.target;
-  if(t.dataset.ex!=null){ const ei=+t.dataset.ex; const was=isCardio(draft.exercises[ei].name); draft.exercises[ei].name=t.value; refreshExMeta(ei); if(was!==isCardio(t.value)){ saveDraftSoon(); renderLog(); const f=$(`[data-ex="${ei}"]`); if(f){ f.focus(); f.setSelectionRange(f.value.length,f.value.length); } return; } }
+  if(t.dataset.ex!=null){ const ei=+t.dataset.ex; const was=isCardio(draft.exercises[ei].name); draft.exercises[ei].name=t.value; refreshExMeta(ei,true); if(was!==isCardio(t.value)){ saveDraftSoon(); renderLog(); const f=$(`[data-ex="${ei}"]`); if(f){ f.focus(); f.setSelectionRange(f.value.length,f.value.length); } return; } }
   else if(t.dataset.w){ const [ei,si]=t.dataset.w.split("-").map(Number); draft.exercises[ei].sets[si].w = t.value===""?"":Math.max(0,fromDisp(parseFloat(t.value)||0)); }   // no negative weights (they'd subtract from volume)
   else if(t.dataset.r){ const [ei,si]=t.dataset.r.split("-").map(Number); draft.exercises[ei].sets[si].r = t.value===""?"":Math.max(0,parseInt(t.value)||0); }
   saveDraftSoon();
 });
+$("#exList").addEventListener("change",e=>{ const t=e.target; if(t.dataset.ex!=null&&draft.exercises[+t.dataset.ex]) refreshExMeta(+t.dataset.ex); });
 $("#exList").addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.fixmus){ fixMuscles(draft.exercises[+b.dataset.fixmus.split("-")[1]].name,"log"); return; }
   if(b.dataset.addset!=null){ const ex=draft.exercises[+b.dataset.addset]; const last=ex.sets[ex.sets.length-1]; ex.sets.push(last?{w:last.w,r:last.r}:{w:"",r:""}); }
   else if(b.dataset.delset){ const [ei,si]=b.dataset.delset.split("-").map(Number); draft.exercises[ei].sets.splice(si,1); if(!draft.exercises[ei].sets.length) draft.exercises[ei].sets.push({w:"",r:""}); }
   else if(b.dataset.delex!=null){ draft.exercises.splice(+b.dataset.delex,1); }
@@ -2145,7 +3438,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest(".setup-card [data-sloc],.setup-card [data-seq]"); if(!b) return;
   if(b.dataset.sloc){ loc=b.dataset.sloc; ls.set("liftlog.loc",loc); $("#locSel").value=loc; renderSetup(); if(currentTab==="plan") renderSplits(); toast("Setup: "+LOCS[loc].label); return; }
   if(demo){ toast("Exit Jemima's example to change your equipment and time"); return; }
-  if(b.dataset.seq){ const cur=[...availEq()].filter(x=>x!=="bw"); const e=b.dataset.seq; const next=cur.includes(e)?cur.filter(x=>x!==e):[...cur,e]; saveSetup({locEq:Object.assign({},S().locEq||{},{[loc]:next})}); }
+  if(b.dataset.seq){ const cur=[...availEq()].filter(x=>x!=="bw"); const e=b.dataset.seq; const next=(cur.includes(e)?cur.filter(x=>x!==e):[...cur,e]).filter(x=>x!=="-other"); if(!next.includes("other")) next.push("-other"); saveSetup({locEq:Object.assign({},S().locEq||{},{[loc]:next})}); }
   renderSetup(); renderQuick(); if(currentTab==="plan"){ renderSplits(); renderTemplates(); }
 });
 function renderSplits(){
@@ -2185,7 +3478,7 @@ function renderTemplates(){
   if(!t.length){ el.innerHTML=`<div class="card empty"><b>No sessions yet</b>Create a split above or build your own.</div>`; return; }
   el.innerHTML=t.map(x=>{
     const lines=x.exercises.map((e,i)=>{ let tag=""; if(x.superset){ const pair=Math.floor(i/2); tag=`<span class="ss">${String.fromCharCode(65+pair)}${i%2+1}</span> `; }
-      const lib=BY_NAME[e.name.toLowerCase()]; return `${tag}<b>${prescr(e)}</b> ${esc(e.name)}${lib?` <span style="color:var(--muted)">· ${Object.entries(lib.hits).filter(h=>h[1].role==="main").map(h=>h[0]).join(", ")}</span>`:""}`; }).join("<br>");
+      const lib=libOf(e.name); return `${tag}<b>${prescr(e)}</b> ${esc(e.name)}${lib?` <span style="color:var(--muted)">· ${Object.entries(lib.hits).filter(h=>h[1].role==="main").map(h=>h[0]).join(", ")}</span>`:""}`; }).join("<br>");
     return `<div class="card">
       <div class="hist-top"><div><div class="hist-title">${esc(x.name)}</div>
         <div class="hist-meta">${x.exercises.length} exercises · ${x.exercises.reduce((a,e)=>a+e.sets,0)} sets · ~${estMinutes(x)} min${x.superset?" · supersets":""}</div></div>
@@ -2226,7 +3519,7 @@ function renderEditor(){
     <div class="fld" style="margin-bottom:12px"><label for="tName">Session name</label><input type="text" id="tName" value="${esc(t.name)}" placeholder="e.g. Upper body – quick"></div>
     <label class="switch" style="margin-bottom:14px" title="Pair exercises back-to-back (A1/A2) with shorter rest"><input type="checkbox" id="tSS" ${t.superset?"checked":""}> Supersets: pair exercises to save time</label>
     ${builderHTML(t)}
-    <div id="edRows">${t.exercises.map((e,i)=>{ const lib=BY_NAME[e.name.toLowerCase()];
+    <div id="edRows">${t.exercises.map((e,i)=>{ const lib=libOf(e.name);
       const tag=t.superset?`${String.fromCharCode(65+Math.floor(i/2))}${i%2+1} · `:"";
       return `<div class="ed-item">
       <div class="num">${tag}Exercise ${i+1}</div>
@@ -2239,7 +3532,7 @@ function renderEditor(){
         ${lib&&lib.cardio?`<div class="fld" style="grid-column:span 2"><label for="er${i}">Minutes</label><input id="er${i}" type="text" value="${e.lo===e.hi?e.lo:e.lo+"–"+e.hi}" data-er="${i}" placeholder="15–20"></div>`:`<div class="fld"><label for="er${i}">Reps</label><input id="er${i}" type="text" value="${e.lo}–${e.hi}" data-er="${i}" placeholder="8–12"></div>
         <div class="fld"><label for="ert${i}">Rest <span class="hl">min:sec</span></label><select id="ert${i}" data-erest="${i}">${restOpts(e.rest)}</select></div>`}
       </div>
-      <div class="hint" data-ehits="${i}" style="margin:8px 0 0">${lib?hitsHTML(lib,true):""}</div>
+      <div class="hint" data-ehits="${i}" style="margin:8px 0 0">${edHits(e.name,i)}</div>
     </div>`; }).join("")}</div>
     ${t.exercises.length?"":`<p class="hint">No exercises yet. Add a row or pick from the library.</p>`}
     <div class="row wrap-row" style="margin:6px 0 14px">
@@ -2368,24 +3661,27 @@ const parseRange=v=>{ const m=String(v).match(/(\d+)\D+(\d+)/); if(m){ const a=+
 $("#editorCard").addEventListener("input",e=>{
   const t=e.target; if(!tdraft) return;
   if(t.id==="tName"){ tdraft.name=t.value; tdraft.autoName=false; }
-  else if(t.dataset.en!=null){ const i=+t.dataset.en; tdraft.exercises[i].name=t.value; const lib=BY_NAME[t.value.toLowerCase()]; const h=$(`[data-ehits="${i}"]`); if(h) h.innerHTML=lib?hitsHTML(lib,true):""; }
+  else if(t.dataset.en!=null){ const i=+t.dataset.en; tdraft.exercises[i].name=t.value; const h=$(`[data-ehits="${i}"]`); if(h) h.innerHTML=edHits(t.value,i,true); }
   else if(t.dataset.es!=null) tdraft.exercises[+t.dataset.es].sets=Math.max(1,Math.min(10,parseInt(t.value)||1));
   else if(t.dataset.er!=null){ const [lo,hi]=parseRange(t.value); Object.assign(tdraft.exercises[+t.dataset.er],{lo,hi}); }
   saveT();
 });
+const edHits=(name,i,typing)=>{ const lib=libOf(name); return (lib?hitsHTML(lib,true):"")+readNote(name,lib,"tpl-"+i,typing).replace(/^<br>/,lib&&Object.keys(lib.hits).length?"<br>":""); };
 $("#editorCard").addEventListener("change",e=>{
   const t=e.target; if(!tdraft) return;
+  if(t.dataset.en!=null){ const h=$(`[data-ehits="${t.dataset.en}"]`); if(h) h.innerHTML=edHits(t.value,+t.dataset.en); return; }
   if(t.id==="tSS"){ tdraft.superset=t.checked; saveT(); renderEditor(); }
   else if(t.dataset.erest!=null){ tdraft.exercises[+t.dataset.erest].rest=+t.value; saveT(); renderEditor(); }
   else if(t.dataset.es!=null||t.dataset.er!=null){ renderEditor(); }
 });
 $("#editorCard").addEventListener("click",async e=>{
   const b=e.target.closest("button"); if(!b||!tdraft) return; const ex=tdraft.exercises;
+  if(b.dataset.fixmus){ fixMuscles(ex[+b.dataset.fixmus.split("-")[1]].name,"plan"); return; }
   if(b.id==="edAdd"){ ex.push({name:"",sets:3,lo:8,hi:12,rest:90}); }
   else if(b.id==="edLib"){ libTarget="tpl"; showTab("library"); return; }
   else if(b.id==="edCancel"){ tdraft=null; saveT(); renderEditor(); return; }
   else if(b.id==="edSave"){
-    const clean=ex.filter(x=>x.name.trim()).map(x=>({...x,name:x.name.trim(),slug:BY_NAME[x.name.trim().toLowerCase()]?.slug||null}));
+    const clean=ex.filter(x=>x.name.trim()).map(x=>({...x,name:x.name.trim(),slug:libOf(x.name.trim())?.slug||null}));
     if(!clean.length){ toast("Add at least one exercise"); return; }
     const it={...tdraft,name:tdraft.name.trim()||"My session",exercises:clean,id:tdraft.id||uid(),createdAt:tdraft.createdAt||Date.now(),order:tdraft.order||Date.now()};
     try{ await persist(it); tdraft=null; saveT(); renderEditor(); toast("Session saved"); }catch(err){ toast("Couldn't save – try again"); }
@@ -2410,6 +3706,10 @@ let libMatch = ls.get("liftlog.libMatch","any");
 const DIFFS=["Novice","Beginner","Intermediate","Advanced"];
 const tglArr=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
 let exForm = null; // custom exercise being created/edited
+let libShown={sig:"",n:60};
+function libFinds(x,q){ if(x.name.toLowerCase().includes(q)) return true; libIndex(); if(libFinds.q!==q){ libFinds.q=q; const l=libOf(q); libFinds.s=l&&!l.guess?l.slug:null; libFinds.t=[EXB.norm(q),EXB.norm(q,true)].map(s=>s.split(" ").filter(w=>w&&!EXB.FILL.has(w))).filter(a=>a.length); }
+  if(libFinds.s&&x.slug===libFinds.s) return true;
+  const ws=libWords(x).split(" "); return libFinds.t.some(a=>a.every(w=>ws.some(y=>y.startsWith(w)||(w.length>6&&y.slice(0,6)===w.slice(0,6))))); }
 function renderLibrary(){
   const av = $("#libAll").checked ? new Set(EQ_ORDER) : availEq();
   const ck=on=>on?'<span class="ck">✓</span>':"";
@@ -2429,15 +3729,17 @@ function renderLibrary(){
   $("#libActive").innerHTML = act.length ? `<span class="hint" style="margin:0">${act.length} filter${act.length===1?"":"s"}:</span>${act.map(([t,k,v])=>`<button class="chip sm on" data-rm="${t}|${k}" title="Remove">${esc(v)} ✕</button>`).join("")}<button class="btn sm ghost" data-rm="all">Clear all</button>` : "";
   const q=$("#libSearch").value.trim().toLowerCase();
   const tops=topPicks();
-  let list=LIB.filter(x=>(av.has(x.eq)||x.custom) && (!libEqs.length||libEqs.includes(x.eq)) && (!libMech.length||libMech.includes(x.mech)) && (!libDiff.length||libDiff.includes(x.diff)) && (!libMs.length||(libMatch==="all"?libMs.every:libMs.some).call(libMs,m=>m==="plyo"?x.plyo:m==="cardio"?x.cardio:x.hits[m])) && (!libSubs.length||libSubs.some(k=>{ const [g,r]=k.split("|"); return x.hits[g]&&x.hits[g].regions.includes(r); })) && (!q||x.name.toLowerCase().includes(q)));
+  let list=LIB.filter(x=>(av.has(x.eq)||x.custom) && (!libEqs.length||libEqs.includes(x.eq)) && (!libMech.length||libMech.includes(x.mech)) && (!libDiff.length||libDiff.includes(x.diff)) && (!libMs.length||(libMatch==="all"?libMs.every:libMs.some).call(libMs,m=>m==="plyo"?x.plyo:m==="cardio"?x.cardio:x.hits[m])) && (!libSubs.length||libSubs.some(k=>{ const [g,r]=k.split("|"); return x.hits[g]&&x.hits[g].regions.includes(r); })) && (!q||libFinds(x,q)));
+  const qx=q&&libOf(q), qn=qx&&!qx.guess?qx.slug:null, qs=x=>!q?0:x.slug===qn?0:x.name.toLowerCase().startsWith(q)?1:x.name.toLowerCase().includes(q)?2:3;   // best name match first
+  const sig=[q,libMs,libEqs,libMech,libDiff,libSubs,libMatch,loc,$("#libAll").checked].join("~"); if(sig!==libShown.sig) libShown={sig,n:60};
   const mainFirst=x=>libMs.reduce((a,m)=>a+(x.hits[m]?.role==="main"?1:0),0);
-  list.sort((a,b)=> (b.custom?1:0)-(a.custom?1:0) || mainFirst(b)-mainFirst(a) || (tops.has(b.slug)-tops.has(a.slug)) || EQ_ORDER.indexOf(a.eq)-EQ_ORDER.indexOf(b.eq) || a.name.localeCompare(b.name));
+  list.sort((a,b)=> (b.custom?1:0)-(a.custom?1:0) || qs(a)-qs(b) || mainFirst(b)-mainFirst(a) || (tops.has(b.slug)-tops.has(a.slug)) || EQ_ORDER.indexOf(a.eq)-EQ_ORDER.indexOf(b.eq) || a.name.localeCompare(b.name));
   $("#libCount").textContent=list.length+" exercises";
   const tgt=$("#libTarget");
   if(libTarget){ tgt.style.display=""; tgt.innerHTML=`<span>Adding to <b>${libTarget==="log"?"today's workout":"“"+esc(tdraft?.name||"new session")+"”"}</b>. Tap + on any exercise.</span><button class="btn sm" id="libDone" style="margin-left:auto">Done</button>`; }
   else tgt.style.display="none";
   renderExForm();
-  $("#libList").innerHTML = list.length ? list.map(x=>`<div class="lib-item">
+  $("#libList").innerHTML = list.length ? list.slice(0,libShown.n).map(x=>`<div class="lib-item">
       <div class="grow">${!linkable(x)?`<span class="lib-name">${esc(x.name)}</span>`:`<a class="lib-name" href="${mwUrl(x.slug)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(x.name)} <span style="color:var(--muted);font-weight:500">↗</span></a>`}
         <div class="lib-meta">${x.custom?'<span class="badge star">Your exercise</span>':""}${x.cardio?'<span class="badge star">❤️ Cardio</span>':""}${x.plyo?'<span class="badge star">⚡ Plyo</span>':""}${x.ll&&!x.cardio?'<span class="badge">Jim drill</span>':""}${x.edited?'<span class="badge star">Muscles edited</span>':""}${tops.has(x.slug)?'<span class="badge star">★ Top pick</span>':""}<span class="badge">${EQ[x.eq]||"Other"}</span>${x.diff?`<span class="badge">${x.diff}</span>`:""}${x.mech?`<span class="badge">${x.mech==="C"?"Compound":"Isolation"}</span>`:""}</div>
         ${hitsHTML(x)}
@@ -2447,7 +3749,7 @@ function renderLibrary(){
       <div class="row" style="gap:4px;flex-shrink:0;flex-direction:column;align-items:stretch">
         <button class="btn sm" data-addlog="${esc(x.slug)}" title="Add to today's workout">+ Log</button>
         <button class="btn sm" data-addtpl="${esc(x.slug)}" title="Add to a session you're building">+ Session</button>
-      </div></div>`).join("") : `<div class="empty"><b>No matches</b>Try another muscle, turn on “Show all equipment”, or create your own exercise.</div>`;
+      </div></div>`).join("")+(list.length>libShown.n?`<button class="btn ghost" id="libMore" style="width:100%;margin:8px 0">Show more exercises</button>`:"") : `<div class="empty"><b>No matches</b>Try another muscle, turn on “Show all equipment”, or create your own exercise.</div>`;
 }
 function renderExForm(){
   const el=$("#exForm");
@@ -2455,7 +3757,7 @@ function renderExForm(){
   el.style.display="";
   const f=exForm; const locked=!!f.overrides;
   el.innerHTML=`<h3 style="font-size:17px">${locked?"Edit muscles: "+esc(f.name):f.id?"Edit your exercise":"Create an exercise"}</h3>
-    ${locked?`<p class="hint">Changes only apply to your library and weekly set counts. You can reset to MuscleWiki's data at any time.</p>`:`
+    ${locked?`<p class="hint">Changes only apply to your library and weekly set counts. You can go back to the original muscles at any time.</p>`:`
     <div class="row wrap-row" style="align-items:flex-end;margin-bottom:12px">
       <div class="fld grow" style="min-width:200px"><label for="cxName">Exercise name</label><input id="cxName" type="text" value="${esc(f.name)}" placeholder="e.g. Landmine Press"></div>
       <div class="fld" style="min-width:150px"><label for="cxEq">Equipment</label><select id="cxEq">${EQ_ORDER.map(e=>`<option value="${e}" ${f.eq===e?"selected":""}>${EQ[e]}</option>`).join("")}</select></div>
@@ -2468,7 +3770,7 @@ function renderExForm(){
         ${role&&REGIONS[g].length?`<div class="chips">${REGIONS[g].map(r=>`<button class="chip sm ${h.regions.includes(r)?"on":""}" data-mreg="${g}|${r}">${r}</button>`).join("")}</div>`:""}</div>`; }).join("")}</div>
     <div class="row wrap-row" style="margin-top:14px">
       <button class="btn" id="cxCancel">Cancel</button>
-      ${f.id?`<button class="btn" id="cxDelete" style="color:var(--danger)">${locked?"Reset to MuscleWiki":"Delete"}</button>`:""}
+      ${f.id?`<button class="btn" id="cxDelete" style="color:var(--danger)">${locked?"Reset muscles":"Delete"}</button>`:""}
       <button class="btn primary grow" id="cxSave">Save</button>
     </div>`;
 }
@@ -2478,15 +3780,15 @@ $("#exForm").addEventListener("click",async e=>{
   const b=e.target.closest("button"); if(!b||!exForm) return;
   if(b.dataset.mrole){ const g=b.dataset.mrole; const h=exForm.hits[g]; if(!h) exForm.hits[g]={role:"main",regions:[]}; else if(h.role==="main") h.role="also"; else delete exForm.hits[g]; renderExForm(); return; }
   if(b.dataset.mreg){ const [g,r]=b.dataset.mreg.split("|"); const h=exForm.hits[g]; const i=h.regions.indexOf(r); if(i>=0) h.regions.splice(i,1); else h.regions.push(r); renderExForm(); return; }
-  if(b.id==="cxCancel"){ exForm=null; renderExForm(); return; }
-  if(b.id==="cxDelete"){ const id=exForm.id; const msg=exForm.overrides?"Go back to MuscleWiki's muscle data for this exercise?":"Delete this exercise? Logged workouts keep their history.";
+  if(b.id==="cxCancel"){ const back=exForm.back; exForm=null; renderExForm(); if(back) showTab(back); return; }
+  if(b.id==="cxDelete"){ const id=exForm.id; const msg=exForm.overrides?"Go back to the original muscles for this exercise?":"Delete this exercise? Logged workouts keep their history.";
     confirmBox(exForm.overrides?"Reset muscles?":"Delete exercise?",msg,async()=>{ await removeItem(id); exForm=null; renderLibrary(); }, exForm.overrides?"Reset":"Delete"); return; }
   if(b.id==="cxSave"){
     const name=(exForm.name||"").trim(); if(!name){ toast("Give your exercise a name"); return; }
     if(!Object.keys(exForm.hits).length){ toast("Pick at least one muscle"); return; }
     if(!exForm.overrides && !exForm.id && BASE_LIB.some(x=>x.name.toLowerCase()===name.toLowerCase())){ toast("That name is already in the library – use “Edit muscles” on it instead"); return; }
     const it={type:"exercise",id:exForm.id||uid(),name,eq:exForm.eq||"bw",hits:exForm.hits,...(exForm.overrides?{overrides:exForm.overrides}:{}),createdAt:exForm.createdAt||Date.now()};
-    try{ await persist(it); exForm=null; toast("Exercise saved"); renderLibrary(); }catch(err){ toast("Couldn't save – try again"); }
+    const back=exForm.back; try{ await persist(it); exForm=null; toast("Exercise saved"); if(back) showTab(back); else renderLibrary(); }catch(err){ toast("Couldn't save – try again"); }
   }
 });
 $("#newExBtn").onclick=()=>{ exForm={id:null,name:$("#libSearch").value.trim(),eq:"bw",hits:{}}; renderExForm(); $("#exForm").scrollIntoView({behavior:"smooth",block:"start"}); };
@@ -2505,6 +3807,7 @@ $("#libSearch").addEventListener("input",renderLibrary);
 $("#libAll").addEventListener("change",renderLibrary);
 $("#libList").addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
+  if(b.id==="libMore"){ libShown.n+=60; renderLibrary(); return; }
   if(b.dataset.editmus){ const x=BY_SLUG[b.dataset.editmus]; if(!x) return;
     const rec=x.customId?items.find(i=>i.id===x.customId):null;
     exForm={id:x.customId||null,name:x.name,eq:x.eq,hits:JSON.parse(JSON.stringify(x.hits)),overrides:x.custom?null:x.slug,createdAt:rec?.createdAt};
@@ -2851,7 +4154,7 @@ function renderLogVol(){
 let grpSel=ls.get("liftlog.grp","all");
 function renderExPicker(){
   const names=allExerciseNames().filter(n=>!isCardio(n));   // cardio has no weight to chart
-  const role=(n,g)=>BY_NAME[n.toLowerCase()]?.hits?.[g]?.role;
+  const role=(n,g)=>libOf(n)?.hits?.[g]?.role;
   const groups=VG_ORDER.filter(g=>names.some(n=>role(n,g)));
   if(grpSel!=="all" && !groups.includes(grpSel)) grpSel="all";
   $("#grpPick").innerHTML=`<option value="all">All muscles</option>`+groups.map(g=>`<option value="${g}" ${g===grpSel?"selected":""}>${g}</option>`).join("");
@@ -2925,7 +4228,7 @@ function renderExercise(){
   const labels=ss.map(s=>new Date(s.date+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}));
   const s1=css("--s1"), s2=css("--s2"), grid=css("--line"), surf=css("--surface");
   const pr0=ss.length>30?0:4; const hl=ss.map(s=>selWeek&&weekStart(s.date)===selWeek); const pr=ss.map((s,i)=>hl[i]?8:(selWeek?2:pr0));
-  { const lib=BY_NAME[name.toLowerCase()]; $("#strNote").innerHTML = (lib&&Object.keys(lib.hits).length?`Works: ${hitsHTML(lib,true)}<br>`:"") + (selWeek ? (hl.some(Boolean)?`Big dots = week of ${fmtWeek(selWeek)}.`:`No ${esc(name)} sessions in the week of ${fmtWeek(selWeek)}.`) : ""); }
+  { const lib=libOf(name); $("#strNote").innerHTML = (lib&&Object.keys(lib.hits).length?`Works: ${hitsHTML(lib,true)}<br>`:"") + (selWeek ? (hl.some(Boolean)?`Big dots = week of ${fmtWeek(selWeek)}.`:`No ${esc(name)} sessions in the week of ${fmtWeek(selWeek)}.`) : ""); }
   const ds = isBW
     ? [{label:"Best set (reps)",data:ss.map(s=>Math.max(...s.sets.map(x=>x.r))),borderColor:s1,backgroundColor:s1,borderWidth:2,pointRadius:pr,pointHoverRadius:6,pointBorderColor:surf,pointBorderWidth:2,tension:.25},
        {label:"Total reps",data:ss.map(s=>s.sets.reduce((a,x)=>a+x.r,0)),borderColor:s2,backgroundColor:s2,borderWidth:2,pointRadius:pr,pointHoverRadius:6,pointBorderColor:surf,pointBorderWidth:2,tension:.25}]
@@ -3060,9 +4363,9 @@ function renderSettings(){
 
   <div class="row" style="margin-bottom:12px"><button class="btn" id="sReset">Reset to defaults</button><button class="btn primary grow" id="sSave">Save settings</button></div>
   <div class="card" id="creditsCard"><h3>About &amp; credits</h3>
-    <p class="hint" style="margin:0 0 8px"><b>Exercise information courtesy of <a href="https://musclewiki.com/" target="_blank" rel="noopener">MuscleWiki.com</a>.</b> The exercise names, the muscles each exercise works, muscle subgroups, difficulty level and compound/isolation type in Jim come from MuscleWiki, and every exercise links back to its MuscleWiki page for demo videos and instructions. Thank you to the MuscleWiki team. Jim is a free, non-profit app and is not affiliated with or endorsed by MuscleWiki.</p>
+    <p class="hint" style="margin:0 0 8px"><b>Exercise information courtesy of <a href="https://musclewiki.com/" target="_blank" rel="noopener">MuscleWiki.com</a>.</b> For 349 exercises, the names, muscles worked, muscle subgroups, difficulty level and compound/isolation type come from MuscleWiki, and each one links back to its MuscleWiki page for demo videos and instructions. Thank you to the MuscleWiki team. The other exercises come from the public-domain <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Free Exercise DB</a> and Jim's own list; Jim works out their muscles. Jim is a free, non-profit app and is not affiliated with or endorsed by MuscleWiki.</p>
     <p class="hint" style="margin:0 0 8px">Training guidance is based on published research, linked in the Training guide (for example <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877/" target="_blank" rel="noopener">PMC8884877</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5684266/" target="_blank" rel="noopener">Ralston et al. 2017</a>).</p>
-    <p class="hint" style="margin:0">Charts by Chart.js. © ${new Date().getFullYear()} Jeremy Baiden. Jim's name, logo and design are his; exercise information remains the property of MuscleWiki.</p>
+    <p class="hint" style="margin:0">Charts by Chart.js. © ${new Date().getFullYear()} Jeremy Baiden. Jim's name, logo and design are his; MuscleWiki's exercise information remains the property of MuscleWiki.</p>
   </div>`;
   if(signed && !demo){ $("#acctName").textContent=meInfo.name||"Signed in"; $("#acctEmail").textContent=meInfo.email||"Email hidden by your organization's settings"; }
   try{ clEnhance(); }catch(e){}
@@ -3153,7 +4456,7 @@ function genJemima(){
   }
   let order=1;
   Object.entries(D).forEach(([n,list])=>out.push({type:"template",id:"eric-t-"+n,name:n+" · Gym",loc:"gym",split:"uul",superset:false,inWeek:true,freq:1,order:order++,createdAt:order,
-    exercises:list.map(([en,,lo,hi])=>({name:en,slug:BY_NAME[en.toLowerCase()]?.slug||null,sets:3,lo,hi,rest:lo>=10?75:150}))}));
+    exercises:list.map(([en,,lo,hi])=>({name:en,slug:libOf(en)?.slug||null,sets:3,lo,hi,rest:lo>=10?75:150}))}));
   // body weight: ~3 weigh-ins a week, slow lean gain with daily noise
   { let seed=7; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
     const t=new Date(todayStr()+"T12:00"); for(let d=63; d>=0; d--){ if(![1,3,5].includes(new Date(t.getTime()-d*864e5).getDay())) continue; const ds=isoD(new Date(t.getTime()-d*864e5));
@@ -3165,7 +4468,7 @@ let autoDemo=false;
 const TOUR=[
   {tab:"log",t:"Log a workout",d:"Meet Jemima, a sample user who trains 2 upper days and 1 lower day a week. Start a session and Jim fills in the weights to use. A rest timer runs between sets.",el:null},
   {tab:"plan",t:"Plan",d:"Jemima's sessions: 2 upper days and 1 lower day. The bars show her planned weekly sets per muscle against the target range.",el:"#planVol"},
-  {tab:"library",t:"Exercise library",d:"Filter by several muscles, equipment, type and level at once. Each exercise shows its main muscles and the exact regions it hits, with information courtesy of MuscleWiki.com.",el:"#muscleChips"},
+  {tab:"library",t:"Exercise library",d:"Filter by several muscles, equipment, type and level at once. Each exercise shows its main muscles and the exact regions it hits. Type any name when you log and Jim works out the muscles.",el:"#muscleChips"},
   {tab:"home",t:"Meet Jim",d:"Your home screen. Jim tells you where you are in the week, lines up today's session with the weights to use, and leaves notes on what to change.",el:"#homeBody .today"},
   {tab:"progress",view:"history",t:"History",d:"Every workout Jemima logged, as a table: sets, weight, reps per set, reps in reserve, and the change since last time.",el:"#progHistory"},
   {tab:"progress",view:"charts",t:"Pick any period",d:"Use this menu to look at the last 2, 5 or any number of weeks, a start-to-end range, or mix & match single weeks grouped by month and year.",el:".week-nav"},
@@ -3878,7 +5181,17 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()
 const LANGS=[["en","English"],["es","Español"],["fr","Français"],["pt","Português"],["hi","हिन्दी"],["ar","العربية"],["zh","中文（普通话）"]];
 const LIX={es:0,fr:1,pt:2,hi:3,ar:4,zh:5};
 // one line per string: English|Spanish|French|Portuguese|Hindi|Arabic|Mandarin
-const I18N_RAW=`Code sent. You'll be friends as soon as your friend's Jim confirms it, the next time they open Jim.|Código enviado. Seréis amigos en cuanto el Jim de tu amigo lo confirme, la próxima vez que lo abra.|Code envoyé. Vous serez amis dès que le Jim de ton ami le confirmera, la prochaine fois qu'il l'ouvrira.|Código enviado. Vocês serão amigos assim que o Jim do seu amigo confirmar, na próxima vez que ele abrir.|कोड भेज दिया। जैसे ही आपके दोस्त का Jim इसे कन्फ़र्म करेगा (अगली बार जब वे Jim खोलेंगे), आप दोस्त बन जाएँगे।|تم إرسال الرمز. ستصبحان صديقين بمجرد أن يؤكده Jim الخاص بصديقك عند فتحه في المرة القادمة.|已发送。好友下次打开 Jim 时确认后，你们就是好友了。
+const I18N_RAW=`Other gear|Otro equipo|Autre matériel|Outros equipamentos|अन्य सामान|معدات أخرى|其他器材
+Jim doesn't know this one yet, so it isn't counted for any muscle.|Jim aún no conoce este ejercicio, así que no cuenta para ningún músculo.|Jim ne connaît pas encore cet exercice, il n'est donc compté pour aucun muscle.|O Jim ainda não conhece este exercício, então ele não conta para nenhum músculo.|Jim अभी इसे नहीं जानता, इसलिए यह किसी मांसपेशी में नहीं गिना जाता।|لا يعرف جيم هذا التمرين بعد، لذا لا يُحتسب لأي عضلة.|Jim 还不认识这个动作，所以不会计入任何肌肉。
+Choose its muscles|Elegir sus músculos|Choisir ses muscles|Escolher os músculos|इसकी मांसपेशियां चुनें|اختر عضلاته|选择对应肌肉
+Stretching and neck work aren't counted in your weekly sets.|Los estiramientos y el cuello no cuentan en tus series semanales.|Les étirements et le cou ne comptent pas dans tes séries hebdomadaires.|Alongamento e pescoço não contam nas suas séries semanais.|स्ट्रेचिंग और गर्दन की एक्सरसाइज़ साप्ताहिक सेट में नहीं गिनी जातीं।|لا تُحتسب تمارين الإطالة والرقبة ضمن مجموعاتك الأسبوعية.|拉伸和颈部训练不计入每周组数。
+Counted as|Cuenta como|Compté comme|Conta como|इस रूप में गिना गया:|يُحتسب على أنه|计为
+Jim worked this out from the name.|Jim lo dedujo por el nombre.|Jim l'a déduit du nom.|O Jim deduziu isso pelo nome.|Jim ने इसे नाम से समझा।|استنتج جيم ذلك من الاسم.|Jim 根据名称推断。
+Closest match:|Más parecido:|Le plus proche :|Mais parecido:|सबसे मिलता-जुलता:|الأقرب إليه:|最接近：
+Not right? Change muscles|¿No es correcto? Cambiar músculos|Pas correct ? Changer les muscles|Não está certo? Mudar músculos|सही नहीं? मांसपेशियां बदलें|غير صحيح؟ غيّر العضلات|不对？修改肌肉
+Show more exercises|Mostrar más ejercicios|Afficher plus d'exercices|Mostrar mais exercícios|और एक्सरसाइज़ दिखाएं|عرض المزيد من التمارين|显示更多动作
+Reset muscles|Restablecer músculos|Réinitialiser les muscles|Redefinir músculos|मांसपेशियां रीसेट करें|إعادة ضبط العضلات|重置肌肉
+Code sent. You'll be friends as soon as your friend's Jim confirms it, the next time they open Jim.|Código enviado. Seréis amigos en cuanto el Jim de tu amigo lo confirme, la próxima vez que lo abra.|Code envoyé. Vous serez amis dès que le Jim de ton ami le confirmera, la prochaine fois qu'il l'ouvrira.|Código enviado. Vocês serão amigos assim que o Jim do seu amigo confirmar, na próxima vez que ele abrir.|कोड भेज दिया। जैसे ही आपके दोस्त का Jim इसे कन्फ़र्म करेगा (अगली बार जब वे Jim खोलेंगे), आप दोस्त बन जाएँगे।|تم إرسال الرمز. ستصبحان صديقين بمجرد أن يؤكده Jim الخاص بصديقك عند فتحه في المرة القادمة.|已发送。好友下次打开 Jim 时确认后，你们就是好友了。
 Friends need you to be signed in|Para usar amigos tienes que iniciar sesión|Il faut être connecté pour les amis|É preciso estar conectado para usar amigos|फ़्रेंड्स के लिए साइन इन होना ज़रूरी है|يجب تسجيل الدخول لاستخدام الأصدقاء|使用好友功能需要登录
 Open Jim while signed in to Claude to add friends.|Abre Jim con tu sesión de Claude iniciada para añadir amigos.|Ouvre Jim en étant connecté à Claude pour ajouter des amis.|Abra o Jim conectado ao Claude para adicionar amigos.|दोस्त जोड़ने के लिए Claude में साइन इन रहते हुए Jim खोलें।|افتح Jim وأنت مسجّل الدخول إلى Claude لإضافة أصدقاء.|登录 Claude 后打开 Jim 即可添加好友。
 In the Claude version|En la versión de Claude|Dans la version Claude|Na versão do Claude|Claude वर्ज़न में|في نسخة Claude|在 Claude 版本中
@@ -4083,7 +5396,7 @@ Feedback|Comentarios|Avis|Feedback|फ़ीडबैक|الملاحظات|反�
 ‹ More|‹ Más|‹ Plus|‹ Mais|‹ और|‹ المزيد|‹ 更多
 Your own before-and-after photos, sorted by month. Compare any two side by side. Just for you.|Tus fotos de antes y después, ordenadas por mes. Compara dos lado a lado. Solo para ti.|Tes photos avant/après, triées par mois. Compare-en deux côte à côte. Rien que pour toi.|Suas fotos de antes e depois, organizadas por mês. Compare duas lado a lado. Só para você.|आपकी पहले-और-बाद की फ़ोटो, महीने के हिसाब से। कोई भी दो साथ-साथ देखें। सिर्फ़ आपके लिए।|صورك قبل وبعد، مرتبة حسب الشهر. قارن أي صورتين جنبًا إلى جنب. لك وحدك.|你的前后对比照，按月份排列。任意两张并排对比。仅你可见。
 Log your weight and see the trend, with a 7-day average that smooths out daily ups and downs.|Registra tu peso y mira la tendencia, con un promedio de 7 días que suaviza los altibajos diarios.|Note ton poids et vois la tendance, avec une moyenne sur 7 jours qui lisse les variations quotidiennes.|Registre seu peso e veja a tendência, com uma média de 7 dias que suaviza as variações diárias.|अपना वज़न लिखें और ट्रेंड देखें, 7-दिन के औसत के साथ जो रोज़ के उतार-चढ़ाव को बराबर करता है।|سجّل وزنك وشاهد الاتجاه، مع متوسط 7 أيام يخفف التقلبات اليومية.|记录体重并查看趋势，7 天平均值可平滑每日波动。
-349+ exercises from MuscleWiki.com with the exact muscles each one hits. Filter by muscle, equipment, type and level.|Más de 349 ejercicios de MuscleWiki.com con los músculos exactos que trabaja cada uno. Filtra por músculo, equipo, tipo y nivel.|Plus de 349 exercices de MuscleWiki.com avec les muscles précis travaillés. Filtre par muscle, équipement, type et niveau.|Mais de 349 exercícios do MuscleWiki.com com os músculos exatos de cada um. Filtre por músculo, equipamento, tipo e nível.|MuscleWiki.com की 349+ एक्सरसाइज़, हर एक से काम करने वाली सटीक मांसपेशियों के साथ। मांसपेशी, उपकरण, प्रकार और लेवल से फ़िल्टर करें।|أكثر من 349 تمرينًا من MuscleWiki.com مع العضلات التي يستهدفها كل تمرين. صفِّ حسب العضلة والمعدات والنوع والمستوى.|来自 MuscleWiki.com 的 349+ 个动作，标明每个动作锻炼的具体肌肉。可按肌肉、器械、类型和难度筛选。
+1,300+ exercises with the exact muscles each one hits. Filter by muscle, equipment, type and level.|Más de 1300 ejercicios con los músculos exactos que trabaja cada uno. Filtra por músculo, equipo, tipo y nivel.|Plus de 1 300 exercices avec les muscles précis travaillés. Filtre par muscle, équipement, type et niveau.|Mais de 1.300 exercícios com os músculos exatos de cada um. Filtre por músculo, equipamento, tipo e nível.|1,300+ एक्सरसाइज़, हर एक से काम करने वाली सटीक मांसपेशियों के साथ। मांसपेशी, उपकरण, प्रकार और लेवल से फ़िल्टर करें।|أكثر من 1300 تمرين مع العضلات التي يستهدفها كل تمرين. صفِّ حسب العضلة والمعدات والنوع والمستوى.|1300 多个动作，标明每个动作锻炼的具体肌肉。可按肌肉、器械、类型和难度筛选。
 Splits, sets per week, progressive overload, rest times, plyometrics and smart shopping.|Rutinas, series por semana, sobrecarga progresiva, descansos, pliometría y compras inteligentes.|Programmes, séries par semaine, surcharge progressive, temps de repos, pliométrie et achats malins.|Divisões, séries por semana, sobrecarga progressiva, descanso, pliometria e compras inteligentes.|स्प्लिट, हफ़्ते के सेट, प्रोग्रेसिव ओवरलोड, आराम का समय, प्लायोमेट्रिक्स और समझदारी से खरीदारी।|التقسيمات، والمجموعات الأسبوعية، والحمل التدريجي، وأوقات الراحة، والبليومترك، والتسوق الذكي.|训练分化、每周组数、渐进超负荷、休息时间、增强式训练和精明购物。
 Your name, goals, set targets, rep ranges, theme, accessibility and account.|Tu nombre, objetivos, series objetivo, rangos de repeticiones, idioma, accesibilidad y cuenta.|Ton prénom, objectifs, séries cibles, plages de répétitions, langue, accessibilité et compte.|Seu nome, objetivos, metas de séries, faixas de repetições, idioma, acessibilidade e conta.|आपका नाम, लक्ष्य, सेट टारगेट, रेप रेंज, भाषा, सुगम्यता और खाता।|اسمك وأهدافك وأهداف المجموعات ونطاقات التكرار واللغة وإمكانية الوصول والحساب.|你的名字、目标、组数目标、次数范围、语言、无障碍和账户。
 Replay the guided tour of the app using Jemima's sample data.|Repite el recorrido guiado con los datos de ejemplo de Jemima.|Rejoue la visite guidée avec les données d'exemple de Jemima.|Reveja o tour guiado com os dados de exemplo da Jemima.|Jemima के सैंपल डेटा के साथ ऐप का गाइडेड टूर फिर से देखें।|أعد الجولة الإرشادية باستخدام بيانات جميمة التجريبية.|用 Jemima 的示例数据重温应用导览。
@@ -4382,7 +5695,7 @@ Write a message first|Escribe un mensaje primero|Écris d'abord un message|Escre
 Thanks! Your feedback was sent to Jeremy.|¡Gracias! Tu comentario se envió a Jeremy.|Merci ! Ton avis a été envoyé à Jeremy.|Obrigado! Seu feedback foi enviado ao Jeremy.|धन्यवाद! आपका फ़ीडबैक Jeremy को भेज दिया गया।|شكرًا! أُرسلت ملاحظتك إلى جيريمي.|谢谢！你的反馈已发送给 Jeremy。
 Thanks! Saved on this device. Jim will send it to Jeremy as soon as it can.|¡Gracias! Guardado en este dispositivo. Jim lo enviará a Jeremy en cuanto pueda.|Merci ! Enregistré sur cet appareil. Jim l'enverra à Jeremy dès que possible.|Obrigado! Salvo neste dispositivo. O Jim vai enviar ao Jeremy assim que puder.|धन्यवाद! इस डिवाइस पर सेव किया। Jim इसे जल्द से जल्द Jeremy को भेजेगा।|شكرًا! حُفظت على هذا الجهاز. سيرسلها جيم إلى جيريمي في أقرب وقت.|谢谢！已保存在此设备，Jim 会尽快发送给 Jeremy。
 🌐 Language|🌐 Idioma|🌐 Langue|🌐 Idioma|🌐 भाषा|🌐 اللغة|🌐 语言
-Choose the language Jim uses. Exercise names stay in English so they match MuscleWiki.|Elige el idioma de Jim. Los nombres de los ejercicios quedan en inglés para coincidir con MuscleWiki.|Choisis la langue de Jim. Les noms d'exercices restent en anglais pour correspondre à MuscleWiki.|Escolha o idioma do Jim. Os nomes dos exercícios ficam em inglês para combinar com o MuscleWiki.|Jim की भाषा चुनें। एक्सरसाइज़ के नाम अंग्रेज़ी में रहते हैं ताकि MuscleWiki से मेल खाएं।|اختر لغة جيم. تبقى أسماء التمارين بالإنجليزية لتطابق MuscleWiki.|选择 Jim 的语言。动作名称保留英文，以便与 MuscleWiki 对应。
+Choose the language Jim uses. Exercise names stay in English.|Elige el idioma de Jim. Los nombres de los ejercicios quedan en inglés.|Choisis la langue de Jim. Les noms d'exercices restent en anglais.|Escolha o idioma do Jim. Os nomes dos exercícios ficam em inglês.|Jim की भाषा चुनें। एक्सरसाइज़ के नाम अंग्रेज़ी में रहते हैं।|اختر لغة جيم. تبقى أسماء التمارين بالإنجليزية.|选择 Jim 的语言。动作名称保留英文。
 I'm|Soy|Je suis|Eu sou o|मैं|أنا|我是
 , your personal coach. I'll plan your week, tell you what weight to lift next time, and keep an eye on every muscle group.|, tu entrenador personal. Planificaré tu semana, te diré qué peso levantar la próxima vez y vigilaré cada grupo muscular.|, ton coach personnel. Je planifie ta semaine, je te dis quel poids soulever la prochaine fois et je surveille chaque groupe musculaire.|, seu treinador pessoal. Vou planejar sua semana, dizer que peso levantar na próxima vez e acompanhar cada grupo muscular.|, आपका पर्सनल कोच। मैं आपका हफ़्ता प्लान करूंगा, बताऊंगा कि अगली बार कितना वज़न उठाना है, और हर मांसपेशी समूह पर नज़र रखूंगा।|، مدربك الشخصي. سأخطط أسبوعك، وأخبرك بالوزن الذي سترفعه في المرة القادمة، وأتابع كل مجموعة عضلية.|，你的私人教练。我会安排你的一周，告诉你下次该举多重，并关注每个肌群。
 Good morning|Buenos días|Bonjour|Bom dia|सुप्रभात|صباح الخير|早上好
@@ -4395,7 +5708,7 @@ Start a session and Jim fills in the weights to use. A rest timer runs between s
 See the work pay off|Mira cómo da frutos tu esfuerzo|Voyez vos efforts payer|Veja o esforço valer a pena|देखें मेहनत रंग लाती है|شاهد ثمار جهدك|看见努力的回报
 Charts for your strength and weekly sets per muscle, plus body weight and private progress photos.|Gráficos de tu fuerza y series semanales por músculo, además de peso corporal y fotos de progreso privadas.|Des graphiques de votre force et de vos séries hebdomadaires par muscle, plus le poids corporel et des photos de progrès privées.|Gráficos da sua força e séries semanais por músculo, além de peso corporal e fotos de progresso privadas.|आपकी ताकत और हर मसल के साप्ताहिक सेट्स के चार्ट, साथ में बॉडी वेट और निजी प्रोग्रेस फ़ोटो।|رسوم بيانية لقوتك ومجموعاتك الأسبوعية لكل عضلة، إضافة إلى وزن الجسم وصور تقدّم خاصة.|力量和每块肌肉每周组数的图表，还有体重和私密的进度照片。
 Built around you|Hecho a tu medida|Pensé pour vous|Feito para você|आपके हिसाब से बना|مصمَّم حولك|为你量身打造
-Tell Jim where you train, what equipment you have and how much time you've got. Every session is built to fit, from 349+ exercises with info courtesy of MuscleWiki.|Dile a Jim dónde entrenas, qué equipo tienes y cuánto tiempo tienes. Cada sesión se crea a tu medida, con más de 349 ejercicios e información cortesía de MuscleWiki.|Dis à Jim où tu t'entraînes, quel matériel tu as et combien de temps tu as. Chaque séance est construite sur mesure, à partir de plus de 349 exercices, infos fournies par MuscleWiki.|Diga ao Jim onde você treina, que equipamento tem e quanto tempo tem. Cada sessão é montada sob medida, com mais de 349 exercícios e informações cortesia do MuscleWiki.|Jim को बताएं कि आप कहाँ ट्रेन करते हैं, कौन-सा सामान है और कितना समय है। हर सेशन उसी हिसाब से बनता है, 349+ एक्सरसाइज़ से, जानकारी MuscleWiki के सौजन्य से।|أخبر Jim أين تتمرن وما معداتك وكم لديك من وقت. تُبنى كل جلسة لتناسبك من أكثر من 349 تمرينًا، بمعلومات مقدّمة من MuscleWiki.|告诉 Jim 你在哪训练、有什么器械、有多少时间。每次训练都据此安排，动作来自 349+ 个动作库，信息由 MuscleWiki 提供。
+Tell Jim where you train, what equipment you have and how much time you've got. Every session is built to fit, from 1,300+ exercises, with info courtesy of MuscleWiki and others.|Dile a Jim dónde entrenas, qué equipo tienes y cuánto tiempo tienes. Cada sesión se crea a tu medida, con más de 1300 ejercicios e información cortesía de MuscleWiki y otras fuentes.|Dis à Jim où tu t'entraînes, quel matériel tu as et combien de temps tu as. Chaque séance est construite sur mesure, à partir de plus de 1 300 exercices, infos fournies par MuscleWiki et d'autres sources.|Diga ao Jim onde você treina, que equipamento tem e quanto tempo tem. Cada sessão é montada sob medida, com mais de 1.300 exercícios e informações cortesia do MuscleWiki e de outras fontes.|Jim को बताएं कि आप कहाँ ट्रेन करते हैं, कौन-सा सामान है और कितना समय है। हर सेशन उसी हिसाब से बनता है, 1,300+ एक्सरसाइज़ से, जानकारी MuscleWiki और अन्य स्रोतों के सौजन्य से।|أخبر Jim أين تتمرن وما معداتك وكم لديك من وقت. تُبنى كل جلسة لتناسبك من أكثر من 1300 تمرين، بمعلومات مقدّمة من MuscleWiki ومصادر أخرى.|告诉 Jim 你在哪训练、有什么器械、有多少时间。每次训练都据此安排，动作来自 1300 多个动作库，信息由 MuscleWiki 等来源提供。
 Add Jim to your home screen|Añade Jim a tu pantalla de inicio|Ajoutez Jim à votre écran d'accueil|Adicione o Jim à sua tela inicial|Jim को अपनी होम स्क्रीन पर जोड़ें|أضف Jim إلى شاشتك الرئيسية|把 Jim 添加到主屏幕
 Open Jim like an app, full screen, in one tap.|Abre Jim como una app, a pantalla completa, con un toque.|Ouvrez Jim comme une appli, en plein écran, d'un seul geste.|Abra o Jim como um app, em tela cheia, com um toque.|Jim को ऐप की तरह, फ़ुल स्क्रीन, एक टैप में खोलें।|افتح Jim كتطبيق، بملء الشاشة، بلمسة واحدة.|一点即可像应用一样全屏打开 Jim。
 Open this page in Safari.|Abre esta página en Safari.|Ouvrez cette page dans Safari.|Abra esta página no Safari.|यह पेज Safari में खोलें।|افتح هذه الصفحة في Safari.|在 Safari 中打开此页面。

@@ -13,10 +13,11 @@ A gym tracker that coaches you: log workouts, weights and reps, and Jim tells yo
 - **Cardio**: treadmill, bike, rower, elliptical, stair climber, walking, jogging and bodyweight HIIT, logged in minutes.
 - **Plan**: splits for home (no equipment or dumbbells) and commercial gyms, including full body, upper/lower, PPL, Arnold, bro split and sports plans. Weekly sets per muscle against your targets.
 - **Progress**: charts and history for any period (last N weeks, a date range, or hand-picked weeks), sets per muscle, strength over time and weekly volume.
-- **Exercise library**: 349 exercises with main muscles and subgroups (e.g. triceps medial head), multi-select filters, and your own custom exercises. Exercise information courtesy of [MuscleWiki.com](https://musclewiki.com/).
+- **Exercise library**: 1,300+ exercises with main muscles and subgroups (e.g. triceps medial head), multi-select filters, and your own custom exercises. 349 are courtesy of [MuscleWiki.com](https://musclewiki.com/); the rest come from the public-domain [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) and Jim's own list.
+- **Knows what you mean**: type any exercise name (variations, short forms like RDL, typos) and Jim works out the muscles it trains. If it can't, or gets it wrong, you pick the muscles once and Jim remembers.
 - **Body weight** tracker with a 7-day average, and private **progress photos** with side-by-side compare.
 - **Accounts**: sign in with Google or an emailed link to sync across devices, or use it as a guest (data stays in your browser and moves into your account when you sign in).
-- **7 languages**: English, Español, Français, Português, हिन्दी, العربية (right-to-left) and 中文 (Mandarin). Picks your browser language on the first visit; change it from the 🌐 menu or Settings. Exercise names stay in English to match MuscleWiki.
+- **7 languages**: English, Español, Français, Português, हिन्दी, العربية (right-to-left) and 中文 (Mandarin). Picks your browser language on the first visit; change it from the 🌐 menu or Settings. Exercise names stay in English.
 - **Feedback** (More → Feedback): ideas, bug reports and translation fixes, with an optional rating. Works for guests too.
 - Light and dark mode, phone and desktop layouts, and a demo tour with a sample user.
 
@@ -27,10 +28,12 @@ A gym tracker that coaches you: log workouts, weights and reps, and Jim tells yo
 
 ## Credits
 
-**Exercise information courtesy of [MuscleWiki.com](https://musclewiki.com/).** The exercise names, the muscles each exercise works, muscle subgroups, difficulty level and compound/isolation type come from MuscleWiki and remain MuscleWiki's property. Jim uses them with credit for free, non-profit use, as MuscleWiki's terms allow, and every exercise links back to its MuscleWiki page for demo videos and instructions. Jim does not copy MuscleWiki's videos, images, muscle-map illustrations or tools, and is not affiliated with or endorsed by MuscleWiki.
+**Exercise information courtesy of [MuscleWiki.com](https://musclewiki.com/).** For 349 exercises (the ones that link to MuscleWiki), the names, muscles worked, subgroups, difficulty level and compound/isolation type come from MuscleWiki and remain MuscleWiki's property. Jim uses them with credit for free, non-profit use, as MuscleWiki's terms allow, and each of those exercises links back to its MuscleWiki page for demo videos and instructions. Jim does not copy MuscleWiki's videos, images, muscle-map illustrations or tools, and is not affiliated with or endorsed by MuscleWiki.
+
+The other exercises' names, equipment and levels come from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (public domain, Unlicense; its images are not used) or were written for Jim. Their muscles are worked out by Jim.
 
 Charts by [Chart.js](https://www.chartjs.org/). Accounts by [Supabase](https://supabase.com/).
 
 ## Copyright
 
-© 2026 Jeremy Baiden. All rights reserved, except exercise information, which belongs to MuscleWiki. See [LICENSE](LICENSE).
+© 2026 Jeremy Baiden. All rights reserved, except MuscleWiki's exercise information, which belongs to MuscleWiki, and the public-domain Free Exercise DB data. See [LICENSE](LICENSE).
