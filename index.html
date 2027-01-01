@@ -805,11 +805,15 @@ html.simple .hits,html.simple [data-meta],html.simple [data-hint],html.simple .v
 .mw-credit{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:none}
 .mw-credit:hover{text-decoration:underline}
 .stp-l{display:none}
+/* hints in empty boxes must fit: the date drops below the workout name when there is no room beside it */
+.row:has(>.grow>#wName){flex-wrap:wrap}.row>.grow:has(>#wName){min-width:min(160px,100%)!important}#wName{position:relative}#wName::-webkit-calendar-picker-indicator{position:absolute;inset-inline-end:4px}input:not([type=number]){text-overflow:ellipsis}#wName::placeholder,#sName::placeholder,#libSearch::placeholder{font-size:14px}
 .tgt-row{grid-template-columns:minmax(0,1fr) 64px 18px 64px}.tgt-row b{overflow-wrap:anywhere}.tgt-row input{width:100%;min-width:0}
 /* larger text on a small phone (html.nar: under ~345px of room once the text size is counted) */
 html.nar .cl-head,html.nar .stat-row{flex-wrap:wrap}html.nar .stat-row>*{min-width:0}html.nar .cl-head{overflow-wrap:anywhere}
 html.nar .tile{min-width:0;padding:10px;overflow-wrap:anywhere}html.nar .tile .v{font-size:21px}
 html.nar .tgt-row{grid-template-columns:minmax(0,1fr) 54px 12px 54px;gap:6px}
+html.tny :is(.sets-head,.set-row):not(.st){grid-template-columns:16px minmax(0,1.25fr) minmax(0,1fr) 24px;gap:4px}html.tny .sets-head:not(:has(+.set-row.st))>:first-child{font-size:0}html.nar .sets-head{overflow-wrap:anywhere}html.tny .sets-head{letter-spacing:0;font-size:12px}html.tny .set-row:not(.st) input{padding:9px 0}html.nar #view-settings .row input[type=number]{min-width:0;padding:10px 4px;text-align:center}
+html.nar body nav.tabs button[data-tab],html.nar body nav.tabs button[data-tab] *,html.nar body input[type=number]{letter-spacing:0!important;word-spacing:0!important}html.nar nav.tabs button[data-tab]{padding-inline:0;flex:1 1 auto!important;min-width:0;width:auto!important}html.nar .row:has(>.stepper),html.nar .row:has(>*>.stepper){flex-wrap:wrap}html.tny input::placeholder{font-size:12px!important;letter-spacing:0;word-spacing:0}
 html.nar .set-row.st{grid-template-columns:22px minmax(0,1fr) 30px;row-gap:4px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 html.nar .set-row.st .set-no{grid-column:1;grid-row:1/3}html.nar .set-row.st .stp{grid-column:2;flex-wrap:wrap}html.nar .set-row.st>.icon-btn{grid-column:3;grid-row:1/3}
 html.nar .set-row.st .stp-l{display:block;width:100%;font-size:12px;font-weight:700;color:var(--text-2)}html.nar .sets-head:has(+.set-row.st){display:none}
@@ -886,6 +890,8 @@ nav.tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inse
 .trange{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .trange .tr-f{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-2)}
 .trange input{width:70px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:16px;text-align:center}
+.trange input{width:92px;padding:9px 6px}.trange input::placeholder{font-size:13px}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .trange input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .trange .tr-to{font-size:14px;color:var(--muted)}
 .tr-reset{margin-top:6px;font-size:13px}
@@ -954,7 +960,7 @@ body:has(#bigTimer.on,.ph-view.on,.modal-bg.on,#jiBg,#a2Bg,#jwBg) .toast.on{tran
 .bslider input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0;cursor:pointer}
 .bs-ends{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--text-2)}
 .bld .seg{background:var(--surface)}.bld .seg button.on{background:var(--accent);color:var(--accent-ink)}
-.bld .trange input{width:70px}
+.bld .trange input{width:92px}
 .set-row.cardio-row input{text-align:center}
 /* ---- bottom tab bar: always pinned to the bottom of the screen, solid, and above everything that scrolls (labels under the icons) ---- */
 nav.tabs{position:fixed!important;left:0;right:0;bottom:0;top:auto;z-index:70;background:var(--surface);-webkit-transform:translateZ(0);transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;isolation:isolate;contain:layout paint;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
@@ -968,7 +974,7 @@ nav.tabs .inner button[data-tab] svg{flex-shrink:0}
 html:not(.touring) .wrap,html:not(.touring) body .wrap{padding-bottom:calc(var(--navh,72px) + 28px + env(safe-area-inset-bottom))!important}
 /* ---- page layout ---- */
 /* Home: greeting, then cards in full rows (no gaps) at every width */
-.bubbles{display:grid;gap:8px}
+.bubbles{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.bubble{overflow-wrap:anywhere}
 .bubbles .bubble{margin:0;max-width:none}
 .home-start,.home-side{display:grid;gap:12px;align-content:start;grid-template-columns:minmax(0,1fr)}
 .home-start>.card,.home-side>.card{margin:0;min-width:0}
@@ -4571,8 +4577,10 @@ const THEME_ICON={auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
   light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
 function applyA11y(a){ a=a||A11Y(); const h=document.documentElement; h.classList.toggle("hc",!!a.hc); h.classList.toggle("rm",!!a.rm); h.classList.toggle("af",!!a.font); h.classList.toggle("bt",!!a.big); h.classList.toggle("sp",!!a.spacing); h.classList.toggle("simple",!!a.simple); h.classList.toggle("cbm",!!a.cb);
-  document.body.style.zoom = (a.text||100)/100; h.classList.toggle("nar",innerWidth/((a.text||100)/100)<345); }
-addEventListener("resize",()=>document.documentElement.classList.toggle("nar",innerWidth/((A11Y().text||100)/100)<345));
+  document.body.style.zoom = (a.text||100)/100; narrow(a); }
+/* room left once the text size is counted: nar = small phone or larger text, tny = the tightest (tiny phone + huge text) */
+function narrow(a){ const w=innerWidth/((a.text||100)/100), c=document.documentElement.classList; c.toggle("nar",w<345); c.toggle("tny",w<260); }
+addEventListener("resize",()=>narrow(A11Y()));
 function applyTheme(acc,a11y){ if(theme==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=theme;
   applyA11y(a11y); document.documentElement.classList.toggle("dk", theme==="dark" || (theme==="auto" && window.matchMedia("(prefers-color-scheme: dark)").matches));
   { const dark = theme==="dark" || (theme==="auto" && window.matchMedia("(prefers-color-scheme: dark)").matches); const A=ACCENTS.purple; const p=dark?A.d:A.l; const st=document.documentElement.style;
