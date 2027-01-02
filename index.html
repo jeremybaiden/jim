@@ -973,6 +973,16 @@ nav.tabs .inner button[data-tab] svg{flex-shrink:0}
 @media(min-width:980px){ body nav.tabs .inner button[data-tab]{padding:8px 6px 9px;font-size:12px;margin:3px 0} }
 /* page content always scrolls clear of the bar */
 html:not(.touring) .wrap,html:not(.touring) body .wrap{padding-bottom:calc(var(--navh,72px) + 28px + env(safe-area-inset-bottom))!important}
+/* phones and tablets: only #page scrolls and the bar is the last row under it, so the browser can't make it float or drift */
+@media screen and (max-width:700px),screen and (pointer:coarse){
+  html{height:100%;overflow:hidden}
+  body{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column}
+  #page{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column}
+  #page>.wrap{flex:1 0 auto;min-height:0;width:100%}
+  nav.tabs{position:relative!important;flex:none;-webkit-transform:none;transform:none}
+  nav.tabs::after{display:none}
+  html:not(.touring) .wrap,html:not(.touring) body .wrap{padding-bottom:28px!important}
+}
 /* ---- page layout ---- */
 /* Home: greeting, then cards in full rows (no gaps) at every width */
 .bubbles{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.bubble{overflow-wrap:anywhere}
@@ -1108,6 +1118,7 @@ html[dir=rtl] .pv-tr i{border-radius:4px 0 0 4px}
 <meta name="theme-color" content="#000000">
 </head>
 <body>
+<div id="page">
 <div class="wrap">
   <header>
     <div class="brand">
@@ -1431,6 +1442,7 @@ html[dir=rtl] .pv-tr i{border-radius:4px 0 0 4px}
     <div id="frBody"></div>
   </section>
   <footer class="copy">© <span id="copyYear">2026</span> Jeremy Baiden · Exercise info from <a href="https://musclewiki.com/" target="_blank" rel="noopener">MuscleWiki.com</a> (not affiliated)</footer>
+</div>
 </div>
 
 <nav class="tabs" aria-label="Sections">
@@ -4023,7 +4035,7 @@ function renderHistory(){
 }
 $("#histList").addEventListener("click",e=>{
   const b=e.target.closest("button"); if(!b) return;
-  if(b.dataset.gowk){ setWeek(b.dataset.gowk); window.scrollTo(0,0); return; }
+  if(b.dataset.gowk){ setWeek(b.dataset.gowk); pageTo(0); return; }
   if(b.dataset.edit){ const w=workouts().find(x=>x.id===b.dataset.edit); if(!w) return;
     if(!editingId&&!demo&&draftHasData(draft)) ls.set("liftlog.parked",draft);
     draft={name:w.name,date:w.date,notes:w.notes||"",exercises:w.exercises.map(e=>({name:e.name,lo:e.lo,hi:e.hi,rir:e.rir,sets:e.sets.map(s=>({w:s.w,r:s.r}))}))};
@@ -4531,7 +4543,7 @@ function tourGo(i){
     if(matchMedia("(max-width:700px)").matches) el.scrollIntoView({behavior:"smooth",block:"start"});   // phones: tutorial is docked at the bottom
     else { // wider screens: tutorial sticks to the top, so fit the card in the space between it and the tab bar
       const bar=$("#demoBar"), nav=document.querySelector("nav.tabs"), above=(bar?bar.offsetHeight:0)+24, below=nav?nav.offsetHeight:0, room=innerHeight-above-below-8, r=el.getBoundingClientRect();
-      window.scrollTo({top:Math.max(0,scrollY+r.top-(r.height<room?above+(room-r.height)/2:above)),behavior:"smooth"}); } } else window.scrollTo({top:0,behavior:"smooth"}); },60);
+      pageTo(Math.max(0,pageTop()+r.top-(r.height<room?above+(room-r.height)/2:above)),true); } } else pageTo(0,true); },60);
 }
 // height of the bottom tab bar (without the home-bar area), so docked cards sit just above it
 function setNavH(){ const n=document.querySelector("nav.tabs"); if(!n) return; const pb=parseFloat(getComputedStyle(n).paddingBottom)||0; document.documentElement.style.setProperty("--navh",Math.round(n.offsetHeight-pb)+"px"); }
@@ -4647,7 +4659,7 @@ function progressPreviewHTML(){
         <div class="pv-n">Shoulders need a few more sets. Jim points this out for you.</div></div>
     </div></section>`;
 }
-$("#homeBody").addEventListener("click",e=>{ if(!e.target.closest("[data-pvfull]")) return; enterDemo(); showTab("progress"); const b=$("#progSeg [data-p=charts]"); if(b) b.click(); window.scrollTo(0,0); });
+$("#homeBody").addEventListener("click",e=>{ if(!e.target.closest("[data-pvfull]")) return; enterDemo(); showTab("progress"); const b=$("#progSeg [data-p=charts]"); if(b) b.click(); pageTo(0); });
 function renderHome(){
   const el=$("#homeBody"); const h=new Date().getHours();
   const nm=S().name||(!demo&&meInfo?.name?meInfo.name.split(" ")[0]:"")||(demo?"Jemima":"");
@@ -4755,7 +4767,7 @@ $("#bwSave").onclick=async()=>{ const v=parseFloat($("#bwVal").value); if(!(v>0)
 $("#bwRange").onclick=e=>{ const b=e.target.closest("[data-r]"); if(!b) return; bwRange=+b.dataset.r; renderBW(); };
 $("#bwGoalSave").onclick=()=>{ const v=parseFloat($("#bwGoal").value); ls.set("liftlog.bwGoal", v>0?fromDisp(v):null); toast(v>0?"Goal set":"Goal cleared"); renderBW(); };
 $("#bwList").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
-  if(b.dataset.bwedit){ const x=items.find(i=>i.id===b.dataset.bwedit); bwEdit=x.id; $("#bwVal").value=Math.round(toDisp(x.kg)*10)/10; $("#bwDate").value=x.date; $("#bwNote").value=x.note||""; renderBW(); window.scrollTo({top:0,behavior:"smooth"}); }
+  if(b.dataset.bwedit){ const x=items.find(i=>i.id===b.dataset.bwedit); bwEdit=x.id; $("#bwVal").value=Math.round(toDisp(x.kg)*10)/10; $("#bwDate").value=x.date; $("#bwNote").value=x.note||""; renderBW(); pageTo(0,true); }
   if(b.dataset.bwdel){ if(demo){ toast("This is Jemima's example"); return; } confirmBox("Delete this weigh-in?","This can't be undone.",()=>removeItem(b.dataset.bwdel)); } });
 
 /* ================= PROGRESS PHOTOS ================= */
@@ -5172,6 +5184,14 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&socialOn
 // load friends once your account is ready (for the Home card), then keep your summary fresh
 setTimeout(()=>{ if(socialOn()&&mode==="cloud"){ socialSync(false); loadFriends(); } },2500);
 { const y=new Date().getFullYear(); const el=document.getElementById("copyYear"); if(el&&y>2026) el.textContent="2026–"+y; }
+/* what scrolls: #page on phones and tablets, the window on computers */
+function pageBox(){ const p=$("#page"); return p&&getComputedStyle(p).overflowY==="auto"?p:window; }
+function pageTop(){ const b=pageBox(); return b===window?scrollY:b.scrollTop; }
+function pageTo(top,smooth){ pageBox().scrollTo({top,left:0,behavior:smooth?"smooth":"auto"}); }
+/* iPhone can leave the whole page pushed up after the keyboard closes: put it back */
+function unshift(){ if(pageBox()!==window&&(window.scrollX||window.scrollY)) window.scrollTo(0,0); }
+document.addEventListener("focusout",()=>setTimeout(()=>{ const a=document.activeElement; if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) unshift(); },120));
+window.addEventListener("orientationchange",()=>setTimeout(unshift,300));
 let currentTab="home";
 const MORE_TABS=["more","library","guide","settings","photos","bw","feedback","friends"];
 function showTab(t){
@@ -5193,7 +5213,7 @@ function showTab(t){
   if(t==="more") renderTry();
   if(t==="feedback") renderFeedback();
   if(t==="friends"){ renderFriends(); if(socialOn()){ socialSync(false).then(()=>{ if(currentTab==="friends") renderFriends(); }); loadFriends(); } }
-  window.scrollTo(0,0);
+  pageTo(0);
 }
 $$("nav.tabs button[data-tab]").forEach(b=>b.onclick=()=>{ if(currentTab==="settings" && b.dataset.tab!=="settings" && sdraft){ sdraft=null; applyTheme(); } if(b.dataset.tab!=="library") libTarget=null; showTab(b.dataset.tab); });
 function renderUnit(){ $$(".unit-toggle button").forEach(b=>b.classList.toggle("on",b.dataset.unit===unit)); }
